@@ -1,0 +1,32 @@
+# Env & rahasia
+.env
+.env.*
+!.env.example
+
+# Node
+node_modules/
+dist/
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
+.zed/
+
+# Claude Code: setting pribadi tidak di-commit
+.claude/settings.local.json
+
+# Output build taste-skill
+.taste-skill/
+
+# Penanda setup agent per laptop + skill terpasang per proyek
+.agent-setup
+.agents/skills/
+skills-lock.json

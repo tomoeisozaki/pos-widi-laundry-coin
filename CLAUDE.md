@@ -1,0 +1,1 @@
+Pakai skill taste-skill **hanya jika user memintanya secara eksplisit**. Aplikasi ini adalah web kasir (Bootstrap 5), bukan landing page: ikuti wireframe tim, jangan ubah halaman aplikasi ke gaya landing page.

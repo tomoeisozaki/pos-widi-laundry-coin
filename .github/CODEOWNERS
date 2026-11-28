@@ -1,0 +1,14 @@
+# Pemilik folder otomatis diminta review di PR. Pembuat PR tidak bisa approve PR sendiri,
+# jadi tiap folder punya minimal 2 owner.
+#
+# FS-1 kartawijaya864  : UI/UX design
+# FS-2 GalihAlfarisky0 : Frontend
+# FS-3 ahnfsdqi        : Fullstack/Express
+# AI   tomoeisozaki    : hanya 1 orang → DS ikut review ai-service
+# DS   renzzkyy (ketua tim), agussaputra181
+*                      @kartawijaya864
+/frontend/             @kartawijaya864 @GalihAlfarisky0 @ahnfsdqi
+/backend/              @kartawijaya864 @GalihAlfarisky0 @ahnfsdqi
+/ai-service/           @tomoeisozaki @renzzkyy @agussaputra181
+/data-science/         @renzzkyy @agussaputra181
+/docs/API_CONTRACT.md  @kartawijaya864 @tomoeisozaki @renzzkyy
