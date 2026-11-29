@@ -30,3 +30,5 @@ __pycache__/
 .agent-setup
 .agents/skills/
 skills-lock.json
+data-science/data/data_sintetis_widi_laundry.xlsx  
+# Data Science: Excel dibuat ulang dengan ekspor_excel.py data-science/data/data_sintetis_widi_laundry.xlsx
