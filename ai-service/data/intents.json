@@ -1,0 +1,247 @@
+{
+  "_meta": {
+    "keterangan": "Daftar intent asisten Widi Laundry Coin Gatsu. JANGAN diedit langsung: ubah spreadsheet, lalu jalankan konversi_intent.py.",
+    "sumber": "Daftar Intent Widi Laundry Coin Gatsu.xlsx",
+    "link_spreadsheet": "https://docs.google.com/spreadsheets/d/1NcmFrwfkCObfsNV2P3mGw-Uks8ZCcsSOAJjdBrr84fw/edit",
+    "dibuat": "2026-11-29",
+    "jumlah_intent": 21,
+    "arti_status": {
+      "use_case": "jawaban dari use case",
+      "use_case+asumsi_tim": "sebagian dari use case, sebagian asumsi tim",
+      "asumsi_tim": "asumsi tim, belum dikonfirmasi PIC"
+    }
+  },
+  "intents": {
+    "harga_layanan": {
+      "kelompok": "Inti",
+      "jenis_jawaban": "Statis",
+      "jawaban": "Cuci Rp10.000, Kering Rp10.000, Cuci + Kering Rp20.000, + Turunin Rp25.000, + Lipat Rp30.000 per mesin",
+      "maksud": "Harga paket per mesin",
+      "dasar": "Latar Belakang: katalog 5 paket",
+      "contoh_pelanggan": "kak paket yang sampe dilipet harganya brp ya",
+      "contoh_petugas": "tarif paket paling lengkap",
+      "status": "use_case",
+      "tipe_jawaban": "statis"
+    },
+    "perkiraan_tagihan": {
+      "kelompok": "Inti",
+      "jenis_jawaban": "Dihitung",
+      "jawaban": "Jumlah mesin = berat/8 dibulatkan ke atas, dikali harga paket",
+      "maksud": "Total bayar untuk berat/jumlah mesin tertentu",
+      "dasar": "Proses bisnis: timbang maks. 8 kg per mesin + katalog",
+      "contoh_pelanggan": "bawaan saya kira2 11 kilo, cuci sama kering jadinya brp",
+      "contoh_petugas": "hitung 13,5 kg paket turunin",
+      "status": "use_case",
+      "tipe_jawaban": "dihitung"
+    },
+    "kapasitas_mesin": {
+      "kelompok": "Inti",
+      "jenis_jawaban": "Statis + hitung",
+      "jawaban": "Maksimal 8 kg per mesin; cucian ditimbang dulu",
+      "maksud": "Batas berat, muat atau tidak, butuh berapa mesin",
+      "dasar": "Proses bisnis: maks. 8 kg per mesin, cucian ditimbang",
+      "contoh_pelanggan": "seprai king size sama 2 handuk masuk satu mesin ga",
+      "contoh_petugas": "22 kg dipecah jadi berapa mesin",
+      "status": "use_case",
+      "tipe_jawaban": "dihitung"
+    },
+    "jenis_layanan": {
+      "kelompok": "Inti",
+      "jenis_jawaban": "Statis",
+      "jawaban": "Self-service = pakai mesin sendiri; jasa petugas = dititip dan dikerjakan petugas. Turunin = petugas memindahkan cucian dari mesin cuci ke pengering. Biaya jasa sudah termasuk harga paket.",
+      "maksud": "Self-service vs jasa petugas, arti paket, bisa titip",
+      "dasar": "Proses bisnis: pilih self-service/jasa petugas",
+      "contoh_pelanggan": "saya mau nitip aja bisa ga, ada urusan di rs",
+      "contoh_petugas": "penjelasan paket turunin",
+      "status": "use_case+asumsi_tim",
+      "tipe_jawaban": "statis"
+    },
+    "estimasi_selesai": {
+      "kelompok": "Inti",
+      "jenis_jawaban": "Statis",
+      "jawaban": "Perkiraan sekitar 2 jam, tergantung antrean dan paket",
+      "maksud": "Lama proses, kapan kira-kira bisa diambil",
+      "dasar": "Penanganan saat ini: estimasi pengambilan +-2 jam",
+      "contoh_pelanggan": "kalo saya taruh sekarang, pulang besuk udah jadi belum",
+      "contoh_petugas": "perkiraan jam jadi untuk order yang masuk sekarang",
+      "status": "use_case",
+      "tipe_jawaban": "statis"
+    },
+    "status_pesanan": {
+      "kelompok": "Inti",
+      "jenis_jawaban": "Cari data order (backend)",
+      "jawaban": "Status: Diterima, Dicuci, Dikeringkan, Siap diambil, Sudah diambil",
+      "maksud": "Posisi cucian tertentu, sudah siap atau belum",
+      "dasar": "Tujuan: melacak pesanan pelanggan hingga selesai",
+      "contoh_pelanggan": "punya saya yang atas nama bu ketut udah keluar dari pengering?",
+      "contoh_petugas": "order WLG-20261202-014 sekarang di tahap apa",
+      "status": "use_case",
+      "tipe_jawaban": "backend"
+    },
+    "persetujuan_kontak": {
+      "kelompok": "Inti",
+      "jenis_jawaban": "Statis",
+      "jawaban": "Nomor disimpan hanya jika setuju; dipakai untuk kabar siap diambil via WhatsApp; tanpa nomor tetap bisa cek dengan nomor order",
+      "maksud": "Dikabari atau tidak, untuk apa nomor disimpan, boleh tidak memberi nomor",
+      "dasar": "Penanganan saat ini: hanya menghubungi pelanggan yang sukarela memberi nomor",
+      "contoh_pelanggan": "nomor hp saya ga dipake buat yang lain kan",
+      "contoh_petugas": "pelanggan ragu kasih nomor, jelaskan apa",
+      "status": "use_case",
+      "tipe_jawaban": "statis"
+    },
+    "bahan_tambahan": {
+      "kelompok": "Pendukung",
+      "jenis_jawaban": "Statis",
+      "jawaban": "Sabun Rp2.000 dan pelembut Rp2.000 per mesin; pelanggan boleh membawa sendiri.",
+      "maksud": "Sabun, pelembut, boleh bawa sendiri",
+      "dasar": "Proses bisnis: pilih layanan dan bahan tambahan",
+      "contoh_pelanggan": "deterjennya udah termasuk belum kak",
+      "contoh_petugas": "pelanggan tanya sabun dihitung per mesin",
+      "status": "use_case+asumsi_tim",
+      "tipe_jawaban": "statis"
+    },
+    "bukti_transaksi": {
+      "kelompok": "Pendukung",
+      "jenis_jawaban": "Statis",
+      "jawaban": "Invoice digital berisi nomor order dan barcode, dikirim via WhatsApp bila setuju",
+      "maksud": "Struk, invoice, nomor order, barcode",
+      "dasar": "Proses bisnis: pembayaran/struk; Target Pengguna: pelanggan menerima invoice",
+      "contoh_pelanggan": "struknya bisa dikirim ke wa aja ga kak",
+      "contoh_petugas": "kirim ulang invoice pelanggan tadi pagi",
+      "status": "use_case",
+      "tipe_jawaban": "statis"
+    },
+    "lokasi_toko": {
+      "kelompok": "Pendukung",
+      "jenis_jawaban": "Statis",
+      "jawaban": "Jl. Gatot Subroto, Denpasar Utara, di depan RS Puri Bunda",
+      "maksud": "Alamat dan patokan toko",
+      "dasar": "Target customer: depan RS Puri Bunda, area Gatot Subroto",
+      "contoh_pelanggan": "dari lobi puri bunda nyebrang ya kak?",
+      "contoh_petugas": "patokan toko untuk pelanggan dari luar kota",
+      "status": "use_case",
+      "tipe_jawaban": "statis"
+    },
+    "alihkan_petugas": {
+      "kelompok": "Pengaman",
+      "jenis_jawaban": "Diteruskan ke petugas/owner",
+      "jawaban": "Minta maaf, minta nomor order dan detail, teruskan ke petugas/owner",
+      "maksud": "Masalah yang harus ditangani manusia",
+      "dasar": "Pihak terdampak: kasir/petugas, owner, pelanggan",
+      "contoh_pelanggan": "handuk saya ada yang kurang satu",
+      "contoh_petugas": "mesin nomor 2 tidak mau berputar",
+      "status": "use_case",
+      "tipe_jawaban": "eskalasi"
+    },
+    "luar_layanan": {
+      "kelompok": "Pengaman",
+      "jenis_jawaban": "Ditolak sopan",
+      "jawaban": "Maaf, hanya bisa membantu seputar layanan Widi Laundry",
+      "maksud": "Di luar layanan laundry ini",
+      "dasar": "Kanal: penjualan hanya layanan laundry di toko",
+      "contoh_pelanggan": "ruang nifas puri bunda di lantai berapa",
+      "contoh_petugas": "pelanggan tanya jual nasi bungkus",
+      "status": "use_case",
+      "tipe_jawaban": "tolak"
+    },
+    "jam_operasional": {
+      "kelompok": "Pendukung",
+      "jenis_jawaban": "Statis",
+      "jawaban": "Buka setiap hari pukul 07.00-21.00 WITA; tutup saat Hari Raya Nyepi.",
+      "maksud": "Jam buka-tutup dan hari libur",
+      "dasar": "Tahap 1 (pelanggan datang); jam buka tidak disebut di use case",
+      "contoh_pelanggan": "besok pagi jam 6 udah bisa masuk belum",
+      "contoh_petugas": "pelanggan tanya toko libur saat nyepi",
+      "status": "asumsi_tim",
+      "tipe_jawaban": "statis"
+    },
+    "metode_pembayaran": {
+      "kelompok": "Pendukung",
+      "jenis_jawaban": "Statis",
+      "jawaban": "Tunai dan QRIS; pembayaran dilakukan di kasir sebelum cucian diproses.",
+      "maksud": "Cara bayar yang diterima",
+      "dasar": "Tahap pembayaran/struk kasir; metode tidak disebut",
+      "contoh_pelanggan": "bayarnya bisa scan barcode ga kak",
+      "contoh_petugas": "pelanggan cuma bawa uang pecahan besar",
+      "status": "asumsi_tim",
+      "tipe_jawaban": "statis"
+    },
+    "promo_potongan": {
+      "kelompok": "Pendukung",
+      "jenis_jawaban": "Statis",
+      "jawaban": "Saat ini belum ada promo atau harga langganan; semua harga sesuai katalog.",
+      "maksud": "Promo, diskon, member, harga langganan",
+      "dasar": "Tahap pembayaran; tidak ada di use case",
+      "contoh_pelanggan": "saya tiap minggu nyuci disini, ada harga langganan?",
+      "contoh_petugas": "pelanggan tanya potongan untuk keluarga pasien",
+      "status": "asumsi_tim",
+      "tipe_jawaban": "statis"
+    },
+    "cara_pakai_mesin": {
+      "kelompok": "Pendukung",
+      "jenis_jawaban": "Statis",
+      "jawaban": "Masukkan cucian, tutup pintu, pilih program, lalu masukkan koin. Koin ditukar di kasir; 1 koin Rp10.000 untuk 1 siklus cuci atau kering.",
+      "maksud": "Langkah memakai mesin koin, tempat menukar koin",
+      "dasar": "Tahap self-service (proses cuci/kering)",
+      "contoh_pelanggan": "koinnya dimasukin dulu atau pencet tombolnya dulu",
+      "contoh_petugas": "urutan pakai mesin pengering untuk pelanggan baru",
+      "status": "asumsi_tim",
+      "tipe_jawaban": "statis"
+    },
+    "ketersediaan_mesin": {
+      "kelompok": "Pendukung",
+      "jenis_jawaban": "Statis (jumlah mesin)",
+      "jawaban": "Tersedia 6 mesin cuci dan 6 mesin pengering; untuk antrean saat ini, tanyakan ke petugas.",
+      "maksud": "Jumlah mesin, ada mesin kosong atau tidak",
+      "dasar": "Tahap timbang/antre; status mesin real-time di luar cakupan (tanpa IoT)",
+      "contoh_pelanggan": "lagi penuh ga mesinnya, mau kesana sekarang",
+      "contoh_petugas": "total mesin cuci dan pengering yang tersedia",
+      "status": "asumsi_tim",
+      "tipe_jawaban": "statis"
+    },
+    "batas_penyimpanan": {
+      "kelompok": "Pendukung",
+      "jenis_jawaban": "Statis",
+      "jawaban": "Cucian disimpan maksimal 7 hari sejak status Siap diambil; pelanggan yang setuju dihubungi diingatkan lewat WhatsApp.",
+      "maksud": "Berapa lama cucian disimpan bila belum diambil",
+      "dasar": "Tahap ambil; use case: ada cucian yang ditinggal begitu saja",
+      "contoh_pelanggan": "saya baru bisa ambil lusa, masih disimpenin kan",
+      "contoh_petugas": "aturan cucian yang lebih dari seminggu tidak diambil",
+      "status": "asumsi_tim",
+      "tipe_jawaban": "statis"
+    },
+    "pengambilan_diwakilkan": {
+      "kelompok": "Pendukung",
+      "jenis_jawaban": "Statis",
+      "jawaban": "Boleh diwakilkan dengan menunjukkan nomor order atau invoice.",
+      "maksud": "Boleh diambil orang lain dan syaratnya",
+      "dasar": "Tahap ambil; aturan tidak ada di use case",
+      "contoh_pelanggan": "nanti adik saya yang ambil, cukup sebut nomor order?",
+      "contoh_petugas": "pelanggan menitip pengambilan ke ojek online",
+      "status": "asumsi_tim",
+      "tipe_jawaban": "statis"
+    },
+    "layanan_lain": {
+      "kelompok": "Pendukung",
+      "jenis_jawaban": "Statis",
+      "jawaban": "Saat ini belum tersedia setrika, antar jemput, cuci sepatu/karpet, atau kiloan; layanan hanya 5 paket di katalog.",
+      "maksud": "Layanan di luar 5 paket: setrika, antar jemput, sepatu, karpet, kiloan",
+      "dasar": "Tahap pilih layanan; hanya 5 paket di use case",
+      "contoh_pelanggan": "bisa sekalian disetrika ga kak",
+      "contoh_petugas": "pelanggan tanya cuci karpet masjid",
+      "status": "asumsi_tim",
+      "tipe_jawaban": "statis"
+    },
+    "pembatalan_pesanan": {
+      "kelompok": "Pendukung",
+      "jenis_jawaban": "Statis",
+      "jawaban": "Bisa dibatalkan dan uang dikembalikan penuh selama mesin belum berjalan; setelah proses dimulai tidak bisa dibatalkan.",
+      "maksud": "Batal setelah bayar, pengembalian uang",
+      "dasar": "Tahap pembayaran (bayar di muka sebelum proses)",
+      "contoh_pelanggan": "udah bayar tapi ga jadi nyuci, uangnya bisa balik?",
+      "contoh_petugas": "pelanggan minta batal sebelum mesin jalan",
+      "status": "asumsi_tim",
+      "tipe_jawaban": "statis"
+    }
+  }
+}
