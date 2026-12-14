@@ -1,3 +1,7 @@
+# Baca dokumentasi proyek
+
+Sebelum mengerjakan permintaan pertama di repo ini pada setiap sesi, baca seluruh dokumen di `docs/` sampai selesai, termasuk dokumen di subfolder serta berkas PDF dan DOCX. Lewati metadata sistem seperti `.DS_Store`. Jika ada dokumen yang tidak bisa dibaca, sebutkan nama berkas dan kendalanya kepada user.
+
 # Setup agent (cek di awal sesi)
 
 Sebelum mengerjakan pesan pertama di sesi ini, lakukan cek berikut. Kalau file `.agent-setup` sudah ada di root repo, lewati bagian ini.
