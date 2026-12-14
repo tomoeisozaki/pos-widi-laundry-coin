@@ -35,6 +35,7 @@ KOLOM_OPSIONAL = {
     "Dasar di use case / tahap proses bisnis": "dasar",
     "Contoh (pelanggan)": "contoh_pelanggan",
     "Contoh (petugas)": "contoh_petugas",
+    "Bagian asumsi": "bagian_asumsi",
 }
 INTENT_WAJIB_ADA = {"alihkan_petugas", "luar_layanan"}     # pengaman asisten
 LINK_SPREADSHEET = ("https://docs.google.com/spreadsheets/d/"
@@ -117,6 +118,7 @@ def buat_json(tabel: pd.DataFrame, sumber: str) -> dict:
                     if kolom in tabel.columns and r[kolom].strip()})
         isi["status"] = status_kode(isi.pop("status_teks"))
         isi["tipe_jawaban"] = jenis_kode(isi["jenis_jawaban"])
+        isi["perlu_konfirmasi"] = isi["status"] != "use_case"
         intents[r["Intent"].strip()] = isi
     return {
         "_meta": {
@@ -131,6 +133,9 @@ def buat_json(tabel: pd.DataFrame, sumber: str) -> dict:
                 "use_case+asumsi_tim": "sebagian dari use case, sebagian asumsi tim",
                 "asumsi_tim": "asumsi tim, belum dikonfirmasi PIC",
             },
+            "aturan_perlu_konfirmasi": "Jika perlu_konfirmasi = true, AI Service tidak boleh menyajikan "
+                                       "jawaban sebagai kepastian: tambahkan kalimat untuk memastikan ke "
+                                       "petugas, atau alihkan ke petugas, sampai dikonfirmasi PIC.", 
         },
         "intents": intents,
     }
@@ -142,11 +147,15 @@ def buat_markdown(data: dict) -> str:
              "Jangan diedit langsung: ubah spreadsheet, lalu jalankan ulang skripnya.", "",
              f"Sumber utama: [Daftar Intent Asisten Widi Laundry Coin Gatsu (Google Sheets)]({LINK_SPREADSHEET})", "",
              f"Total {data['_meta']['jumlah_intent']} intent. Status `asumsi_tim` = jawaban belum dikonfirmasi PIC.", "",
-             "| No | Intent | Kelompok | Status | Tipe jawaban | Maksud pertanyaan | Bahan jawaban |",
-             "|---|---|---|---|---|---|---|"]
+             "**Aturan untuk AI Service:** intent dengan `perlu_konfirmasi = ya` tidak boleh dijawab sebagai "
+             "kepastian ke pelanggan. Tambahkan kalimat seperti \"mohon dipastikan ke petugas\", atau alihkan "
+             "ke petugas, sampai jawabannya dikonfirmasi PIC.", "",
+             "| No | Intent | Kelompok | Status | Perlu konfirmasi | Tipe jawaban | Maksud pertanyaan | Bahan jawaban | Bagian asumsi |",
+             "|---|---|---|---|---|---|---|---|---|"]
     for no, (nama, isi) in enumerate(data["intents"].items(), start=1):
-        sel = [str(no), f"`{nama}`", isi["kelompok"], isi["status"], isi["tipe_jawaban"],
-               isi.get("maksud", ""), isi["jawaban"]]
+        sel = [str(no), f"`{nama}`", isi["kelompok"], isi["status"],
+               "ya" if isi["perlu_konfirmasi"] else "tidak", isi["tipe_jawaban"],
+               isi.get("maksud", ""), isi["jawaban"], isi.get("bagian_asumsi", "")]
         baris.append("| " + " | ".join(s.replace("|", "/") for s in sel) + " |")
     return "\n".join(baris) + "\n"
 

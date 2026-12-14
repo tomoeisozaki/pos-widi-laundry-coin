@@ -3,13 +3,14 @@
     "keterangan": "Daftar intent asisten Widi Laundry Coin Gatsu. JANGAN diedit langsung: ubah spreadsheet, lalu jalankan konversi_intent.py.",
     "sumber": "Daftar Intent Widi Laundry Coin Gatsu.xlsx",
     "link_spreadsheet": "https://docs.google.com/spreadsheets/d/1NcmFrwfkCObfsNV2P3mGw-Uks8ZCcsSOAJjdBrr84fw/edit",
-    "dibuat": "2026-11-29",
+    "dibuat": "2026-12-12",
     "jumlah_intent": 21,
     "arti_status": {
       "use_case": "jawaban dari use case",
       "use_case+asumsi_tim": "sebagian dari use case, sebagian asumsi tim",
       "asumsi_tim": "asumsi tim, belum dikonfirmasi PIC"
-    }
+    },
+    "aturan_perlu_konfirmasi": "Jika perlu_konfirmasi = true, AI Service tidak boleh menyajikan jawaban sebagai kepastian: tambahkan kalimat untuk memastikan ke petugas, atau alihkan ke petugas, sampai dikonfirmasi PIC."
   },
   "intents": {
     "harga_layanan": {
@@ -21,7 +22,8 @@
       "contoh_pelanggan": "kak paket yang sampe dilipet harganya brp ya",
       "contoh_petugas": "tarif paket paling lengkap",
       "status": "use_case",
-      "tipe_jawaban": "statis"
+      "tipe_jawaban": "statis",
+      "perlu_konfirmasi": false
     },
     "perkiraan_tagihan": {
       "kelompok": "Inti",
@@ -32,7 +34,8 @@
       "contoh_pelanggan": "bawaan saya kira2 11 kilo, cuci sama kering jadinya brp",
       "contoh_petugas": "hitung 13,5 kg paket turunin",
       "status": "use_case",
-      "tipe_jawaban": "dihitung"
+      "tipe_jawaban": "dihitung",
+      "perlu_konfirmasi": false
     },
     "kapasitas_mesin": {
       "kelompok": "Inti",
@@ -43,7 +46,8 @@
       "contoh_pelanggan": "seprai king size sama 2 handuk masuk satu mesin ga",
       "contoh_petugas": "22 kg dipecah jadi berapa mesin",
       "status": "use_case",
-      "tipe_jawaban": "dihitung"
+      "tipe_jawaban": "dihitung",
+      "perlu_konfirmasi": false
     },
     "jenis_layanan": {
       "kelompok": "Inti",
@@ -53,8 +57,10 @@
       "dasar": "Proses bisnis: pilih self-service/jasa petugas",
       "contoh_pelanggan": "saya mau nitip aja bisa ga, ada urusan di rs",
       "contoh_petugas": "penjelasan paket turunin",
+      "bagian_asumsi": "Arti Turunin ( petugas memindahkan cucian dari mesin cuci ke pengering) dan biaya jasa sudah termasuk harga paket",
       "status": "use_case+asumsi_tim",
-      "tipe_jawaban": "statis"
+      "tipe_jawaban": "statis",
+      "perlu_konfirmasi": true
     },
     "estimasi_selesai": {
       "kelompok": "Inti",
@@ -65,7 +71,8 @@
       "contoh_pelanggan": "kalo saya taruh sekarang, pulang besuk udah jadi belum",
       "contoh_petugas": "perkiraan jam jadi untuk order yang masuk sekarang",
       "status": "use_case",
-      "tipe_jawaban": "statis"
+      "tipe_jawaban": "statis",
+      "perlu_konfirmasi": false
     },
     "status_pesanan": {
       "kelompok": "Inti",
@@ -76,7 +83,8 @@
       "contoh_pelanggan": "punya saya yang atas nama bu ketut udah keluar dari pengering?",
       "contoh_petugas": "order WLG-20261202-014 sekarang di tahap apa",
       "status": "use_case",
-      "tipe_jawaban": "backend"
+      "tipe_jawaban": "backend",
+      "perlu_konfirmasi": false
     },
     "persetujuan_kontak": {
       "kelompok": "Inti",
@@ -87,7 +95,8 @@
       "contoh_pelanggan": "nomor hp saya ga dipake buat yang lain kan",
       "contoh_petugas": "pelanggan ragu kasih nomor, jelaskan apa",
       "status": "use_case",
-      "tipe_jawaban": "statis"
+      "tipe_jawaban": "statis",
+      "perlu_konfirmasi": false
     },
     "bahan_tambahan": {
       "kelompok": "Pendukung",
@@ -97,8 +106,10 @@
       "dasar": "Proses bisnis: pilih layanan dan bahan tambahan",
       "contoh_pelanggan": "deterjennya udah termasuk belum kak",
       "contoh_petugas": "pelanggan tanya sabun dihitung per mesin",
+      "bagian_asumsi": "Harga sabun dan pelembut Rp. 2.000 per mesin; pelanggan boleh membawa sendiri",
       "status": "use_case+asumsi_tim",
-      "tipe_jawaban": "statis"
+      "tipe_jawaban": "statis",
+      "perlu_konfirmasi": true
     },
     "bukti_transaksi": {
       "kelompok": "Pendukung",
@@ -109,7 +120,8 @@
       "contoh_pelanggan": "struknya bisa dikirim ke wa aja ga kak",
       "contoh_petugas": "kirim ulang invoice pelanggan tadi pagi",
       "status": "use_case",
-      "tipe_jawaban": "statis"
+      "tipe_jawaban": "statis",
+      "perlu_konfirmasi": false
     },
     "lokasi_toko": {
       "kelompok": "Pendukung",
@@ -120,7 +132,8 @@
       "contoh_pelanggan": "dari lobi puri bunda nyebrang ya kak?",
       "contoh_petugas": "patokan toko untuk pelanggan dari luar kota",
       "status": "use_case",
-      "tipe_jawaban": "statis"
+      "tipe_jawaban": "statis",
+      "perlu_konfirmasi": false
     },
     "alihkan_petugas": {
       "kelompok": "Pengaman",
@@ -131,7 +144,8 @@
       "contoh_pelanggan": "handuk saya ada yang kurang satu",
       "contoh_petugas": "mesin nomor 2 tidak mau berputar",
       "status": "use_case",
-      "tipe_jawaban": "eskalasi"
+      "tipe_jawaban": "eskalasi",
+      "perlu_konfirmasi": false
     },
     "luar_layanan": {
       "kelompok": "Pengaman",
@@ -142,7 +156,8 @@
       "contoh_pelanggan": "ruang nifas puri bunda di lantai berapa",
       "contoh_petugas": "pelanggan tanya jual nasi bungkus",
       "status": "use_case",
-      "tipe_jawaban": "tolak"
+      "tipe_jawaban": "tolak",
+      "perlu_konfirmasi": false
     },
     "jam_operasional": {
       "kelompok": "Pendukung",
@@ -153,7 +168,8 @@
       "contoh_pelanggan": "besok pagi jam 6 udah bisa masuk belum",
       "contoh_petugas": "pelanggan tanya toko libur saat nyepi",
       "status": "asumsi_tim",
-      "tipe_jawaban": "statis"
+      "tipe_jawaban": "statis",
+      "perlu_konfirmasi": true
     },
     "metode_pembayaran": {
       "kelompok": "Pendukung",
@@ -164,7 +180,8 @@
       "contoh_pelanggan": "bayarnya bisa scan barcode ga kak",
       "contoh_petugas": "pelanggan cuma bawa uang pecahan besar",
       "status": "asumsi_tim",
-      "tipe_jawaban": "statis"
+      "tipe_jawaban": "statis",
+      "perlu_konfirmasi": true
     },
     "promo_potongan": {
       "kelompok": "Pendukung",
@@ -175,7 +192,8 @@
       "contoh_pelanggan": "saya tiap minggu nyuci disini, ada harga langganan?",
       "contoh_petugas": "pelanggan tanya potongan untuk keluarga pasien",
       "status": "asumsi_tim",
-      "tipe_jawaban": "statis"
+      "tipe_jawaban": "statis",
+      "perlu_konfirmasi": true
     },
     "cara_pakai_mesin": {
       "kelompok": "Pendukung",
@@ -186,7 +204,8 @@
       "contoh_pelanggan": "koinnya dimasukin dulu atau pencet tombolnya dulu",
       "contoh_petugas": "urutan pakai mesin pengering untuk pelanggan baru",
       "status": "asumsi_tim",
-      "tipe_jawaban": "statis"
+      "tipe_jawaban": "statis",
+      "perlu_konfirmasi": true
     },
     "ketersediaan_mesin": {
       "kelompok": "Pendukung",
@@ -197,7 +216,8 @@
       "contoh_pelanggan": "lagi penuh ga mesinnya, mau kesana sekarang",
       "contoh_petugas": "total mesin cuci dan pengering yang tersedia",
       "status": "asumsi_tim",
-      "tipe_jawaban": "statis"
+      "tipe_jawaban": "statis",
+      "perlu_konfirmasi": true
     },
     "batas_penyimpanan": {
       "kelompok": "Pendukung",
@@ -208,7 +228,8 @@
       "contoh_pelanggan": "saya baru bisa ambil lusa, masih disimpenin kan",
       "contoh_petugas": "aturan cucian yang lebih dari seminggu tidak diambil",
       "status": "asumsi_tim",
-      "tipe_jawaban": "statis"
+      "tipe_jawaban": "statis",
+      "perlu_konfirmasi": true
     },
     "pengambilan_diwakilkan": {
       "kelompok": "Pendukung",
@@ -219,7 +240,8 @@
       "contoh_pelanggan": "nanti adik saya yang ambil, cukup sebut nomor order?",
       "contoh_petugas": "pelanggan menitip pengambilan ke ojek online",
       "status": "asumsi_tim",
-      "tipe_jawaban": "statis"
+      "tipe_jawaban": "statis",
+      "perlu_konfirmasi": true
     },
     "layanan_lain": {
       "kelompok": "Pendukung",
@@ -230,7 +252,8 @@
       "contoh_pelanggan": "bisa sekalian disetrika ga kak",
       "contoh_petugas": "pelanggan tanya cuci karpet masjid",
       "status": "asumsi_tim",
-      "tipe_jawaban": "statis"
+      "tipe_jawaban": "statis",
+      "perlu_konfirmasi": true
     },
     "pembatalan_pesanan": {
       "kelompok": "Pendukung",
@@ -241,7 +264,8 @@
       "contoh_pelanggan": "udah bayar tapi ga jadi nyuci, uangnya bisa balik?",
       "contoh_petugas": "pelanggan minta batal sebelum mesin jalan",
       "status": "asumsi_tim",
-      "tipe_jawaban": "statis"
+      "tipe_jawaban": "statis",
+      "perlu_konfirmasi": true
     }
   }
 }
