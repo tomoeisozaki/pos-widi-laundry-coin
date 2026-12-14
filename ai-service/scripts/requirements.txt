@@ -1,3 +1,0 @@
-# Untuk ai-service/scripts/konversi_intent.py
-pandas>=2.0
-openpyxl>=3.1
