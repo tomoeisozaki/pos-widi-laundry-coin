@@ -1,0 +1,29 @@
+# Cek Konsistensi Data Sintetis dan Jawaban Chatbot
+
+Tugas todo 37. Fakta di `data-science/config.py` (generator) dibandingkan dengan jawaban di `ai-service/data/intents.json` (asisten AI).
+
+Hasil: **21 dari 21 cocok**.
+
+| Fakta | Intent | Harus muncul | Hasil |
+|---|---|---|---|
+| HargaCuci | `harga_layanan` | Rp10.000 | COCOK |
+| HargaKering | `harga_layanan` | Rp10.000 | COCOK |
+| HargaCuci + Kering | `harga_layanan` | Rp20.000 | COCOK |
+| HargaCuci + Kering + Turunin | `harga_layanan` | Rp25.000 | COCOK |
+| HargaCuci + Kering + Lipat | `harga_layanan` | Rp30.000 | COCOK |
+| Kapasitas per mesin | `kapasitas_mesin` | 8 kg | COCOK |
+| Rumus jumlah mesin | `perkiraan_tagihan` | berat/8 | COCOK |
+| Harga sabun | `bahan_tambahan` | Rp2.000 | COCOK |
+| Harga pelembut | `bahan_tambahan` | Rp2.000 | COCOK |
+| Jam operasional | `jam_operasional` | 07.00-21.00 | COCOK |
+| Nilai koin | `cara_pakai_mesin` | Rp10.000 | COCOK |
+| Jumlah mesin cuci | `ketersediaan_mesin` | 6 mesin cuci | COCOK |
+| Jumlah mesin pengering | `ketersediaan_mesin` | 6 mesin pengering | COCOK |
+| Batas simpan | `batas_penyimpanan` | 7 hari | COCOK |
+| Metode bayar Tunai | `metode_pembayaran` | Tunai | COCOK |
+| Metode bayar QRIS | `metode_pembayaran` | QRIS | COCOK |
+| Status Diterima | `status_pesanan` | Diterima | COCOK |
+| Status Dicuci | `status_pesanan` | Dicuci | COCOK |
+| Status Dikeringkan | `status_pesanan` | Dikeringkan | COCOK |
+| Status Siap Diambil | `status_pesanan` | Siap Diambil | COCOK |
+| Status Sudah Diambil | `status_pesanan` | Sudah Diambil | COCOK |
