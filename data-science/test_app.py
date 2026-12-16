@@ -1,0 +1,49 @@
+"""Smoke test: jalankan app.py tanpa browser dan pastikan tidak ada exception.
+
+Jalankan: python test_app.py
+"""
+
+import os
+import tempfile
+from pathlib import Path
+
+import pandas as pd
+from streamlit.testing.v1 import AppTest
+
+BASE_DIR = Path(__file__).resolve().parent
+APP_PATH = BASE_DIR / "app.py"
+CSV_PATH = BASE_DIR / "data" / "transaksi_sintetis.csv"
+
+
+def main():
+    app = AppTest.from_file(str(APP_PATH), default_timeout=120)
+    app.run()
+    assert not app.exception, app.exception
+    assert not app.error, [e.value for e in app.error]
+
+    warnings = " ".join(w.value for w in app.warning)
+    assert "DATA SINTETIS" in warnings, warnings
+
+    labels = [m.label for m in app.metric]
+    assert any("MAE Linear Regression" in label for label in labels), labels
+    assert any("MAE Baseline" in label for label in labels), labels
+    print("OK: dashboard berjalan tanpa exception/error.")
+
+    # Simulasi CSV tanpa kolom wajib -> harus muncul pesan kolom yang kurang
+    sample = pd.read_csv(CSV_PATH, nrows=3).drop(columns=["jumlah_mesin"])
+    with tempfile.TemporaryDirectory() as tmp:
+        bad_csv = Path(tmp) / "transaksi_kurang_kolom.csv"
+        sample.to_csv(bad_csv, index=False)
+        os.environ["WIDI_TRANSACTIONS_CSV"] = str(bad_csv)
+        try:
+            bad_app = AppTest.from_file(str(APP_PATH), default_timeout=120)
+            bad_app.run()
+            messages = [e.value for e in bad_app.error]
+            assert any("jumlah_mesin" in m for m in messages), messages
+            print("OK: CSV tanpa kolom wajib ditolak dengan pesan kolom yang kurang.")
+        finally:
+            del os.environ["WIDI_TRANSACTIONS_CSV"]
+
+
+if __name__ == "__main__":
+    main()

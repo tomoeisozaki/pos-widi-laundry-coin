@@ -1,9 +1,9 @@
-""" 
+"""
 forecast_order.py - tugas 31: forecast jumlah order 7 hari ke depan (data SINTETIS)
-Membandingkan dua metode dengan metrik MAE: 
+Membandingkan dua metode dengan metrik MAE:
     - Baseline: rata-rata 7 hari terakhir
     - Linear Regression: tren (hari ke-n) + hari dalam seminggu.
-Evaluasi memakai split berbasis waktu ( 90 hari latih, 30 hari uji) dengan 
+Evaluasi memakai split berbasis waktu (90 hari latih, 30 hari uji) dengan
 rolling origin : data uji di prediksi per blok 7 hari, dan setiap blok hanya memakai data SEBELUM blok itu.
 Dengan begitu tidak ada data mas depan yang ikut dipakai ( tidak ada kebocoran data).
         python forecast_order.py
@@ -39,11 +39,11 @@ def fitur(tanggal: pd.Series, tanggal_awal: pd.Timestamp) -> pd.DataFrame:
     return pd.concat([X.reset_index(drop=True), dummies.reset_index(drop=True)], axis=1)
 
 
-def evaluasi(df: pd.DataFrame) -> pd.DataFrame:
+def evaluasi(df: pd.DataFrame, hari_latih: int = HARI_LATIH) -> pd.DataFrame:
     """Rolling origin per blok 7 hari di periode uji."""
     awal = df["tanggal"].iloc[0]
     hasil = []
-    for mulai in range(HARI_LATIH, len(df), HORIZON):
+    for mulai in range(hari_latih, len(df), HORIZON):
         lalu = df.iloc[:mulai]                         # hanya data sebelum blok
         blok = df.iloc[mulai:mulai + HORIZON]
 
@@ -68,7 +68,7 @@ def forecast_ke_depan(df: pd.DataFrame) -> pd.DataFrame:
     besok = pd.Series(pd.date_range(df["tanggal"].iloc[-1] + pd.Timedelta(days=1), periods=HORIZON))
     return pd.DataFrame({
         "tanggal": besok.dt.date,
-        "prediksi_order": np.round(model.predict(fitur(besok, awal))).astype(int),
+        "prediksi_order": np.maximum(0, np.round(model.predict(fitur(besok, awal)))).astype(int),
         "metode": "Linear Regression",
         "sumber_data": "SINTETIS",
     })
@@ -116,4 +116,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-    

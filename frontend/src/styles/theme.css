@@ -1,0 +1,1416 @@
+:root {
+  --bg-page: #f3f7f9;
+  --bg-card: #ffffff;
+  --bg-subtle: #edf3f6;
+  --border-subtle: #dce7ec;
+  --border-strong: #c4d4db;
+  --ocean-primary: #0b5369;
+  --ocean-hover: #083d4e;
+  --ocean-tint: #e6f1f5;
+  --text-primary: #102a33;
+  --text-muted: #59707a;
+  --amber-bg: #fdf4e7;
+  --amber-text: #8a5a19;
+  --danger-bg: #fee4e2;
+  --danger-text: #b42318;
+  --info-bg: #eff8ff;
+  --info-text: #175cd3;
+  --radius-card: 16px;
+  --radius-control: 12px;
+  --radius-pill: 10px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* R-39: interactive elements show pointer; disabled show not-allowed */
+a[href],
+button,
+summary,
+select,
+label[for],
+input[type='checkbox'],
+input[type='radio'],
+[role='button'] {
+  cursor: pointer;
+}
+
+button:disabled,
+[aria-disabled='true'],
+input:disabled,
+select:disabled {
+  cursor: not-allowed;
+}
+
+/* R-32: high-contrast visible focus indicator */
+:focus-visible {
+  outline: 2px solid var(--ocean-primary);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  /* Spinner tetap berputar (lebih pelan): satu-satunya indikator proses memuat. */
+  .spinner-border {
+    animation-duration: 2s !important;
+  }
+}
+
+.widi-brand-mark {
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  background-color: var(--ocean-primary);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.widi-brand-mark--translucent {
+  background-color: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+/* Top Navbar */
+.widi-navbar {
+  background-color: var(--bg-card);
+  border-bottom: 1px solid var(--border-subtle);
+  position: sticky;
+  top: 0;
+  z-index: 1020;
+}
+
+.widi-nav-link {
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  border-radius: var(--radius-pill);
+  font-weight: 500;
+  font-size: 0.94rem;
+  color: var(--text-muted);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  border: 1px solid transparent;
+  background: transparent;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.widi-nav-link:hover {
+  color: var(--text-primary);
+  background-color: var(--bg-subtle);
+}
+
+.widi-nav-link.is-active {
+  background-color: var(--ocean-tint);
+  color: var(--ocean-primary);
+  font-weight: 600;
+}
+
+.widi-mobile-popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 12px;
+  width: min(260px, calc(100vw - 24px));
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  box-shadow: 0 12px 28px rgba(11, 44, 56, 0.12);
+  padding: 0.5rem;
+  z-index: 1050;
+}
+
+/* Page header */
+.widi-breadcrumb {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.widi-page-title {
+  font-size: clamp(1.45rem, 2.2vw, 1.85rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  margin: 0.15rem 0 0.2rem;
+}
+
+.widi-subtitle {
+  color: var(--text-muted);
+  font-size: 0.94rem;
+}
+
+/* Surface cards */
+.widi-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  padding: 1.35rem;
+}
+
+.widi-subtle-box {
+  background-color: var(--bg-subtle);
+  border-radius: var(--radius-control);
+  padding: 0.9rem 1rem;
+}
+
+/* Loading states */
+.widi-loading {
+  min-height: calc(100vh - 180px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.widi-loading .spinner-border {
+  width: 2.75rem;
+  height: 2.75rem;
+  border-width: 0.22em;
+}
+
+.spinner-border {
+  color: var(--ocean-primary);
+  animation: spinner-border 1.8s ease-in-out infinite;
+}
+
+@keyframes widi-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.widi-fade-in {
+  animation: widi-fade-in 0.4s ease-in-out both;
+  transition: opacity 0.4s ease-in-out;
+}
+
+/* Buttons */
+.btn-widi-primary {
+  background-color: var(--ocean-primary);
+  border: 1px solid var(--ocean-primary);
+  color: #ffffff;
+  font-weight: 600;
+  min-height: 44px;
+  border-radius: var(--radius-control);
+  padding: 0.6rem 1.15rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  transition: background-color 140ms ease;
+}
+
+.btn-widi-primary:hover,
+.btn-widi-primary:focus-visible {
+  background-color: var(--ocean-hover);
+  border-color: var(--ocean-hover);
+  color: #ffffff;
+}
+
+.btn-widi-primary:disabled {
+  opacity: 0.6;
+  background-color: var(--ocean-primary);
+  color: #ffffff;
+}
+
+.btn-widi-outline {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  font-weight: 600;
+  min-height: 44px;
+  border-radius: var(--radius-control);
+  padding: 0.6rem 1.15rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.btn-widi-outline:hover {
+  background-color: var(--bg-subtle);
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+.btn-widi-danger {
+  background-color: var(--danger-bg);
+  border: 1px solid transparent;
+  color: var(--danger-text);
+  font-weight: 600;
+  min-height: 34px;
+  border-radius: var(--radius-control);
+  padding: 0.6rem 1.15rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-widi-danger:hover,
+.btn-widi-danger:focus-visible {
+  background-color: #fbcfcb;
+  border-color: #f4b3ad;
+  color: var(--danger-text);
+}
+
+.btn-widi-icon {
+  min-height: 34px;
+  width: 34px;
+  padding: 0;
+}
+
+.btn-widi-choice {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  font-weight: 600;
+  min-height: 44px;
+  border-radius: var(--radius-control);
+  padding: 0.6rem 0.9rem;
+  text-align: center;
+  width: 100%;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.btn-widi-choice:hover {
+  background-color: var(--bg-subtle);
+}
+
+.btn-widi-choice.is-selected {
+  background-color: var(--ocean-primary);
+  border-color: var(--ocean-primary);
+  color: #ffffff;
+}
+
+/* Service option card */
+.widi-service-card {
+  background-color: var(--bg-card);
+  border: 1.5px solid var(--border-subtle);
+  border-radius: 14px;
+  padding: 1rem;
+  text-align: left;
+  width: 100%;
+  min-height: 44px;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.widi-service-card:hover {
+  border-color: var(--ocean-primary);
+}
+
+.widi-service-card.is-selected {
+  background-color: var(--ocean-tint);
+  border-color: var(--ocean-primary);
+}
+
+/* Form controls */
+.widi-input {
+  min-height: 46px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  font-size: 0.95rem;
+}
+
+.widi-input:focus {
+  border-color: var(--ocean-primary);
+  box-shadow: 0 0 0 3px rgba(11, 83, 105, 0.16);
+}
+
+.widi-input.has-icon {
+  padding-left: 2.75rem;
+}
+
+/* Bar filter laporan: periode + tanggal + Export CSV, tinggi seragam 38px */
+.widi-filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.widi-filter-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.widi-filter-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 38px;
+  padding: 2px;
+  border-radius: 12px;
+}
+
+.widi-filter-pills .widi-filter-pill {
+  height: 32px;
+  min-height: 0;
+  padding: 0 0.8rem;
+  font-size: 0.85rem;
+  border-radius: 9px;
+}
+
+.widi-filter-preset {
+  flex: 0 0 96px;
+  width: 96px;
+  height: 38px;
+  min-height: 0;
+  padding-left: 0.55rem;
+  padding-right: 1.7rem;
+  font-size: 0.8rem;
+}
+
+.widi-filter-row .widi-daterange {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.widi-export-btn {
+  flex: 0 0 auto;
+  height: 38px;
+  min-height: 0;
+  padding: 0 0.55rem;
+  font-size: 0.78rem;
+  margin-left: auto;
+}
+
+/* Kartu metrik laporan: 2x2 di mobile dengan padding ringkas */
+.widi-kpi-value {
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+@media (max-width: 767.98px) {
+  .widi-kpi {
+    padding: 0.85rem;
+  }
+
+  .widi-kpi-value {
+    font-size: 1.45rem;
+  }
+}
+
+@media (min-width: 768px) {
+  .widi-filter-bar,
+  .widi-filter-row {
+    gap: 12px;
+  }
+
+  .widi-filter-row {
+    flex: 0 0 auto;
+  }
+
+  .widi-filter-row .widi-daterange {
+    flex: 0 0 230px;
+    width: 230px;
+  }
+
+  .widi-export-btn {
+    padding: 0 0.9rem;
+    font-size: 0.85rem;
+  }
+}
+
+/* Pemilih rentang tanggal laporan (satu kolom + pop-up kalender) */
+.widi-daterange {
+  position: relative;
+  min-width: 0;
+}
+
+.widi-daterange-trigger {
+  width: 100%;
+  height: 38px;
+  min-height: 0;
+  gap: 4px;
+  padding: 0 0.55rem;
+  font-size: 0.68rem;
+  background-color: var(--bg-card);
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.widi-daterange-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (min-width: 768px) {
+  .widi-daterange-trigger {
+    gap: 8px;
+    padding: 0 0.75rem;
+    font-size: 0.9rem;
+  }
+}
+
+.widi-daterange-pop {
+  position: absolute;
+  z-index: 1050;
+  top: calc(100% + 8px);
+  left: 0;
+  width: min(320px, calc(100vw - 32px));
+  padding: 14px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-control);
+  box-shadow: 0 18px 40px rgba(9, 51, 64, 0.16);
+}
+
+.widi-daterange-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.widi-daterange-nav {
+  width: 30px;
+  height: 30px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ocean-primary);
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
+.widi-daterange-nav:hover {
+  background: rgba(11, 83, 105, 0.1);
+}
+
+.widi-daterange-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+
+.widi-daterange-weekday {
+  padding: 4px 0;
+  text-align: center;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.widi-daterange-day {
+  height: 36px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 0.85rem;
+}
+
+.widi-daterange-day:hover {
+  background: rgba(11, 83, 105, 0.12);
+}
+
+.widi-daterange-day.is-range {
+  background: rgba(11, 83, 105, 0.14);
+  border-radius: 8px;
+}
+
+.widi-daterange-day.is-edge {
+  background: var(--ocean-primary);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.widi-daterange-day.is-edge:hover {
+  background: var(--ocean-primary);
+}
+
+.widi-daterange-day.is-today {
+  border: 1px solid rgba(11, 83, 105, 0.45);
+}
+
+.widi-daterange-hint {
+  margin-top: 10px;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.widi-input-icon {
+  position: absolute;
+  top: 50%;
+  left: 0.95rem;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.form-check-input:checked {
+  background-color: var(--ocean-primary);
+  border-color: var(--ocean-primary);
+}
+
+.form-check-input:focus {
+  border-color: var(--ocean-primary);
+  box-shadow: 0 0 0 0.25rem rgba(11, 83, 105, 0.16);
+}
+
+.progress-bar {
+  background-color: var(--ocean-primary);
+}
+
+.dropdown-item:active {
+  background-color: var(--ocean-primary);
+  color: #ffffff;
+}
+
+/* Status pills */
+.widi-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+}
+
+.widi-badge--ocean {
+  background-color: var(--ocean-tint);
+  color: var(--ocean-primary);
+}
+
+.widi-badge--amber {
+  background-color: var(--amber-bg);
+  color: var(--amber-text);
+}
+
+.widi-badge--danger {
+  background-color: var(--danger-bg);
+  color: var(--danger-text);
+}
+
+.widi-badge--info {
+  background-color: var(--info-bg);
+  color: var(--info-text);
+}
+
+.widi-badge--neutral {
+  background-color: var(--bg-subtle);
+  color: var(--text-muted);
+}
+
+/* Login split screen */
+.widi-login-shell {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background-color: var(--bg-card);
+}
+
+.widi-login-hero {
+  background:
+    radial-gradient(circle at 82% 18%, rgba(255, 255, 255, 0.05) 0 190px, transparent 191px),
+    radial-gradient(circle at 100% 78%, rgba(255, 255, 255, 0.05) 0 270px, transparent 271px),
+    linear-gradient(135deg, #0b5369 0%, #0e5a71 100%);
+  color: #ffffff;
+  padding: 2.75rem clamp(2rem, 5vw, 4rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+  overflow: hidden;
+}
+
+.widi-login-hero::before {
+  content: '';
+  position: absolute;
+  width: 560px;
+  height: 560px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  right: -180px;
+  top: -130px;
+  pointer-events: none;
+}
+
+.widi-login-hero::after {
+  content: '';
+  position: absolute;
+  width: 380px;
+  height: 380px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.05);
+  right: 60px;
+  bottom: -170px;
+  pointer-events: none;
+}
+
+.widi-login-serif {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-style: italic;
+  font-weight: 600;
+}
+
+.widi-login-form-pane {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1.5rem;
+}
+
+.widi-login-card {
+  width: 100%;
+  max-width: 420px;
+}
+
+.widi-auth-link {
+  border: 0;
+  background: transparent;
+  padding: 0.5rem 0;
+  color: var(--ocean-primary);
+  font-size: 0.85rem;
+  font-weight: 600;
+  min-height: 44px;
+  transition: color 140ms ease;
+}
+
+.widi-auth-link:hover,
+.widi-auth-link:focus-visible {
+  color: var(--ocean-hover);
+  text-decoration: underline;
+}
+
+.widi-auth-success {
+  background-color: #ecfdf3;
+  border-color: #b7e4c7;
+  color: #166534;
+}
+
+.widi-auth-modal .modal-content {
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  box-shadow: 0 20px 50px rgba(11, 83, 105, 0.16);
+}
+
+/* Modal Pengaturan Akun */
+.widi-account-modal .modal-content {
+  border: 1px solid var(--border-subtle);
+  border-radius: 18px;
+  box-shadow: 0 20px 50px rgba(11, 83, 105, 0.16);
+  padding: 1.5rem 1.35rem 1.1rem;
+}
+
+.widi-account-modal .modal-header {
+  display: block;
+  border-bottom: 0;
+  padding: 0;
+  position: relative;
+}
+
+.widi-account-modal .modal-header .btn-close {
+  position: absolute;
+  top: 0;
+  right: 0;
+  margin: 0;
+  padding: 0.3rem;
+  font-size: 0.7rem;
+  opacity: 0.45;
+}
+
+.widi-account-modal .modal-body {
+  padding: 1rem 0 0;
+}
+
+.widi-account-modal .modal-footer {
+  display: block;
+  border-top: 0;
+  padding: 1rem 0 0;
+}
+
+.widi-account-modal .form-control,
+.widi-account-modal .form-select {
+  border-radius: 10px;
+  min-height: 44px;
+}
+
+.widi-account-modal .btn-widi-primary {
+  width: 100%;
+  height: 44px;
+  border-radius: 10px;
+}
+
+.widi-modal-title {
+  text-align: center;
+  font-weight: 700;
+  font-size: 1.4rem;
+  margin: 0;
+}
+
+.widi-modal-subtitle {
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  margin: 0.35rem 0 0;
+}
+
+.widi-modal-cancel {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 0.35rem;
+  background: transparent;
+  border: 0;
+  color: var(--text-muted);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.widi-modal-cancel:hover,
+.widi-modal-cancel:focus-visible {
+  color: var(--ocean-primary);
+}
+
+@media (max-width: 991.98px) {
+  .widi-login-shell {
+    grid-template-columns: 1fr;
+    background-color: var(--bg-page);
+    padding: 1rem;
+  }
+
+  .widi-login-hero {
+    display: none;
+  }
+
+  .widi-login-form-pane {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 20px;
+    padding: 1.75rem 1.25rem;
+    max-width: 480px;
+    margin: auto;
+    width: 100%;
+  }
+}
+
+/* Thermal 58mm preview */
+.widi-receipt-58 {
+  width: 240px;
+  max-width: 100%;
+  margin: 0 auto;
+  background: #ffffff;
+  border: 1px dashed var(--border-strong);
+  padding: 14px 12px;
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #102a33;
+}
+
+.widi-receipt-divider {
+  border-top: 1px dashed #9fb3ba;
+  margin: 8px 0;
+}
+
+/* Filter tabs horizontal scroll on mobile without page overflow */
+.widi-filter-strip {
+  display: flex;
+  gap: 0.4rem;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: thin;
+}
+
+.widi-filter-pill {
+  min-height: 44px;
+  padding: 0.45rem 0.95rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.widi-filter-pill:hover {
+  background-color: var(--bg-subtle);
+  color: var(--text-primary);
+}
+
+.widi-filter-pill.is-active {
+  background-color: var(--ocean-tint);
+  color: var(--ocean-primary);
+  font-weight: 600;
+}
+
+.widi-pagination-btn {
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+  padding: 6px 14px;
+  background-color: #ffffff;
+  color: #0f172a;
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.4;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.widi-pagination-btn:hover:not(:disabled) {
+  background-color: #f8fafc;
+  border-color: #cbd5e1;
+}
+
+.widi-pagination-btn:disabled {
+  background-color: #ffffff;
+  border-color: #e2e8f0;
+  color: #cbd5e1;
+  opacity: 1;
+}
+
+/* Formal framed invoice note (screen + print-invoice A4) */
+.widi-invoice-formal {
+  padding: 0.85rem;
+  background-color: #ffffff;
+}
+
+.widi-nota-sheet {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 1rem 1.05rem;
+  border: 1.5px solid #1e293b;
+  background-color: #ffffff;
+  color: #1e293b;
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+.widi-nota-header {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) minmax(170px, auto);
+  gap: 0.8rem;
+  align-items: center;
+  padding-bottom: 0.8rem;
+  border-bottom: 1.5px solid #1e293b;
+}
+
+.widi-nota-logo {
+  width: 58px;
+  height: 58px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  background-color: #0b5369;
+  flex-shrink: 0;
+}
+
+.widi-nota-store {
+  min-width: 0;
+  text-align: center;
+}
+
+.widi-nota-store-name {
+  font-size: clamp(1rem, 1.55vw, 1.25rem);
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  line-height: 1.2;
+  color: #0b2a36;
+}
+
+.widi-nota-store-line {
+  font-size: 0.74rem;
+  color: #334155;
+}
+
+.widi-nota-headright {
+  min-width: 0;
+}
+
+.widi-nota-title {
+  font-size: 0.95rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-align: right;
+  margin-bottom: 0.3rem;
+  color: #0b2a36;
+}
+
+.widi-nota-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.widi-nota-meta-row {
+  display: flex;
+  justify-content: flex-end;
+  align-items: baseline;
+  gap: 0.4rem;
+  font-size: 0.72rem;
+}
+
+.widi-nota-meta-row span {
+  white-space: nowrap;
+  font-weight: 600;
+  color: #475569;
+}
+
+.widi-nota-meta-row strong {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 145px;
+  text-align: right;
+  white-space: nowrap;
+  padding-bottom: 1px;
+  border-bottom: 1px solid #1e293b;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.widi-nota-customer {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr;
+  border: 1px solid #1e293b;
+  margin-top: 0.8rem;
+}
+
+.widi-nota-customer > div {
+  padding: 0.4rem 0.55rem;
+  min-width: 0;
+}
+
+.widi-nota-customer > div + div {
+  border-left: 1px solid #1e293b;
+}
+
+.widi-nota-label {
+  display: block;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #475569;
+  margin-bottom: 1px;
+}
+
+.widi-nota-value {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #0f172a;
+  overflow-wrap: anywhere;
+}
+
+.widi-nota-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  margin-top: 0.8rem;
+  font-size: 0.76rem;
+}
+
+.widi-nota-table th,
+.widi-nota-table td {
+  border: 1px solid #1e293b;
+  padding: 0.35rem 0.4rem;
+  vertical-align: middle;
+  overflow-wrap: anywhere;
+}
+
+.widi-nota-table th {
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-align: left;
+  background-color: #e8eef1;
+  color: #1e293b;
+}
+
+.widi-nota-table td.text-center {
+  text-align: center;
+}
+
+.widi-nota-table td.text-end {
+  text-align: right;
+}
+
+.widi-nota-empty-row td {
+  height: 1.55rem;
+}
+
+.widi-nota-cell-sub {
+  display: block;
+  font-size: 0.66rem;
+  font-weight: 500;
+  color: #475569;
+}
+
+.widi-nota-bottom {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(185px, 0.75fr);
+  gap: 0.7rem;
+  margin-top: 0.8rem;
+  align-items: start;
+}
+
+.widi-nota-paytrack {
+  display: grid;
+  grid-template-columns: minmax(112px, 0.85fr) minmax(0, 1.15fr);
+  gap: 0.55rem;
+  min-width: 0;
+}
+
+.widi-nota-box {
+  border: 1px solid #1e293b;
+  padding: 0.4rem 0.5rem;
+  min-width: 0;
+}
+
+.widi-nota-box-title {
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding-bottom: 0.25rem;
+  margin-bottom: 0.35rem;
+  border-bottom: 1px solid #94a3b8;
+}
+
+.widi-nota-pay-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.widi-nota-pay-item {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.widi-nota-check {
+  width: 13px;
+  height: 13px;
+  border: 1.2px solid #1e293b;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.62rem;
+  line-height: 1;
+  font-weight: 800;
+  flex-shrink: 0;
+  color: #0f172a;
+}
+
+.widi-nota-track-body {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.widi-nota-qr {
+  flex-shrink: 0;
+  line-height: 0;
+  background-color: #ffffff;
+  padding: 2px;
+  border: 1px solid #cbd5e1;
+}
+
+.widi-nota-barcode {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: center;
+}
+
+.widi-nota-barcode span {
+  font-size: 0.58rem !important;
+  letter-spacing: 0 !important;
+  overflow-wrap: anywhere;
+}
+
+.widi-nota-track-note {
+  font-size: 0.58rem;
+  color: #475569;
+  line-height: 1.25;
+  margin-top: 2px;
+}
+
+.widi-nota-summary {
+  border: 1px solid #1e293b;
+  min-width: 0;
+}
+
+.widi-nota-summary-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.32rem 0.5rem;
+  font-size: 0.72rem;
+  border-bottom: 1px solid #cbd5e1;
+}
+
+.widi-nota-summary-row span:first-child {
+  font-weight: 600;
+  color: #475569;
+  white-space: nowrap;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.widi-nota-summary-row span:last-child {
+  font-weight: 700;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.widi-nota-summary-row:last-child {
+  border-bottom: none;
+}
+
+.widi-nota-summary-row.is-total {
+  border-top: 1.5px solid #1e293b;
+  background-color: #e8eef1;
+  font-size: 0.82rem;
+  padding: 0.42rem 0.5rem;
+}
+
+.widi-nota-summary-row.is-total span:first-child,
+.widi-nota-summary-row.is-total span:last-child {
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.widi-nota-terms {
+  border: 1px solid #1e293b;
+  padding: 0.45rem 0.6rem;
+  margin-top: 0.8rem;
+  background-color: #ffffff;
+}
+
+.widi-nota-terms-title {
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  margin-bottom: 0.2rem;
+}
+
+.widi-nota-terms ol {
+  margin: 0;
+  padding-left: 1rem;
+  font-size: 0.67rem;
+  line-height: 1.35;
+  color: #1e293b;
+}
+
+.widi-nota-terms li + li {
+  margin-top: 1px;
+}
+
+.widi-nota-thanks {
+  margin-top: 0.65rem;
+  text-align: center;
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: #0b2a36;
+}
+
+@media (max-width: 767.98px) {
+  .widi-nota-header {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .widi-nota-store {
+    text-align: left;
+  }
+
+  .widi-nota-headright {
+    grid-column: 1 / -1;
+  }
+
+  .widi-nota-title {
+    text-align: left;
+  }
+
+  .widi-nota-meta-row {
+    justify-content: space-between;
+  }
+
+  .widi-nota-meta-row strong {
+    flex: 0 1 auto;
+    max-width: none;
+  }
+
+  .widi-nota-bottom {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .widi-nota-sheet {
+    padding: 0.75rem 0.7rem;
+  }
+
+  .widi-nota-customer {
+    grid-template-columns: 1fr;
+  }
+
+  .widi-nota-customer > div + div {
+    border-left: none;
+    border-top: 1px solid #1e293b;
+  }
+
+  .widi-nota-paytrack {
+    grid-template-columns: 1fr;
+  }
+
+  .widi-nota-table {
+    font-size: 0.68rem;
+  }
+
+  .widi-nota-table th,
+  .widi-nota-table td {
+    padding: 0.28rem 0.25rem;
+  }
+
+  .widi-nota-table th {
+    font-size: 0.56rem;
+    letter-spacing: 0;
+  }
+}
+
+/* Print modes: body.print-receipt = 58mm thermal, body.print-invoice = formal A4 note.
+   The body class is set by InvoicePage and cleared on afterprint. */
+@page {
+  margin: 0;
+}
+
+@media print {
+  body {
+    background: #ffffff !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  /* AppShell marks <main> as no-print; re-show it for the invoice print areas. */
+  body.print-receipt main.no-print,
+  body.print-invoice main.no-print {
+    display: block !important;
+    flex: none !important;
+    padding: 0 !important;
+  }
+
+  body.print-receipt main.no-print > .container,
+  body.print-invoice main.no-print > .container {
+    max-width: none !important;
+    width: 100% !important;
+    padding: 0 !important;
+  }
+
+  body.print-receipt .widi-invoice-screen {
+    display: none !important;
+  }
+
+  .print-only-receipt {
+    display: none !important;
+  }
+
+  body.print-receipt .print-only-receipt {
+    display: block !important;
+    width: 58mm;
+    margin: 0;
+    padding: 2mm 1.5mm;
+    border: none !important;
+    color: #000000;
+  }
+
+  body.print-invoice .widi-invoice-screen {
+    display: block !important;
+  }
+
+  body.print-invoice .widi-invoice-formal-col {
+    flex: 0 0 100% !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  body.print-invoice .widi-invoice-formal {
+    width: 100% !important;
+    padding: 12mm !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  body.print-invoice .widi-nota-sheet {
+    padding: 8mm !important;
+    border: 1.5px solid #1e293b !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    break-inside: avoid;
+  }
+
+  body.print-invoice .widi-nota-header,
+  body.print-invoice .widi-nota-customer,
+  body.print-invoice .widi-nota-table,
+  body.print-invoice .widi-nota-terms {
+    break-inside: avoid;
+  }
+
+  body.print-invoice .widi-invoice-formal .table-responsive {
+    overflow: visible !important;
+  }
+
+  body.print-invoice .widi-invoice-formal .table {
+    width: 100% !important;
+    font-size: 12px;
+  }
+}
+
+.print-only-receipt {
+  display: none;
+}

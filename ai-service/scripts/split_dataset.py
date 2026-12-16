@@ -12,24 +12,27 @@ import pandas as pd
 from scipy.sparse.csgraph import connected_components
 from sklearn.model_selection import StratifiedGroupKFold
 
-from validasi_dataset import AMBANG_PARAFRASE, LABELS, ROOT, mirip_tfidf, normalisasi, pasangan_manual
+if __package__:
+    from .validasi_dataset import AMBANG_PARAFRASE, LABELS, ROOT, mirip_tfidf, normalisasi, pasangan_manual
+else:
+    from validasi_dataset import AMBANG_PARAFRASE, LABELS, ROOT, mirip_tfidf, normalisasi, pasangan_manual
 
 SEED = 2026  # sama dengan SEED tim DS (data-science/config.py)
 N_FOLD = 5   # 1 dari 5 fold = 20% uji
 
 
-def kelompok_parafrase(teks):
+def kelompok_parafrase(teks, pasangan):
     """Nomor kelompok per baris: baris yang saling mirip (langsung atau berantai) satu kelompok.
     Mirip = cosine >= AMBANG_PARAFRASE, atau ditandai sama di data/parafrase_manual.csv."""
     graf = mirip_tfidf(teks, teks) >= AMBANG_PARAFRASE
     posisi = {normalisasi(t): i for i, t in enumerate(teks)}
-    for a, b in pasangan_manual():
+    for a, b in pasangan:
         graf[posisi[normalisasi(a)], posisi[normalisasi(b)]] = True  # validator menjamin keduanya ada
     return connected_components(graf, directed=False)[1]
 
 
 def split(df):
-    grup = kelompok_parafrase(df["teks"].tolist())
+    grup = kelompok_parafrase(df["teks"].tolist(), pasangan_manual())
     sgkf = StratifiedGroupKFold(n_splits=N_FOLD, shuffle=True, random_state=SEED)
     # Strata intent+suara: tiap intent tetap ~80/20 dan proporsi pelanggan:petugas ikut terjaga di test.
     strata = df["intent"] + "|" + df["suara"]
