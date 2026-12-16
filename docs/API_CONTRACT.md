@@ -1,21 +1,35 @@
-# Kontrak API — DRAFT
+# Kontrak API
 
 > Disepakati Minggu 1. Base URL: `/api/v1`. Setiap perubahan endpoint diupdate di sini dalam PR yang sama.
+>
+> **Autentikasi:** semua rute selain `/health` dan `/invoices/:token` memerlukan header `Authorization: Bearer <access_token Supabase>` saat backend berjalan dalam mode Supabase. Login dilakukan di frontend lewat Supabase Auth (tidak ada endpoint login di backend).
+>
+> **Swagger UI:** `GET /api-docs` (publik) menyajikan seluruh endpoint di bawah, dengan tombol **Authorize** untuk Bearer token dan contoh payload. Sumber spesifikasi OpenAPI 3.0: [`backend/src/docs/openapi.js`](../backend/src/docs/openapi.js) — update file itu setiap kali kontrak berubah.
 
 | Method | Path | Fungsi | Status |
 |---|---|---|---|
-| GET | `/customers?q=` | Cari pelanggan lama | draft |
-| POST | `/customers` | Tambah pelanggan (nomor hanya disimpan jika `consent=true`) | draft |
-| GET | `/services` | Katalog layanan & harga | draft |
-| POST | `/orders` | Buat order, hitung mesin/koin/total | draft |
-| GET | `/orders/:id` | Detail order + riwayat status | draft |
-| PATCH | `/orders/:id/status` | Ubah status (Diterima → Dicuci → Dikeringkan → Siap diambil → Sudah diambil) | draft |
-| POST | `/orders/:id/payment` | Konfirmasi pembayaran + metode | draft |
-| GET | `/invoices/:token` | Invoice publik tanpa nomor kontak | draft |
-| GET | `/reports?from=&to=` | Ringkasan order & pendapatan | draft |
-| GET | `/reports/export?from=&to=` | Ekspor CSV | draft |
-| PUT | `/settings/services` | Ubah harga (butuh PIN owner) | draft |
-| POST | `/assistant` | Proxy ke ai-service | draft |
+| GET | `/health` | Cek kesehatan backend | implemented |
+| GET | `/customers?q=` | Cari pelanggan lama | implemented |
+| POST | `/customers` | Tambah pelanggan (nomor hanya disimpan jika `consent=true`); nomor sudah terdaftar -> `409` | implemented |
+| PUT | `/customers/:id` | Ubah nama, nomor WhatsApp, segmen, dan persetujuan pelanggan | implemented |
+| DELETE | `/customers/:id` | Hapus pelanggan; nota lama tetap ada dengan `customer_id: null` | implemented |
+| GET | `/services` | Katalog layanan, harga, kapasitas mesin, nilai koin, jam buka | implemented |
+| GET | `/orders` | Daftar order + filter `status`, `q`, `from`, `to` | implemented |
+| POST | `/orders` | Buat order, hitung mesin/koin/total di server | implemented |
+| GET | `/orders/:id` | Detail order + riwayat status | implemented |
+| PATCH | `/orders/:id/status` | Ubah status (`Diterima` -> `Dicuci` -> `Dikeringkan` -> `Dilipat` -> `Siap diambil` -> `Sudah diambil`) | implemented |
+| POST | `/orders/:id/payment` | Konfirmasi pembayaran + metode (`Tunai` / `QRIS`) | implemented |
+| GET | `/invoices/:token` | Invoice publik tanpa nomor kontak | implemented |
+| GET | `/reports?from=&to=` | Ringkasan order & pendapatan | implemented |
+| GET | `/reports/export?from=&to=` | Ekspor CSV | implemented |
+| GET | `/settings` | Ambil konfigurasi tarif, profil toko, dan daftar karyawan (dari tabel `staff` saat Supabase aktif) | implemented |
+| POST | `/settings/staff` | Tambah karyawan ke tabel `staff` dengan ID berikutnya (butuh `pin` owner 6 digit angka) | implemented |
+| DELETE | `/settings/staff/:id` | Hapus karyawan dari tabel `staff` (butuh `pin` owner 6 digit angka) | implemented |
+| PUT | `/settings/services` | Ubah harga layanan atau profil toko (butuh `pin` owner 6 digit angka; `new_staff` tetap diterima) | implemented |
+| PUT | `/settings/pin` | Ganti PIN Owner (`{ oldPin, newPin }`, `newPin` 6 digit angka); PIN lama salah -> `401` | implemented |
+| POST | `/settings/verify-pin` | Verifikasi PIN Owner aktif (`{ pin }`) sebelum membuat PIN baru; salah -> `403` | implemented |
+| POST | `/settings/reset-pin` | Setel ulang PIN Owner dengan kata sandi akun Owner (`{ email, password, newPin }`); hanya akun Owner yang login | implemented |
+| POST | `/assistant` (alias `/assistant/ask`) | Proxy ke `ai-service` dengan `store_context` (omzet, pelanggan, order aktif); fallback rekap lokal jika AI mati | implemented |
 
 ## Format error
 
@@ -25,4 +39,79 @@
 
 ## Contoh: `POST /orders`
 
-Request, response, dan field lengkap ditulis di sini oleh FEBE.
+Request:
+
+```json
+{
+  "customer_id": null,
+  "customer_name": "Sari Wulandari",
+  "customer_phone": "081234560001",
+  "customer_segment": "Ibu rumah tangga",
+  "consent": true,
+  "berat_kg": 9,
+  "service_id": "cuci-kering-turunin",
+  "sabun": false,
+  "pelembut": false,
+  "metode_bayar": "QRIS",
+  "sterile_confirmed": true,
+  "kasir_name": "Dewi",
+  "staff_id": "STF-01",
+  "staff_name": "Dewi",
+  "staff_code": "STF-01"
+}
+```
+
+Response (`201 Created`):
+
+```json
+{
+  "status": "success",
+  "data": {
+    "id": "uuid",
+    "no_order": "WLG-20261204-001",
+    "invoice_token": "a1b2c3d4e5f60708",
+    "created_at": "2026-12-04T13:30:00.000Z",
+    "estimated_ready_at": "2026-12-04T15:30:00.000Z",
+    "customer_id": "PLG-0001",
+    "customer_name": "Sari Wulandari",
+    "customer_phone": "081234560001",
+    "customer_segment": "Ibu rumah tangga",
+    "consent": true,
+    "berat_kg": 9,
+    "layanan": "Cuci + Kering + Turunin",
+    "service_id": "cuci-kering-turunin",
+    "sabun": false,
+    "pelembut": false,
+    "jumlah_mesin": 2,
+    "jumlah_koin": 4,
+    "harga_per_mesin": 25000,
+    "biaya_layanan": 50000,
+    "biaya_sabun": 0,
+    "biaya_pelembut": 0,
+    "biaya_tambahan": 0,
+    "total": 50000,
+    "tipe_layanan": "jasa_petugas",
+    "metode_bayar": "QRIS",
+    "payment_status": "Lunas",
+    "paid_at": "2026-12-04T13:30:00.000Z",
+    "status": "Diterima",
+    "status_pipeline": ["Diterima", "Dicuci", "Dikeringkan", "Siap diambil", "Sudah diambil"],
+    "status_history": [
+      {
+        "status": "Diterima",
+        "timestamp": "2026-12-04T13:30:00.000Z",
+        "note": "Customer masuk area steril tanpa alas kaki, cucian ditimbang di kasir"
+      }
+    ],
+    "machine_numbers": [1, 2],
+    "kasir_name": "Dewi",
+    "staff_id": "STF-01",
+    "staff_code": "STF-01",
+    "sterile_confirmed": true
+  }
+}
+```
+
+## Contoh: `GET /invoices/:token`
+
+Mengembalikan nota publik tanpa field `customer_phone` beserta `flowchart_steps` (panduan lanjutan self-service atau jasa petugas) dan `store`. Token tidak cocok mengembalikan `404`.

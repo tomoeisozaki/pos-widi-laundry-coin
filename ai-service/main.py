@@ -1,0 +1,487 @@
+"""Server FastAPI asisten informasi Widi Laundry Coin.
+
+Jalankan: uvicorn main:app --host 0.0.0.0 --port 8000
+Model dibaca dari intent_model.joblib (buat dengan python train_and_eval.py).
+Jawaban Gemini opsional: isi GEMINI_API_KEY di ai-service/.env.
+"""
+
+import hmac
+import json
+import logging
+import os
+import re
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+import httpx
+import joblib
+from dotenv import load_dotenv
+from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel
+
+BASE_DIR = Path(__file__).resolve().parent
+load_dotenv(BASE_DIR / ".env")
+
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash").strip() or "gemini-2.5-flash"
+GEMINI_TIMEOUT_SECONDS = 6.0
+
+# Layanan ini hanya dipanggil backend. Bila INTERNAL_AI_KEY diset, semua rute
+# selain /health wajib membawa header X-Internal-Key yang sama.
+INTERNAL_AI_KEY = os.getenv("INTERNAL_AI_KEY", "").strip()
+PUBLIC_PATHS = {"/health"}
+
+# CORS tidak boleh "*": tidak ada halaman publik yang memanggil service ini.
+AI_ALLOWED_ORIGINS = [
+    origin.strip()
+    for origin in os.getenv("AI_ALLOWED_ORIGINS", "").split(",")
+    if origin.strip()
+] or [
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+    "http://localhost:8501",
+    "http://127.0.0.1:8501",
+]
+
+logger = logging.getLogger("widi-ai")
+
+app = FastAPI(title="Widi Laundry Coin AI Assistant")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=AI_ALLOWED_ORIGINS,
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type", "X-Internal-Key"],
+)
+
+
+def internal_key_valid(provided: str | None) -> bool:
+    if not INTERNAL_AI_KEY:
+        return True
+    return hmac.compare_digest(provided or "", INTERNAL_AI_KEY)
+
+
+@app.middleware("http")
+async def require_internal_key(request: Request, call_next):
+    # Preflight CORS tidak membawa header kustom; /health tetap publik untuk health check.
+    if request.method == "OPTIONS" or request.url.path in PUBLIC_PATHS:
+        return await call_next(request)
+    if not internal_key_valid(request.headers.get("x-internal-key")):
+        return JSONResponse({"detail": "Kunci internal tidak valid"}, status_code=401)
+    return await call_next(request)
+
+artifact = joblib.load(BASE_DIR / "intent_model.joblib")
+MODEL = artifact["model"]
+
+with open(BASE_DIR / "data" / "intents.json", "r", encoding="utf-8") as f:
+    INTENTS_DATA = json.load(f)
+INTENTS = INTENTS_DATA["intents"]
+
+with open(BASE_DIR / "dataset_intent.json", "r", encoding="utf-8") as f:
+    _DATASET_KB = json.load(f)["knowledge_base"]
+
+# Jawaban utama dari data/intents.json; lacak nota & SOP kasir tetap dari basis pengetahuan lama.
+KNOWLEDGE_BASE = {name: item["jawaban"] for name, item in INTENTS.items()}
+KNOWLEDGE_BASE.update({
+    "lacak_nota": _DATASET_KB["lacak_nota"],
+    "sop_kasir": _DATASET_KB["sop_kasir"],
+})
+
+KONFIRMASI_NOTE = (
+    "Catatan: Informasi ini masih berupa asumsi tim dan belum dikonfirmasi resmi. "
+    "Mohon pastikan kembali ke petugas/kasir Widi Laundry Coin."
+)
+
+LAUNDRY_KEYWORDS = {
+    "laundry", "cuci", "kering", "koin", "mesin", "tarif", "harga",
+    "biaya", "buka", "tutup", "jam", "alamat", "lokasi", "kg", "kilo",
+    "sabun", "pelembut", "petugas", "selesai", "estimasi", "ambil", "order",
+    "bayar", "pembayaran", "qris", "tunai", "menit", "pesan",
+    "nota", "lacak", "struk", "status", "sop", "prosedur",
+    "hari apa", "tanggal berapa", "jam berapa", "sekarang",
+    "toko", "paket", "pengering", "turunin", "nitip", "titip", "nomor", "hp",
+    "deterjen", "invoice", "puri bunda", "handuk", "libur", "nyepi", "promo",
+    "potongan", "diskon", "langganan", "setrika", "disetrika", "karpet", "sepatu",
+    "kiloan", "batal", "dibatalkan", "simpan", "diambil", "diwakilkan", "wakil",
+    "uang", "pecahan", "kurang", "keluar", "nama",
+}
+TIME_KEYWORDS = ("hari apa", "tanggal berapa", "jam berapa", "sekarang")
+CONFIDENCE_THRESHOLD = 0.28
+WITA = timezone(timedelta(hours=8), "WITA")
+HARI_INDONESIA = ("Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu")
+BULAN_INDONESIA = (
+    "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+    "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+)
+
+# Topik yang valid tetapi tidak dikenali model TF-IDF lama.
+EXTRA_INTENT_KEYWORDS = {
+    "lacak_nota": ("lacak", "status cucian", "tracking", "cek nota"),
+    "sop_kasir": ("sop", "prosedur kasir", "tugas kasir", "alur kasir", "karyawan kasir", "petugas kasir"),
+}
+
+# Pertanyaan analitik dijawab dari store_context yang dikirim backend, bukan dari TF-IDF.
+ANALYTICS_KEYWORDS = (
+    "data pelanggan", "jumlah pelanggan", "nama pelanggan", "daftar pelanggan",
+    "total pelanggan", "pelanggan terdaftar", "berapa pelanggan", "banyak pelanggan",
+    "pelanggan kita", "pelanggan kami", "customer",
+    "omzet", "pendapatan", "pemasukan", "penjualan",
+    "transaksi", "laporan", "rekap", "ringkasan", "statistik", "keuangan",
+    "karyawan", "staf", "staff", "jumlah kasir", "data kasir", "terlaris", "paling laris",
+    "hari ini", "minggu ini", "bulan ini", "7 hari", "tujuh hari", "30 hari",
+    "order aktif", "pesanan aktif", "sedang aktif", "belum bayar", "lunas",
+    "jumlah order", "jumlah transaksi", "jumlah nota",
+)
+
+GREETING_PATTERN = re.compile(
+    r"^(halo|hallo|hai+|hi|hey|helo|hello|pagi|siang|sore|malam|permisi|"
+    r"assalamu'?alaikum|selamat (pagi|siang|sore|malam))\b",
+    re.IGNORECASE,
+)
+
+STORE_CONTEXT = "\n".join(
+    [
+        "Nama toko: Widi Laundry Coin Gatsu.",
+        "Alamat: Jl. Gatot Subroto, Denpasar (depan RS Puri Bunda).",
+    ]
+    + [f"{intent}: {text}" for intent, text in KNOWLEDGE_BASE.items()]
+)
+
+SYSTEM_INSTRUCTION = (
+    "Kamu adalah asisten Widi Laundry Coin Gatsu untuk kasir dan owner. "
+    "Jawab dalam Bahasa Indonesia yang ramah, natural, dan membantu (maksimal 120 kata; untuk laporan boleh sampai 180 kata). "
+    "Langsung jawab ke inti pertanyaan: jangan mengawali balasan dengan sapaan seperti 'Halo', 'Hai', atau 'Tentu'. "
+    "Gunakan daftar berstrip (-) bila merinci beberapa angka atau poin. "
+    "Tulis teks biasa tanpa penanda markdown (jangan pakai **, ##, atau tabel). "
+    "Kamu boleh menjawab info layanan sekaligus pertanyaan analitik toko: jumlah pelanggan, nama pelanggan, omzet, transaksi, "
+    "status pembayaran, metode bayar, layanan terlaris, order aktif, dan ringkasan laporan keuangan/operasional. "
+    "Gunakan HANYA data toko dan data aktual di bawah ini; jangan mengarang harga, jam, atau angka. "
+    "Jika pertanyaan di luar topik laundry atau tidak terjawab oleh data, arahkan pengguna untuk bertanya ke kasir.\n\n"
+    "DATA TOKO:\n" + STORE_CONTEXT
+)
+
+GREETING_ANSWER = (
+    "Halo! Saya asisten Widi Laundry Coin Gatsu. Saya bisa membantu info tarif, jam buka, kapasitas mesin, "
+    "metode bayar, cara lacak nota, dan SOP kasir. Untuk owner, saya juga bisa menjawab jumlah pelanggan, "
+    "omzet hari ini/minggu ini/bulan ini, transaksi, layanan terlaris, order aktif, dan menyusun ringkasan laporan."
+)
+NO_DATA_ANSWER = (
+    "Data transaksi toko belum tersedia untuk sesi ini, jadi saya belum bisa memberi angka omzet atau jumlah pelanggan. "
+    "Silakan buka kembali halaman Asisten dari aplikasi kasir agar data terbaru ikut terkirim, atau cek halaman Laporan."
+)
+
+OUT_OF_DOMAIN_ANSWER = (
+    "Maaf, saya adalah asisten khusus informasi layanan Widi Laundry Coin Gatsu "
+    "(tarif, kapasitas mesin, jam buka, lokasi, metode bayar, dan estimasi waktu). "
+    "Saya tidak dapat menjawab pertanyaan di luar topik laundry."
+)
+UNKNOWN_INTENT_ANSWER = (
+    "Untuk informasi lebih lanjut terkait layanan Widi Laundry Coin, "
+    "silakan hubungi kasir di lokasi."
+)
+
+
+class AskRequest(BaseModel):
+    question: str
+    store_context: dict | None = None
+
+
+def rupiah(value) -> str:
+    try:
+        return "Rp" + f"{int(round(float(value))):,}".replace(",", ".")
+    except (TypeError, ValueError):
+        return "Rp0"
+
+
+def format_store_context(ctx: dict) -> str:
+    """Ringkasan angka aktual dari backend, dipakai untuk prompt Gemini dan fallback lokal."""
+    ctx = ctx or {}
+    store = ctx.get("store") or {}
+    customers = ctx.get("customers") or {}
+    rev = ctx.get("revenue") or {}
+    ops = ctx.get("operations") or {}
+
+    def period(label, data):
+        data = data or {}
+        methods = {k: v for k, v in (data.get("payment_methods") or {}).items() if v}
+        method_text = ", ".join(f"{k} {v}" for k, v in methods.items()) or "belum ada"
+        return (
+            f"- {label}: {data.get('orders', 0)} transaksi, omzet {rupiah(data.get('revenue'))} "
+            f"({data.get('paid_orders', 0)} lunas {rupiah(data.get('paid_revenue'))}, "
+            f"{data.get('unpaid_orders', 0)} belum bayar {rupiah(data.get('unpaid_revenue'))}); "
+            f"metode bayar: {method_text}."
+        )
+
+    services = ctx.get("top_services_this_month") or []
+    service_text = ", ".join(f"{s.get('name')} ({s.get('count')} order)" for s in services) or "belum ada"
+    by_status = ops.get("active_by_status") or {}
+    status_text = ", ".join(f"{name} {count}" for name, count in by_status.items()) or "tidak ada"
+    names = [str(name) for name in (customers.get("customer_names") or []) if name]
+    names_text = f" Nama pelanggan: {', '.join(names)}." if names else ""
+
+    return "\n".join(
+        [
+            f"Data aktual {store.get('name') or 'Widi Laundry Coin Gatsu'} "
+            f"per {str(ctx.get('generated_at') or '')[:16].replace('T', ' ')} UTC:",
+            f"- Pelanggan terdaftar: {customers.get('total', 0)} "
+            f"(setuju disimpan kontaknya: {customers.get('with_consent', 0)}).{names_text}",
+            period("Hari ini", rev.get("today")),
+            period("7 hari terakhir", rev.get("last_7_days")),
+            period("Bulan ini", rev.get("this_month")),
+            period("Total keseluruhan", rev.get("all_time")),
+            f"- Layanan terlaris bulan ini: {service_text}; mode terlaris: {ctx.get('top_mode_this_month') or 'belum ada'}.",
+            f"- Order aktif: {ops.get('active_orders', 0)} ({status_text}).",
+            f"- Karyawan terdaftar: {ops.get('staff_count', 0)}.",
+        ]
+    )
+
+
+def current_time_wita(now: datetime | None = None) -> str:
+    if now is None:
+        now = datetime.now(WITA)
+    elif now.tzinfo is None:
+        now = now.replace(tzinfo=WITA)
+    else:
+        now = now.astimezone(WITA)
+    return (
+        f"Waktu saat ini: {HARI_INDONESIA[now.weekday()]}, {now.day} "
+        f"{BULAN_INDONESIA[now.month - 1]} {now.year}, Pukul {now.strftime('%H:%M')} WITA"
+    )
+
+
+def is_clock_question(q: str) -> bool:
+    return any(
+        kw in q
+        for kw in ("jam berapa", "pukul berapa", "sekarang jam", "jam sekarang", "hari apa", "tanggal berapa")
+    )
+
+
+def time_answer(now: datetime | None = None) -> str:
+    if now is None:
+        now = datetime.now(WITA)
+    elif now.tzinfo is None:
+        now = now.replace(tzinfo=WITA)
+    else:
+        now = now.astimezone(WITA)
+    status = "Toko sedang buka" if 7 <= now.hour < 21 else "Toko sedang tutup"
+    return f"{current_time_wita(now)}. {status}. {KNOWLEDGE_BASE['jam_operasional']}"
+
+
+def intent_needs_confirmation(intent: str) -> bool:
+    return bool((INTENTS.get(intent) or {}).get("perlu_konfirmasi"))
+
+
+def with_confirmation_note(answer: str) -> str:
+    if KONFIRMASI_NOTE in answer:
+        return answer
+    return f"{answer.rstrip()}\n\n{KONFIRMASI_NOTE}"
+
+
+def build_instruction(store_context: dict | None, match: dict | None = None) -> str:
+    base_instruction = (
+        SYSTEM_INSTRUCTION
+        + "\n\n"
+        + current_time_wita()
+        + "\nGunakan waktu saat ini untuk menjawab pertanyaan hari, tanggal, atau jam, "
+        "serta untuk menentukan apakah toko sedang buka (jam operasional 07.00-21.00 WITA setiap hari)."
+    )
+    matched_intent = (match or {}).get("intent")
+    if matched_intent in INTENTS:
+        item = INTENTS[matched_intent]
+        perlu = bool(item.get("perlu_konfirmasi"))
+        base_instruction += (
+            f"\n\nINTENT COCOK (data resmi tim): {matched_intent}\n"
+            f"Jawaban baku resmi: {item.get('jawaban', '')}\n"
+            f"perlu_konfirmasi: {'true' if perlu else 'false'}\n"
+            "Jawab luwes dalam Bahasa Indonesia yang ramah, tetapi fakta, tarif, dan ketentuan wajib "
+            "100% berpatokan pada jawaban baku resmi ini; jangan menambah atau mengubah fakta."
+        )
+        if perlu:
+            base_instruction += (
+                " Karena perlu_konfirmasi true, akhiri jawaban dengan catatan bahwa informasi ini masih "
+                "asumsi tim dan pengguna perlu memastikan kembali ke petugas/kasir."
+            )
+    if not store_context:
+        return base_instruction
+    return (
+        base_instruction
+        + "\n\nDATA AKTUAL TOKO (pakai angka ini apa adanya, jangan mengarang):\n"
+        + format_store_context(store_context)
+        + "\nJika diminta laporan, susun ringkasan rapi: omzet & jumlah transaksi per periode, "
+        "status pembayaran (lunas vs belum bayar), metode bayar, layanan terlaris, order aktif, dan karyawan."
+    )
+
+
+def is_analytics(q: str) -> bool:
+    return any(keyword in q for keyword in ANALYTICS_KEYWORDS)
+
+
+def detect_extra_intent(q: str) -> str | None:
+    for intent, keywords in EXTRA_INTENT_KEYWORDS.items():
+        if any(keyword in q for keyword in keywords):
+            return intent
+    return None
+
+
+def classify(question: str, store_context: dict | None = None) -> dict:
+    q = (question or "").strip().lower()
+    if not q:
+        return {
+            "available": True,
+            "in_domain": False,
+            "intent": "empty",
+            "confidence": 0.0,
+            "perlu_konfirmasi": False,
+            "answer": "Silakan masukkan pertanyaan seputar layanan Widi Laundry Coin.",
+        }
+
+    # SOP & lacak nota lebih spesifik, jadi dicek sebelum pertanyaan analitik ("SOP kasir ...").
+    extra_intent = detect_extra_intent(q)
+    if extra_intent:
+        return {
+            "available": True,
+            "in_domain": True,
+            "intent": extra_intent,
+            "confidence": 1.0,
+            "perlu_konfirmasi": False,
+            "answer": KNOWLEDGE_BASE.get(extra_intent, UNKNOWN_INTENT_ANSWER),
+        }
+
+    # Pertanyaan analitik dijawab dari data aktual, jadi tidak perlu (dan tidak boleh) ditolak model TF-IDF.
+    if is_analytics(q):
+        return {
+            "available": True,
+            "in_domain": True,
+            "intent": "laporan_analitik",
+            "confidence": 1.0,
+            "perlu_konfirmasi": False,
+            "answer": format_store_context(store_context) if store_context else NO_DATA_ANSWER,
+        }
+
+    # Sapaan ramah diterima, tapi tidak boleh menelan pertanyaan layanan ("halo berapa tarif cuci").
+    if GREETING_PATTERN.match(q) and not any(kw in q for kw in LAUNDRY_KEYWORDS):
+        return {
+            "available": True,
+            "in_domain": True,
+            "intent": "sapaan",
+            "confidence": 1.0,
+            "perlu_konfirmasi": False,
+            "answer": GREETING_ANSWER,
+        }
+
+    # Lapis 1 domain gate: kata kunci domain laundry
+    has_keyword = any(kw in q for kw in LAUNDRY_KEYWORDS)
+    is_time_question = any(kw in q for kw in TIME_KEYWORDS)
+
+    # Lapis 2 domain gate: klasifikasi intent + ambang probabilitas
+    predicted_intent = MODEL.predict([q])[0]
+    if hasattr(MODEL, "predict_proba"):
+        max_prob = float(max(MODEL.predict_proba([q])[0]))
+    else:
+        max_prob = 1.0
+
+    if (
+        not has_keyword
+        or predicted_intent == "out_of_domain"
+        or predicted_intent not in KNOWLEDGE_BASE
+        or (max_prob < CONFIDENCE_THRESHOLD and not is_time_question)
+    ):
+        return {
+            "available": True,
+            "in_domain": False,
+            "intent": "out_of_domain",
+            "confidence": round(max_prob, 3),
+            "perlu_konfirmasi": False,
+            "answer": OUT_OF_DOMAIN_ANSWER,
+        }
+
+    if is_clock_question(q):
+        intent = "jam_operasional"
+        answer = time_answer()
+    else:
+        intent = predicted_intent
+        answer = KNOWLEDGE_BASE.get(intent, UNKNOWN_INTENT_ANSWER)
+
+    perlu_konfirmasi = intent_needs_confirmation(intent)
+    if perlu_konfirmasi:
+        answer = with_confirmation_note(answer)
+
+    return {
+        "available": True,
+        "in_domain": True,
+        "intent": intent,
+        "confidence": round(max_prob, 3),
+        "perlu_konfirmasi": perlu_konfirmasi,
+        "answer": answer,
+    }
+
+
+def ask_gemini(
+    question: str,
+    store_context: dict | None = None,
+    match: dict | None = None,
+) -> str | None:
+    """Jawaban Gemini; None berarti pakai jawaban lokal (TF-IDF / store_context)."""
+    if not GEMINI_API_KEY:
+        return None
+
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent"
+    payload = {
+        "systemInstruction": {"parts": [{"text": build_instruction(store_context, match)}]},
+        "contents": [{"role": "user", "parts": [{"text": question}]}],
+        "generationConfig": {"temperature": 0.4, "maxOutputTokens": 600},
+    }
+
+    try:
+        response = httpx.post(
+            url,
+            params={"key": GEMINI_API_KEY},
+            json=payload,
+            timeout=GEMINI_TIMEOUT_SECONDS,
+        )
+        response.raise_for_status()
+        candidates = response.json().get("candidates") or []
+        if not candidates:
+            return None
+        parts = candidates[0].get("content", {}).get("parts") or []
+        text = "".join(part.get("text", "") for part in parts).strip()
+        return text or None
+    except Exception as exc:  # offline, limit kuota, key salah, respons aneh
+        logger.warning("Gemini gagal, memakai jawaban TF-IDF: %s", exc)
+        return None
+
+
+@app.get("/health")
+def health():
+    return {
+        "status": "ok",
+        "selected_model": artifact["model_name"],
+        "eval_macro_f1": round(artifact["macro_f1"], 4),
+        "gemini_configured": bool(GEMINI_API_KEY),
+        "gemini_model": GEMINI_MODEL,
+    }
+
+
+@app.post("/ask")
+def ask_assistant(req: AskRequest):
+    result = classify(req.question, req.store_context)
+    if not result["in_domain"]:
+        return result
+
+    # Sapaan dijawab lokal supaya kuota Gemini tidak terpakai untuk "halo".
+    if result["intent"] == "sapaan":
+        result["source"] = "lokal"
+        return result
+
+    answer = ask_gemini(req.question, req.store_context, result)
+    if answer:
+        if result.get("perlu_konfirmasi"):
+            answer = with_confirmation_note(answer)
+        result["answer"] = answer
+        result["source"] = "gemini"
+    else:
+        # classify() sudah menyiapkan jawaban lokal; untuk analitik isinya ringkasan store_context.
+        result["source"] = "store_context" if result["intent"] == "laporan_analitik" else "tfidf"
+    return result
