@@ -64,7 +64,7 @@ Yang perlu dicek: label benar, kalimat terdengar wajar untuk petugas/pelanggan d
 | apakah order pak ketut sudah diambil | petugas | draf_ai_direview |
 | saya mau jemput sekarang punya saya udah jadi? | pelanggan | draf_ai_direview |
 | tolong dicek ya nomor ordernya ada di struk saya ujungnya 018 | pelanggan | draf_ai_direview |
-| lihat status semua order yang masuk tadi pagi | petugas | draf_ai_direview |
+| lihat status order WLG-20261210-017 yang masuk tadi pagi | petugas | draf_ai_direview |
 
 ## `persetujuan_kontak` (50 contoh: 30 pelanggan, 20 petugas)
 
@@ -93,8 +93,8 @@ Yang perlu dicek: label benar, kalimat terdengar wajar untuk petugas/pelanggan d
 | invoicenya ada rincian harganya kan | pelanggan | draf_ai_direview |
 | apa saja isi invoice digital | petugas | draf_ai_direview |
 | struk kertasnya ada ga atau cuma digital | pelanggan | draf_ai_direview |
-| link invoice saya ga bisa dibuka | pelanggan | draf_ai_direview |
-| nama di invoice salah ketik | petugas | draf_ai_direview |
+| bisa minta tautan invoice yang ada barcode ordernya kak | pelanggan | draf_ai_direview |
+| pelanggan mau tahu letak nomor order di invoice | petugas | draf_ai_direview |
 
 ## `lokasi_toko` (50 contoh: 30 pelanggan, 20 petugas)
 
@@ -171,9 +171,9 @@ Yang perlu dicek: label benar, kalimat terdengar wajar untuk petugas/pelanggan d
 | teks | suara | penulis |
 |---|---|---|
 | bisa pakai 4 mesin barengan ga | pelanggan | draf_ai_direview |
-| cust minta mesin ditahan | petugas | draf_ai_direview |
+| pelanggan tanya apa ada dua pengering kosong sekarang | petugas | draf_ai_direview |
 | mesin cuci yang kosong sisa berapa | pelanggan | draf_ai_direview |
-| bisa booking mesin dulu ga sebelum dateng | pelanggan | draf_ai_direview |
+| sebelum ke toko boleh cek masih ada pengering kosong ga | pelanggan | draf_ai_direview |
 | berapa mesin cuci yang ada | petugas | draf_ai_direview |
 
 ## `batas_penyimpanan` (50 contoh: 30 pelanggan, 20 petugas)
@@ -194,7 +194,7 @@ Yang perlu dicek: label benar, kalimat terdengar wajar untuk petugas/pelanggan d
 | tetangga pelanggan mau ambil cucian | petugas | draf_ai_direview |
 | kirim screenshot invoice ke adik saya cukup buat ambil? | pelanggan | draf_ai_direview |
 | grab bisa ambilin cucian saya trus anter ke rs | pelanggan | draf_ai_direview |
-| pelanggan minta cucian dititip ke satpam rumah sakit | petugas | draf_ai_direview |
+| pelanggan minta satpam rumah sakit datang ambil cucian pakai nomor order | petugas | draf_ai_direview |
 
 ## `layanan_lain` (50 contoh: 30 pelanggan, 20 petugas)
 
@@ -211,10 +211,10 @@ Yang perlu dicek: label benar, kalimat terdengar wajar untuk petugas/pelanggan d
 | teks | suara | penulis |
 |---|---|---|
 | batalin aja deh antriannya kelamaan | pelanggan | draf_ai_direview |
-| pelanggan mau tukar koin kembali jadi uang | petugas | draf_ai_direview |
+| pelanggan minta batal order karena salah pilih layanan dan mesin belum jalan | petugas | draf_ai_direview |
 | cancel order WLG-20261208-005 bisa ga | pelanggan | draf_ai_direview |
 | uangnya dibalikin lewat apa kalau batal | pelanggan | draf_ai_direview |
-| cust minta turun paket dari lipat ke cuci kering | petugas | draf_ai_direview |
+| cust tanya bisa batal paket lipat sebelum cucian masuk mesin | petugas | draf_ai_direview |
 
 ## Contoh tulisan Putu (42 baris, dari `contoh_pelanggan`/`contoh_petugas` di intents.json)
 

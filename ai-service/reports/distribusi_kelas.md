@@ -38,7 +38,7 @@ Tidak ada masalah keseimbangan, jadi **tidak ada penanganan**: distribusi sesuda
 
 ## Train (`data/train.csv`)
 
-**848 baris, 21 intent.** Terbesar `luar_layanan` (48), terkecil `harga_layanan` (40), **rasio 1.20** (batas 1.5). Suara keseluruhan: pelanggan 60%, petugas 40%. Penulis: `draf_ai_direview` 815, `putu` 33.
+**847 baris, 21 intent.** Terbesar `luar_layanan` (47), terkecil `harga_layanan` (40), **rasio 1.18** (batas 1.5). Suara keseluruhan: pelanggan 60%, petugas 40%. Penulis: `draf_ai_direview` 814, `putu` 33.
 
 | intent | jumlah | % | pelanggan | petugas | % pelanggan |
 |---|---:|---:|---:|---:|---:|
@@ -53,7 +53,7 @@ Tidak ada masalah keseimbangan, jadi **tidak ada penanganan**: distribusi sesuda
 | `bukti_transaksi` | 40 | 4.7% | 24 | 16 | 60% |
 | `lokasi_toko` | 40 | 4.7% | 24 | 16 | 60% |
 | `alihkan_petugas` | 40 | 4.7% | 24 | 16 | 60% |
-| `luar_layanan` | 48 | 5.7% | 29 | 19 | 60% |
+| `luar_layanan` | 47 | 5.5% | 28 | 19 | 60% |
 | `jam_operasional` | 40 | 4.7% | 24 | 16 | 60% |
 | `metode_pembayaran` | 40 | 4.7% | 24 | 16 | 60% |
 | `promo_potongan` | 40 | 4.7% | 24 | 16 | 60% |
@@ -66,7 +66,7 @@ Tidak ada masalah keseimbangan, jadi **tidak ada penanganan**: distribusi sesuda
 
 ## Test (`data/test.csv`)
 
-**212 baris, 21 intent.** Terbesar `luar_layanan` (12), terkecil `harga_layanan` (10), **rasio 1.20** (batas 1.5). Suara keseluruhan: pelanggan 60%, petugas 40%. Penulis: `draf_ai_direview` 203, `putu` 9.
+**213 baris, 21 intent.** Terbesar `luar_layanan` (13), terkecil `harga_layanan` (10), **rasio 1.30** (batas 1.5). Suara keseluruhan: pelanggan 60%, petugas 40%. Penulis: `draf_ai_direview` 204, `putu` 9.
 
 | intent | jumlah | % | pelanggan | petugas | % pelanggan |
 |---|---:|---:|---:|---:|---:|
@@ -81,7 +81,7 @@ Tidak ada masalah keseimbangan, jadi **tidak ada penanganan**: distribusi sesuda
 | `bukti_transaksi` | 10 | 4.7% | 6 | 4 | 60% |
 | `lokasi_toko` | 10 | 4.7% | 6 | 4 | 60% |
 | `alihkan_petugas` | 10 | 4.7% | 6 | 4 | 60% |
-| `luar_layanan` | 12 | 5.7% | 7 | 5 | 58% |
+| `luar_layanan` | 13 | 6.1% | 8 | 5 | 62% |
 | `jam_operasional` | 10 | 4.7% | 6 | 4 | 60% |
 | `metode_pembayaran` | 10 | 4.7% | 6 | 4 | 60% |
 | `promo_potongan` | 10 | 4.7% | 6 | 4 | 60% |
@@ -94,7 +94,7 @@ Tidak ada masalah keseimbangan, jadi **tidak ada penanganan**: distribusi sesuda
 
 ## Cek kebocoran
 
-- test -> train: kemiripan tertinggi **0.68**, sama persis 0, parafrase dekat (cosine >= 0.8) 0
+- test -> train: kemiripan tertinggi **0.69**, sama persis 0, parafrase dekat (cosine >= 0.8) 0
 - luar_topik_uji -> train: kemiripan tertinggi **0.40**, sama persis 0, parafrase dekat (cosine >= 0.8) 0
-- luar_topik_uji -> test: kemiripan tertinggi **0.39**, sama persis 0, parafrase dekat (cosine >= 0.8) 0
-- pasangan parafrase review manual (`data/parafrase_manual.csv`, sama = ya): 128, menyeberang train/test **0**
+- luar_topik_uji -> test: kemiripan tertinggi **0.41**, sama persis 0, parafrase dekat (cosine >= 0.8) 0
+- pasangan parafrase review manual (`data/parafrase_manual.csv`, sama = ya): 134, menyeberang train/test **0**

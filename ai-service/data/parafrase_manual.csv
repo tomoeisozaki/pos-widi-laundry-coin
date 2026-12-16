@@ -36,7 +36,7 @@ kering aja ada ga harganya,kak harganya brp aja yg ada,0.67,tidak
 saya mau tarik lagi cuciannya belum masuk mesin kan,pelanggan mau tarik cucian sebelum masuk mesin,0.67,ya
 kartu stempel ada ga kayak laundry lain,apakah ada kartu stempel,0.66,ya
 alamat lengkap buat dikirim ke ojol,alamat lengkap toko,0.66,ya
-pelanggan tanya ada mesin kosong atau tidak,pelanggan tanya mesin pagi masih kosong,0.65,tidak
+pelanggan tanya ada mesin kosong atau tidak,pelanggan tanya mesin pagi masih kosong,0.65,ya
 koin dari laundry lain bisa dipake disini?,apakah koin laundry lain bisa dipakai,0.65,ya
 struknya bisa dikirim ke wa aja ga kak,bisa minta struknya kak,0.65,tidak
 pelanggan minta batal sebelum mesin jalan,pelanggan minta refund mesin belum jalan,0.65,ya
@@ -45,14 +45,14 @@ mesinnya cukup buat rombongan 6 orang?,rombongan mau cuci bareng cukup mesinnya?
 perlu ktp ga kalau diwakilin,cust tanya perlu ktp untuk diwakilkan,0.64,ya
 kalo 15 kg butuh berapa mesin ya,"14,2 kg butuh berapa mesin",0.64,ya
 bisa minta dikabari kalau sudah siap diambil,ibu ini mau dikabari via wa kalau sudah siap,0.64,ya
-nama saya di invoice salah tulis,nama di invoice salah ketik,0.64,ya
+nomor order saya bisa dilihat di invoice ga,nomor order saya ada di invoice kan,0.68,ya
 harga per mesin atau per kilo sih disini,pelanggan mau tau harga per mesin bukan per kilo,0.64,ya
 alamat toko ini apa,alamat lengkap toko,0.64,ya
 bisa setrika juga ga,setrika aja tanpa cuci bisa ga,0.64,tidak
 pagi pagi gini masih banyak mesin kosong?,pelanggan tanya mesin pagi masih kosong,0.64,ya
 cucian saya udah selesai belum kak,"kak, mesin saya udah selesai muter belum",0.64,tidak
 cucian yang ga diambil disumbangin ya,pelanggan tanya cucian disumbangkan kalau tidak diambil,0.63,ya
-cucian diantar ke villa bisa,cust tanya cucian bisa diantar ke kos,0.63,tidak
+cucian diantar ke villa bisa,cust tanya cucian bisa diantar ke kos,0.63,ya
 kirim ulang invoice pelanggan tadi pagi,kirim invoice lewat wa ke pelanggan,0.63,tidak
 bisa titip disimpen dulu sampai pasien pulang,keluarga pasien minta titip simpan sampai pulang,0.63,ya
 pagi pagi jam 7 udah buka belum,pelanggan tanya buka jam 6 pagi,0.63,ya
@@ -73,7 +73,7 @@ ada diskon ga kak,apakah ada diskon hari raya,0.61,tidak
 sabunnya beli disini atau bawa sendiri,cuci aja udah sama sabun atau beli sendiri,0.61,ya
 apotek 24 jam terdekat dimana ya,atm terdekat dimana,0.61,tidak
 apa yang dikerjakan petugas di paket cuci kering lipat,cust minta cuciannya dikerjakan petugas semua,0.61,tidak
-cucian saya udah selesai belum kak,kok belum dikabarin udah selesai apa belum sih,0.61,tidak
+cucian saya udah selesai belum kak,kok belum dikabarin udah selesai apa belum sih,0.61,ya
 mesin pengeringnya muat sama kayak mesin cuci kan kapasitasnya,kapasitas mesin pengering sama dengan mesin cuci?,0.61,ya
 pelanggan tanya toko libur saat nyepi,pelanggan tanya libur saat kuningan,0.61,tidak
 kartu kredit diterima ga,pelanggan tanya bisa bayar pakai kartu kredit,0.61,ya
@@ -85,7 +85,6 @@ kak bedcover queen bisa masuk satu mesin ga,bisa ga nyuci 1 bedcover king aja di
 patokan toko dari rs puri bunda,jarak toko dari puri bunda,0.60,tidak
 bisa split bayar sebagian cash sebagian qris?,cust minta bayar sebagian dulu,0.60,tidak
 cucian saya disimpen berapa lama kalau belum diambil,disimpan dimana kalau belum diambil,0.60,tidak
-order mana saja yang statusnya siap diambil,order kemarin sore belum diambil statusnya apa,0.60,tidak
 saya dari arah ubung lewat mana ya,penjelasan arah dari arah ubung,0.59,ya
 kalau saya bawa softener sendiri dikurangin ga harganya,kalau bawa softener sendiri harga paket berubah?,0.59,ya
 pewangi laundry bisa milih aromanya?,apakah pewangi bisa pilih aroma,0.59,ya
@@ -178,7 +177,7 @@ mesin pengeringnya ada berapa unit,total ada berapa mesin cuci dan pengering,0.5
 besok pagi jam 6 udah bisa masuk belum,besok saya bisa datang jam 6 pagi?,0.53,ya
 cust tanya perlu ktp untuk diwakilkan,cust tanya harus ambil sendiri atau boleh diwakilkan,0.53,tidak
 kenapa harus centang persetujuan segala,boleh simpan nomor tanpa centang persetujuan?,0.53,tidak
-bisa titip ke satpam rs ga cuciannya,pelanggan minta cucian dititip ke satpam rumah sakit,0.53,ya
+bisa satpam rs yang datang ambil cucian saya kalau bawa nomor order ga,pelanggan minta satpam rumah sakit datang ambil cucian pakai nomor order,0.63,ya
 ibu saya udah tua yang ambil tetangga ga apa apa?,tetangga pelanggan mau ambil cucian,0.53,ya
 jam operasionalnya dari jam berapa sampai jam berapa,malam ini sampai jam berapa,0.52,tidak
 "kak saya keluar kota, bisa diambil 10 hari lagi?",pelanggan keluar kota 10 hari,0.52,ya
@@ -211,3 +210,6 @@ pelanggan tanya toko buka saat galungan,pelanggan tanya jam buka saat tahun baru
 pelanggan tanya sabun dihitung per mesin,softener tambahan dihitung per mesin atau per kilo,0.50,tidak
 harga langganan untuk pelanggan rutin,pelanggan rutin minta potongan,0.50,tidak
 bisa minta struknya kak,kak struknya cetak dua ya satu buat kantor,0.50,tidak
+pelanggan mau tahu letak nomor order di invoice,nomor order saya ada di invoice kan,0.60,ya
+sebelum ke toko boleh cek masih ada pengering kosong ga,cust otw tanya ada pengering kosong,0.50,ya
+pelanggan minta batal order karena salah pilih layanan dan mesin belum jalan,pelanggan salah pilih paket minta batal,0.61,ya

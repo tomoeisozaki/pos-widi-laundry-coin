@@ -319,9 +319,9 @@ cust datang mau ambil cek dulu sudah siap atau belum,status_pesanan,petugas,draf
 riwayat status WLG-20261130-015,status_pesanan,petugas,draf_ai_direview
 apakah order pak ketut sudah diambil,status_pesanan,petugas,draf_ai_direview
 cucian atas nama putri masih di mesin cuci atau pengering,status_pesanan,petugas,draf_ai_direview
-lihat status semua order yang masuk tadi pagi,status_pesanan,petugas,draf_ai_direview
+lihat status order WLG-20261210-017 yang masuk tadi pagi,status_pesanan,petugas,draf_ai_direview
 pelanggan telpon tanya progres cucian nomor 012,status_pesanan,petugas,draf_ai_direview
-order mana saja yang statusnya siap diambil,status_pesanan,petugas,draf_ai_direview
+cek apakah pesanan atas nama bu sri sudah siap diambil,status_pesanan,petugas,draf_ai_direview
 cek order WLG-20261207-004,status_pesanan,petugas,draf_ai_direview
 cust lupa nomor order cucian atas nama dewi sudah jadi?,status_pesanan,petugas,draf_ai_direview
 order kemarin sore belum diambil statusnya apa,status_pesanan,petugas,draf_ai_direview
@@ -433,7 +433,7 @@ ada bukti bayarnya ga buat diklaim kantor,bukti_transaksi,pelanggan,draf_ai_dire
 kirim invoice ke email bisa?,bukti_transaksi,pelanggan,draf_ai_direview
 mbok minta notanya nggih,bukti_transaksi,pelanggan,draf_ai_direview
 struk kertasnya ada ga atau cuma digital,bukti_transaksi,pelanggan,draf_ai_direview
-link invoice saya ga bisa dibuka,bukti_transaksi,pelanggan,draf_ai_direview
+bisa minta tautan invoice yang ada barcode ordernya kak,bukti_transaksi,pelanggan,draf_ai_direview
 tolong kirim ulang struk yang kemarin,bukti_transaksi,pelanggan,draf_ai_direview
 bisa dicetak ga invoicenya,bukti_transaksi,pelanggan,draf_ai_direview
 saya belum terima invoice di wa,bukti_transaksi,pelanggan,draf_ai_direview
@@ -444,7 +444,7 @@ invoicenya ada rincian harganya kan,bukti_transaksi,pelanggan,draf_ai_direview
 struk saya kebasah ga kebaca nomornya,bukti_transaksi,pelanggan,draf_ai_direview
 kak boleh minta bukti pembayaran qris tadi,bukti_transaksi,pelanggan,draf_ai_direview
 ambil cucian harus bawa struk ga,bukti_transaksi,pelanggan,draf_ai_direview
-nama saya di invoice salah tulis,bukti_transaksi,pelanggan,draf_ai_direview
+nomor order saya bisa dilihat di invoice ga,bukti_transaksi,pelanggan,draf_ai_direview
 invoicenya dikirim ke nomor istri bisa,bukti_transaksi,pelanggan,draf_ai_direview
 barcodenya discan dimana,bukti_transaksi,pelanggan,draf_ai_direview
 "saya mau nota buat arsip, ada?",bukti_transaksi,pelanggan,draf_ai_direview
@@ -459,10 +459,10 @@ cust kehilangan nota bagaimana cari nomor ordernya,bukti_transaksi,petugas,draf_
 kirim invoice lewat wa ke pelanggan,bukti_transaksi,petugas,draf_ai_direview
 fungsi barcode di invoice,bukti_transaksi,petugas,draf_ai_direview
 pelanggan minta kuitansi untuk kantor,bukti_transaksi,petugas,draf_ai_direview
-link invoice tidak bisa dibuka pelanggan,bukti_transaksi,petugas,draf_ai_direview
+pelanggan mau dibantu menemukan barcode di struk digital,bukti_transaksi,petugas,draf_ai_direview
 apa saja isi invoice digital,bukti_transaksi,petugas,draf_ai_direview
 cust tanya perlu bawa nota saat ambil,bukti_transaksi,petugas,draf_ai_direview
-nama di invoice salah ketik,bukti_transaksi,petugas,draf_ai_direview
+pelanggan mau tahu letak nomor order di invoice,bukti_transaksi,petugas,draf_ai_direview
 pelanggan tanpa wa minta bukti transaksi,bukti_transaksi,petugas,draf_ai_direview
 bapak minta invoice dikirim ke email,bukti_transaksi,petugas,draf_ai_direview
 nomor order tercantum di mana pada struk,bukti_transaksi,petugas,draf_ai_direview
@@ -766,7 +766,7 @@ jam segini biasanya rame ga mesinnya,ketersediaan_mesin,pelanggan,draf_ai_direvi
 mbok wenten mesin kosong nggih,ketersediaan_mesin,pelanggan,draf_ai_direview
 kalau semua penuh nunggu berapa lama,ketersediaan_mesin,pelanggan,draf_ai_direview
 mesin cuci yang kosong sisa berapa,ketersediaan_mesin,pelanggan,draf_ai_direview
-bisa booking mesin dulu ga sebelum dateng,ketersediaan_mesin,pelanggan,draf_ai_direview
+sebelum ke toko boleh cek masih ada pengering kosong ga,ketersediaan_mesin,pelanggan,draf_ai_direview
 penuh banget ya hari ini,ketersediaan_mesin,pelanggan,draf_ai_direview
 mesin pengeringnya ada berapa unit,ketersediaan_mesin,pelanggan,draf_ai_direview
 sekarang dateng langsung dapet mesin?,ketersediaan_mesin,pelanggan,draf_ai_direview
@@ -787,13 +787,13 @@ apa semua mesin lagi kepake,ketersediaan_mesin,pelanggan,draf_ai_direview
 bli mesin cuci ne makudang,ketersediaan_mesin,pelanggan,draf_ai_direview
 jumlah mesin cuci dan pengering di toko,ketersediaan_mesin,petugas,draf_ai_direview
 pelanggan tanya ada mesin kosong atau tidak,ketersediaan_mesin,petugas,draf_ai_direview
-cust mau booking mesin untuk sore,ketersediaan_mesin,petugas,draf_ai_direview
+cust mau tahu apakah semua mesin cuci sedang dipakai,ketersediaan_mesin,petugas,draf_ai_direview
 berapa pengering yang tersedia,ketersediaan_mesin,petugas,draf_ai_direview
 pelanggan tanya jam sepi,ketersediaan_mesin,petugas,draf_ai_direview
 cust mau pakai 4 mesin sekaligus,ketersediaan_mesin,petugas,draf_ai_direview
 pelanggan tanya antrean sekarang,ketersediaan_mesin,petugas,draf_ai_direview
 apakah ada mesin yang sedang rusak,ketersediaan_mesin,petugas,draf_ai_direview
-cust minta mesin ditahan,ketersediaan_mesin,petugas,draf_ai_direview
+pelanggan tanya apa ada dua pengering kosong sekarang,ketersediaan_mesin,petugas,draf_ai_direview
 rombongan mau cuci bareng cukup mesinnya?,ketersediaan_mesin,petugas,draf_ai_direview
 berapa mesin cuci yang ada,ketersediaan_mesin,petugas,draf_ai_direview
 pelanggan tanya weekend biasanya penuh,ketersediaan_mesin,petugas,draf_ai_direview
@@ -807,7 +807,7 @@ cucian saya disimpen berapa lama kalau belum diambil,batas_penyimpanan,pelanggan
 saya baru bisa ambil minggu depan gapapa?,batas_penyimpanan,pelanggan,draf_ai_direview
 kalau lupa ambil sebulan dibuang ga,batas_penyimpanan,pelanggan,draf_ai_direview
 ada biaya titip kalau telat ambil,batas_penyimpanan,pelanggan,draf_ai_direview
-mbok tiyang wawu prasida ngambil benjang pungkur,batas_penyimpanan,pelanggan,draf_ai_direview
+mbok tiyang baru bisa ambil lusa nggih,batas_penyimpanan,pelanggan,draf_ai_direview
 maksimal berapa hari cucian boleh ditinggal,batas_penyimpanan,pelanggan,draf_ai_direview
 saya pulang kampung seminggu cuciannya aman disini?,batas_penyimpanan,pelanggan,draf_ai_direview
 kalau ga diambil 2 minggu gimana,batas_penyimpanan,pelanggan,draf_ai_direview
@@ -868,7 +868,7 @@ perlu ktp ga kalau diwakilin,pengambilan_diwakilkan,pelanggan,draf_ai_direview
 kirim screenshot invoice ke adik saya cukup buat ambil?,pengambilan_diwakilkan,pelanggan,draf_ai_direview
 grab bisa ambilin cucian saya trus anter ke rs,pengambilan_diwakilkan,pelanggan,draf_ai_direview
 yang ambil nanti bapak saya cuma sebut nama boleh,pengambilan_diwakilkan,pelanggan,draf_ai_direview
-bisa titip ke satpam rs ga cuciannya,pengambilan_diwakilkan,pelanggan,draf_ai_direview
+bisa satpam rs yang datang ambil cucian saya kalau bawa nomor order ga,pengambilan_diwakilkan,pelanggan,draf_ai_direview
 kalau orang lain ambil gimana tokonya tau itu suruhan saya,pengambilan_diwakilkan,pelanggan,draf_ai_direview
 teman saya ga bawa nota tapi tau nomor ordernya boleh ambil?,pengambilan_diwakilkan,pelanggan,draf_ai_direview
 cucian boleh diambil keluarga kan,pengambilan_diwakilkan,pelanggan,draf_ai_direview
@@ -884,7 +884,7 @@ office boy kantor saya yang jemput ya kak,pengambilan_diwakilkan,pelanggan,draf_
 kalau invoice nya saya forward ke adik bisa dipake ambil,pengambilan_diwakilkan,pelanggan,draf_ai_direview
 cucian saya diambil temen sekamar boleh,pengambilan_diwakilkan,pelanggan,draf_ai_direview
 yang ambil bukan saya nanti tolong dikasih ya,pengambilan_diwakilkan,pelanggan,draf_ai_direview
-bli pis tiyang jemput timpal tiyang,pengambilan_diwakilkan,pelanggan,draf_ai_direview
+bli cucian tiyang boleh dijemput timpal tiyang nggih,pengambilan_diwakilkan,pelanggan,draf_ai_direview
 orang yang ambil wajib nunjukin apa,pengambilan_diwakilkan,pelanggan,draf_ai_direview
 syarat pengambilan oleh orang lain,pengambilan_diwakilkan,petugas,draf_ai_direview
 ojol datang mau ambil cucian pelanggan,pengambilan_diwakilkan,petugas,draf_ai_direview
@@ -895,7 +895,7 @@ sopir pelanggan datang menyebut nomor order,pengambilan_diwakilkan,petugas,draf_
 cust tanya perlu ktp untuk diwakilkan,pengambilan_diwakilkan,petugas,draf_ai_direview
 tetangga pelanggan mau ambil cucian,pengambilan_diwakilkan,petugas,draf_ai_direview
 kurir datang tanpa nomor order,pengambilan_diwakilkan,petugas,draf_ai_direview
-pelanggan minta cucian dititip ke satpam rumah sakit,pengambilan_diwakilkan,petugas,draf_ai_direview
+pelanggan minta satpam rumah sakit datang ambil cucian pakai nomor order,pengambilan_diwakilkan,petugas,draf_ai_direview
 boleh serahkan cucian ke orang yang hanya tahu nama,pengambilan_diwakilkan,petugas,draf_ai_direview
 cara verifikasi pengambil yang bukan pemilik,pengambilan_diwakilkan,petugas,draf_ai_direview
 pelanggan forward invoice ke temannya,pengambilan_diwakilkan,petugas,draf_ai_direview
@@ -987,9 +987,9 @@ apakah refund penuh atau sebagian,pembatalan_pesanan,petugas,draf_ai_direview
 pelanggan salah pilih paket minta batal,pembatalan_pesanan,petugas,draf_ai_direview
 refund qris dikembalikan lewat apa,pembatalan_pesanan,petugas,draf_ai_direview
 cust minta batal sebagian mesin,pembatalan_pesanan,petugas,draf_ai_direview
-pelanggan mau tukar koin kembali jadi uang,pembatalan_pesanan,petugas,draf_ai_direview
+pelanggan minta batal order karena salah pilih layanan dan mesin belum jalan,pembatalan_pesanan,petugas,draf_ai_direview
 apakah ada biaya pembatalan,pembatalan_pesanan,petugas,draf_ai_direview
-cust minta turun paket dari lipat ke cuci kering,pembatalan_pesanan,petugas,draf_ai_direview
+cust tanya bisa batal paket lipat sebelum cucian masuk mesin,pembatalan_pesanan,petugas,draf_ai_direview
 pasien sudah pulang keluarga batal nyuci,pembatalan_pesanan,petugas,draf_ai_direview
 order kebayar dua kali minta satu dibatalkan,pembatalan_pesanan,petugas,draf_ai_direview
 pelanggan minta batal karena antre lama,pembatalan_pesanan,petugas,draf_ai_direview
@@ -1031,7 +1031,7 @@ skor bola semalam brp,luar_layanan,pelanggan,draf_ai_direview
 hotel murah dekat rs puri bunda,luar_layanan,pelanggan,draf_ai_direview
 tempat cuci sepatu yang bagus di denpasar apa,luar_layanan,pelanggan,draf_ai_direview
 berapa harga mesin cuci kalau mau beli buat rumah,luar_layanan,pelanggan,draf_ai_direview
-ada lowongan kerja jadi petugas disini?,luar_layanan,pelanggan,draf_ai_direview
+ada lowongan kerja di rumah sakit seberang ga,luar_layanan,pelanggan,draf_ai_direview
 cara bikin sabun cuci sendiri di rumah,luar_layanan,pelanggan,draf_ai_direview
 ruang icu puri bunda di gedung mana,luar_layanan,pelanggan,draf_ai_direview
 bisa minjem charger hp ga kak,luar_layanan,pelanggan,draf_ai_direview
