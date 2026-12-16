@@ -28,7 +28,7 @@ METODE_BAYAR = ["Tunai", "QRIS",]
 JUMLAH_MESIN_CUCI = 6
 JUMLAH_MESIN_PENGERING = 6
 BATAS_SIMPAN_HARI = 7  
-STATUS_URUT = ["Diteriama", "Dicuci", "Dikeringkan", "Dilipat", "Siap Diambil", "Sudah Diambil"]
+STATUS_URUT = ["Diterima", "Dicuci", "Dikeringkan", "Siap Diambil", "Sudah Diambil"]
 
 #======================================================================================================= 2. ASUMSI BISNIS
 #Asumsi ini dipakai untuk generate data transaksi.

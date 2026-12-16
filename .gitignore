@@ -2,16 +2,22 @@
 .env
 .env.*
 !.env.example
+.streamlit/secrets.toml
 
 # Node
 node_modules/
 dist/
+*.log
+
+# Data runtime lokal (bisa dibuat ulang: npm run seed)
+backend/data/db.json
 
 # Python
 .venv/
 venv/
 __pycache__/
 *.pyc
+.pytest_cache/
 .ipynb_checkpoints/
 
 # OS / editor

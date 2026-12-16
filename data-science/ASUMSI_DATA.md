@@ -20,7 +20,7 @@ Data transaksi dibuat oleh tim (SINTETIS), bukan data asli UMKM. Tabel ini dibua
 | `JUMLAH_MESIN_CUCI` | 6 | Asumsi Tim | Intent ketersediaan_mesin |
 | `JUMLAH_MESIN_PENGERING` | 6 | Asumsi Tim | Intent ketersediaan_mesin |
 | `BATAS_SIMPAN_HARI` | 7 | Asumsi Tim | Intent batas_penyimpanan |
-| `STATUS_URUT` | Diteriama, Dicuci, Dikeringkan, Dilipat, Siap Diambil, Sudah Diambil | Project Plan | Alur status cucian di Project Plan |
+| `STATUS_URUT` | Diterima, Dicuci, Dikeringkan, Siap Diambil, Sudah Diambil | Project Plan | Alur status cucian di Project Plan |
 
 ## Asumsi generator
 

@@ -1,0 +1,5 @@
+# Demo lokal: agar dashboard bisa ditampilkan lewat <iframe> di halaman Laporan frontend
+# (http://localhost:8501/?embed=true). Jangan pakai setelan ini untuk deployment publik.
+[server]
+enableCORS = false
+enableXsrfProtection = false

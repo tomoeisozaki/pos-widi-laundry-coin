@@ -1,14 +1,91 @@
-# AI Service — AI
+# AI Service — Asisten Widi Laundry Coin
 
-FastAPI + scikit-learn: TF-IDF + klasifikasi intent, domain gate untuk menolak topik di luar laundry, jawaban dari basis pengetahuan (Gemini opsional).
+FastAPI + scikit-learn: klasifikasi intent berbasis TF-IDF dari `data/intents.json` (21 intent resmi tim), domain gate dua lapis agar pertanyaan di luar topik laundry ditolak sopan, lalu jawaban diluweskan oleh Google Gemini (`gemini-2.5-flash`) bila `GEMINI_API_KEY` tersedia. Jawaban baku dan status `perlu_konfirmasi` tiap intent diambil dari `data/intents.json`; intent dengan `perlu_konfirmasi: true` selalu diberi catatan asumsi tim. Backend mengirim `store_context` (omzet, transaksi, pelanggan, order aktif) sehingga asisten bisa menjawab pertanyaan analitik dan menyusun laporan dengan angka asli. Tanpa API key, internet, atau saat kuota habis, layanan otomatis memakai basis pengetahuan lokal.
+
+| File | Isi |
+|---|---|
+| `data/intents.json` | Sumber utama: 21 intent resmi (jawaban baku, contoh pelanggan/petugas, status `perlu_konfirmasi`) |
+| `dataset_intent.json` | Basis pengetahuan lama untuk lacak nota dan SOP kasir |
+| `train_and_eval.py` | Bandingkan Logistic Regression dan ComplementNB pada split yang sudah direview, lalu simpan model pilihan |
+| `main.py` | Server FastAPI: `GET /health`, `POST /ask` (domain gate -> TF-IDF -> Gemini opsional) |
+| `test_domain_gate.py` | Uji pertanyaan luar topik ditolak, pertanyaan layanan/waktu/analitik dijawab, catatan `perlu_konfirmasi`, dan prompt Gemini memuat jawaban baku |
+| `intent_model.joblib` | Hasil latihan (dibuat oleh `train_and_eval.py`) |
+| `.env.example` | Contoh konfigurasi `GEMINI_API_KEY` dan `GEMINI_MODEL` |
+
+## Cara menjalankan
+
+Pengujian integrasi memakai Python 3.12.
 
 ```bash
-python -m venv .venv && source .venv/bin/activate
+python -m venv .venv
+# Windows
+.venv\Scripts\activate
+# Linux / macOS
+# source .venv/bin/activate
+
 pip install -r requirements.txt
-uvicorn app.main:app --reload --port 8000
+python train_and_eval.py          # sekali saja: latih model + simpan intent_model.joblib
+Copy-Item .env.example .env      # isi GEMINI_API_KEY (opsional)
+uvicorn main:app --host 0.0.0.0 --port 8000
 ```
 
-Target: bandingkan 2 model dengan macro-F1 pada data uji; 10/10 pertanyaan di luar topik ditolak.
+`GEMINI_API_KEY` boleh dikosongkan: asisten tetap menjawab dari basis pengetahuan lokal. Dapatkan key gratis di Google AI Studio, lalu isi `GEMINI_API_KEY` di `ai-service/.env` (`GEMINI_MODEL` default `gemini-2.5-flash`).
+
+Cek cepat setelah server hidup:
+
+```bash
+curl http://localhost:8000/health
+
+curl -X POST http://localhost:8000/ask \
+  -H "Content-Type: application/json" \
+  -H "X-Internal-Key: <INTERNAL_AI_KEY>" \
+  -d "{\"question\": \"Berapa harga cuci kering per mesin?\"}"
+```
+
+`/health` tetap publik untuk health check. Bila `INTERNAL_AI_KEY` di `ai-service/.env` diisi, `/ask` menolak permintaan tanpa header `X-Internal-Key` yang cocok dengan `401` — header ini dikirim otomatis oleh backend. CORS dibatasi ke `AI_ALLOWED_ORIGINS` (default hanya localhost:5173 dan localhost:8501), tidak lagi `*`.
+
+Contoh respons:
+
+```json
+{
+  "available": true,
+  "in_domain": true,
+  "intent": "harga_layanan",
+  "confidence": 0.71,
+  "answer": "Tarif Widi Laundry Coin Gatsu (per mesin, maksimal 8 kg): ..."
+}
+```
+
+Pertanyaan di luar topik mengembalikan `in_domain: false`, `intent: "out_of_domain"`, dan jawaban penolakan yang sopan.
+
+## Domain gate
+
+1. **Sapaan** — "halo", "hai", "selamat pagi", "assalamualaikum" diterima dan dijawab ramah tanpa memanggil Gemini (hemat kuota).
+2. **Analitik** — pertanyaan tentang metrik toko memakai ringkasan `store_context`. Frasa waktu seperti “hari ini” perlu disertai topik analitik.
+3. **Konteks layanan** — pertanyaan tarif, lokasi, dan durasi perlu merujuk pada layanan. Pertanyaan langsung tentang jam, hari, atau tanggal dijawab memakai waktu WITA.
+4. **Model intent** — prediksi `luar_layanan` ditolak dan dikirim sebagai `out_of_domain` melalui API. Pertanyaan layanan umumnya memerlukan keyakinan minimal `0.28`. Pertanyaan eksplisit tentang metode pembayaran tetap bisa dijawab jika model mengenali intent tersebut.
+
+Lacak nota dan SOP kasir ditangani sebelum klasifikasi. Pengujian mencakup 12 pertanyaan luar topik dari `data/luar_topik_uji.csv`, sapaan, pertanyaan layanan, dan penggunaan angka dari `store_context`.
+
+```bash
+python test_domain_gate.py
+```
+
+## Gemini (opsional)
+
+Setelah lolos domain gate, `POST /ask` mengirim pertanyaan + konteks data toko ke `gemini-2.5-flash` lewat REST API. `systemInstruction` memuat waktu aktual WITA, jawaban baku resmi dari intent yang cocok di `data/intents.json` beserta status `perlu_konfirmasi`-nya, dan — bila body berisi `store_context` — ringkasan angka aktual (pelanggan terdaftar, omzet/transaksi/status bayar/metode bayar hari ini, 7 hari, bulan ini, layanan terlaris, order aktif, jumlah karyawan). Bila `perlu_konfirmasi: true`, jawaban Gemini tetap diberi catatan untuk memastikan ke petugas/kasir.
+
+Pertanyaan di luar topik ditolak sebelum API dipanggil. Gemini menerima angka agregat dari konteks backend. Daftar nama pelanggan hanya tersedia untuk jawaban lokal. Jika key kosong atau permintaan ke Gemini gagal, layanan memakai ringkasan lokal untuk analitik dan jawaban baku `data/intents.json` beserta catatan konfirmasi untuk pertanyaan layanan.
+
+## Evaluasi model
+
+`train_and_eval.py` membandingkan kedua model memakai lima fold di `data/train.csv`. Pembagian fold mempertahankan kelompok parafrase. Model dengan macro-F1 cross-validation tertinggi dilatih pada seluruh bagian latih dan disimpan bersama macro-F1 dari `data/test.csv`. `GET /health` menampilkan model pilihan dan skor uji sintetisnya. `data/luar_topik_uji.csv` dikhususkan untuk pengujian domain gate.
+
+## Integrasi dengan backend
+
+Backend kasir memanggil `POST {AI_SERVICE_URL}/ask` dengan body `{ "question": "...", "store_context": { ... } }` (default `http://localhost:8000`). `store_context` dihitung backend dari store aktif (Supabase atau `db.json`) lewat `backend/src/services/storeContext.js`. Backend menunggu maksimal 8 detik; bila layanan ini mati atau lambat, backend otomatis memakai jawaban basis pengetahuan lokal (termasuk rekap omzet/pelanggan dari `store_context`) sehingga transaksi kasir tidak terganggu.
+
+> Catatan: jawaban tarif pada `knowledge_base` mengikuti tarif bawaan aplikasi. Perbarui teksnya bila owner mengubah harga di menu Pengaturan.
 
 ## Dataset intent
 
