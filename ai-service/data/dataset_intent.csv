@@ -1,0 +1,1061 @@
+teks,intent,suara,penulis
+kak paket yang sampe dilipet harganya brp ya,harga_layanan,pelanggan,putu
+tarif paket paling lengkap,harga_layanan,petugas,putu
+"bawaan saya kira2 11 kilo, cuci sama kering jadinya brp",perkiraan_tagihan,pelanggan,putu
+"hitung 13,5 kg paket turunin",perkiraan_tagihan,petugas,putu
+seprai king size sama 2 handuk masuk satu mesin ga,kapasitas_mesin,pelanggan,putu
+22 kg dipecah jadi berapa mesin,kapasitas_mesin,petugas,putu
+"saya mau nitip aja bisa ga, ada urusan di rs",jenis_layanan,pelanggan,putu
+penjelasan paket turunin,jenis_layanan,petugas,putu
+"kalo saya taruh sekarang, pulang besuk udah jadi belum",estimasi_selesai,pelanggan,putu
+perkiraan jam jadi untuk order yang masuk sekarang,estimasi_selesai,petugas,putu
+punya saya yang atas nama bu ketut udah keluar dari pengering?,status_pesanan,pelanggan,putu
+order WLG-20261202-014 sekarang di tahap apa,status_pesanan,petugas,putu
+nomor hp saya ga dipake buat yang lain kan,persetujuan_kontak,pelanggan,putu
+"pelanggan ragu kasih nomor, jelaskan apa",persetujuan_kontak,petugas,putu
+deterjennya udah termasuk belum kak,bahan_tambahan,pelanggan,putu
+pelanggan tanya sabun dihitung per mesin,bahan_tambahan,petugas,putu
+struknya bisa dikirim ke wa aja ga kak,bukti_transaksi,pelanggan,putu
+kirim ulang invoice pelanggan tadi pagi,bukti_transaksi,petugas,putu
+dari lobi puri bunda nyebrang ya kak?,lokasi_toko,pelanggan,putu
+patokan toko untuk pelanggan dari luar kota,lokasi_toko,petugas,putu
+handuk saya ada yang kurang satu,alihkan_petugas,pelanggan,putu
+mesin nomor 2 tidak mau berputar,alihkan_petugas,petugas,putu
+ruang nifas puri bunda di lantai berapa,luar_layanan,pelanggan,putu
+pelanggan tanya jual nasi bungkus,luar_layanan,petugas,putu
+besok pagi jam 6 udah bisa masuk belum,jam_operasional,pelanggan,putu
+pelanggan tanya toko libur saat nyepi,jam_operasional,petugas,putu
+bayarnya bisa scan barcode ga kak,metode_pembayaran,pelanggan,putu
+pelanggan cuma bawa uang pecahan besar,metode_pembayaran,petugas,putu
+"saya tiap minggu nyuci disini, ada harga langganan?",promo_potongan,pelanggan,putu
+pelanggan tanya potongan untuk keluarga pasien,promo_potongan,petugas,putu
+koinnya dimasukin dulu atau pencet tombolnya dulu,cara_pakai_mesin,pelanggan,putu
+urutan pakai mesin pengering untuk pelanggan baru,cara_pakai_mesin,petugas,putu
+"lagi penuh ga mesinnya, mau kesana sekarang",ketersediaan_mesin,pelanggan,putu
+total mesin cuci dan pengering yang tersedia,ketersediaan_mesin,petugas,putu
+"saya baru bisa ambil lusa, masih disimpenin kan",batas_penyimpanan,pelanggan,putu
+aturan cucian yang lebih dari seminggu tidak diambil,batas_penyimpanan,petugas,putu
+"nanti adik saya yang ambil, cukup sebut nomor order?",pengambilan_diwakilkan,pelanggan,putu
+pelanggan menitip pengambilan ke ojek online,pengambilan_diwakilkan,petugas,putu
+bisa sekalian disetrika ga kak,layanan_lain,pelanggan,putu
+pelanggan tanya cuci karpet masjid,layanan_lain,petugas,putu
+"udah bayar tapi ga jadi nyuci, uangnya bisa balik?",pembatalan_pesanan,pelanggan,putu
+pelanggan minta batal sebelum mesin jalan,pembatalan_pesanan,petugas,putu
+kak harga cuci aja berapa,harga_layanan,pelanggan,draf_ai_direview
+brp sekali cuci di sini,harga_layanan,pelanggan,draf_ai_direview
+mbok kalau cuci sama kering harganya berapa nggih,harga_layanan,pelanggan,draf_ai_direview
+list harganya ada ga kak,harga_layanan,pelanggan,draf_ai_direview
+yg paling murah paket apa,harga_layanan,pelanggan,draf_ai_direview
+ngeringin doang brp kak saya udah nyuci di rumah,harga_layanan,pelanggan,draf_ai_direview
+harga per mesin atau per kilo sih disini,harga_layanan,pelanggan,draf_ai_direview
+tarifnya brp bli,harga_layanan,pelanggan,draf_ai_direview
+kalo pake yang turunin itu nambah berapa dari cuci kering biasa,harga_layanan,pelanggan,draf_ai_direview
+permisi mau nanya harga laundry nya,harga_layanan,pelanggan,draf_ai_direview
+paket lipat beda brp sama paket turunin,harga_layanan,pelanggan,draf_ai_direview
+harganya masih sama kayak bulan lalu kan,harga_layanan,pelanggan,draf_ai_direview
+cuci kering sekalian ada paketnya? brp,harga_layanan,pelanggan,draf_ai_direview
+saya mau tau daftar harga semua paket dong,harga_layanan,pelanggan,draf_ai_direview
+kering aja ada ga harganya,harga_layanan,pelanggan,draf_ai_direview
+ini 10rb itu buat cuci doang ya,harga_layanan,pelanggan,draf_ai_direview
+yang dilipetin rapi harganya brapa,harga_layanan,pelanggan,draf_ai_direview
+hrg cuci kering lipat,harga_layanan,pelanggan,draf_ai_direview
+murah ga kak laundry disini,harga_layanan,pelanggan,draf_ai_direview
+kak satu mesin cuci itu bayar brp,harga_layanan,pelanggan,draf_ai_direview
+gek paket paling lengkap tu harganya kuda,harga_layanan,pelanggan,draf_ai_direview
+dibanding kiloan lebih murah mana sih harga disini,harga_layanan,pelanggan,draf_ai_direview
+biaya pengering per mesin brp ya,harga_layanan,pelanggan,draf_ai_direview
+kalo saya cuma mau dikeringin bayarnya berapa satu mesin,harga_layanan,pelanggan,draf_ai_direview
+ada harga paket hemat ga atau cuma yg itu itu aja,harga_layanan,pelanggan,draf_ai_direview
+berapa ongkos cuci per mesinnya,harga_layanan,pelanggan,draf_ai_direview
+paket turunin itu harganya dua puluh lima ribu ya kak,harga_layanan,pelanggan,draf_ai_direview
+mau tanya biaya laundry koin disini,harga_layanan,pelanggan,draf_ai_direview
+kak harganya brp aja yg ada,harga_layanan,pelanggan,draf_ai_direview
+harga paket cuci saja,harga_layanan,petugas,draf_ai_direview
+pelanggan minta daftar harga semua paket,harga_layanan,petugas,draf_ai_direview
+tarif kering per mesin,harga_layanan,petugas,draf_ai_direview
+cust nanya bedanya harga turunin sama lipat,harga_layanan,petugas,draf_ai_direview
+harga cuci kering berapa sekarang,harga_layanan,petugas,draf_ai_direview
+ibu ini tanya paket termurah,harga_layanan,petugas,draf_ai_direview
+tampilkan katalog harga,harga_layanan,petugas,draf_ai_direview
+pelanggan mau tau harga per mesin bukan per kilo,harga_layanan,petugas,draf_ai_direview
+cek harga paket lipat,harga_layanan,petugas,draf_ai_direview
+tolong sebutkan tarif 5 paket,harga_layanan,petugas,draf_ai_direview
+bapak di depan nanya harga cuci doang,harga_layanan,petugas,draf_ai_direview
+harga terbaru paket turunin,harga_layanan,petugas,draf_ai_direview
+cust tanya selisih harga cuci kering dan cuci kering lipat,harga_layanan,petugas,draf_ai_direview
+pelanggan baru minta info harga,harga_layanan,petugas,draf_ai_direview
+berapa tarif mesin pengering saja,harga_layanan,petugas,draf_ai_direview
+harga layanan paling lengkap dan paling murah,harga_layanan,petugas,draf_ai_direview
+ada yg nanya apakah harganya per kg,harga_layanan,petugas,draf_ai_direview
+mahasiswa nanya biaya sekali cuci,harga_layanan,petugas,draf_ai_direview
+info harga untuk ditempel di wa pelanggan,harga_layanan,petugas,draf_ai_direview
+"bawa 5 kilo cuci aja, bayar brp",perkiraan_tagihan,pelanggan,draf_ai_direview
+kak 16 kg cuci kering totalnya brp,perkiraan_tagihan,pelanggan,draf_ai_direview
+cucian saya sekitar 9 kilo mau sampe dilipet jadi berapa semuanya,perkiraan_tagihan,pelanggan,draf_ai_direview
+dua mesin cuci kering bayar berapa total,perkiraan_tagihan,pelanggan,draf_ai_direview
+kalau 7 kilo plus sabun sama pelembut jadinya brp,perkiraan_tagihan,pelanggan,draf_ai_direview
+saya bawa 3 kantong kira2 20kg paket turunin habis berapa ya,perkiraan_tagihan,pelanggan,draf_ai_direview
+total yg harus saya bayar brp kak buat 12 kilo,perkiraan_tagihan,pelanggan,draf_ai_direview
+mbok kalau baju bayi 4 kg cuci kering kena berapa,perkiraan_tagihan,pelanggan,draf_ai_direview
+selimut 2 sama baju 6 kilo kira2 habis brp ya kalo lipat,perkiraan_tagihan,pelanggan,draf_ai_direview
+"hitungin dong 18,5 kg cuci kering",perkiraan_tagihan,pelanggan,draf_ai_direview
+tiga mesin dikeringin aja jadi brp,perkiraan_tagihan,pelanggan,draf_ai_direview
+budget saya 50rb cukup ga buat 15 kilo cuci kering,perkiraan_tagihan,pelanggan,draf_ai_direview
+kira kira habis berapa ya baju seminggu sekeluarga sekitar 10 kg,perkiraan_tagihan,pelanggan,draf_ai_direview
+kalo 8 kilo pas cuci kering lipat jadi 30rb kan,perkiraan_tagihan,pelanggan,draf_ai_direview
+"bli, 25 kilo dibagi mesin trus bayarnya brp total",perkiraan_tagihan,pelanggan,draf_ai_direview
+saya bawa sabun sendiri 9 kg cuci kering bayarnya jadi berapa,perkiraan_tagihan,pelanggan,draf_ai_direview
+berapa duit yg perlu saya siapin buat 2 mesin paket turunin,perkiraan_tagihan,pelanggan,draf_ai_direview
+cucian anak kos 6 kg dicuci doang plus pelembut totalnya?,perkiraan_tagihan,pelanggan,draf_ai_direview
+"kak sprei sama bedcover kira kira 11kg, total paket lengkap brp",perkiraan_tagihan,pelanggan,draf_ai_direview
+habis berapa kalo nyuci 14 kilo,perkiraan_tagihan,pelanggan,draf_ai_direview
+ini ditimbang 10 koma 2 kg cuci kering jadinya brp,perkiraan_tagihan,pelanggan,draf_ai_direview
+uang 100rb cukup buat cuci kering lipat semua ini? kayaknya 25 kilo,perkiraan_tagihan,pelanggan,draf_ai_direview
+kalo sabun ditambah dua kali jadi nambah brp total saya,perkiraan_tagihan,pelanggan,draf_ai_direview
+mau cuci kering 4 mesin sekaligus totalnya berapa kak,perkiraan_tagihan,pelanggan,draf_ai_direview
+totalnya kira2 brp nggih kalau 7kg tok,perkiraan_tagihan,pelanggan,draf_ai_direview
+"barang saya 30 kilo, cuci aja, berapa yg harus dibayar",perkiraan_tagihan,pelanggan,draf_ai_direview
+anak saya bawa baju 9 kilo nanti bayarnya berapa ya,perkiraan_tagihan,pelanggan,draf_ai_direview
+jaket tebel 5 biji kira kira 6 kilo kering aja habis berapa,perkiraan_tagihan,pelanggan,draf_ai_direview
+kalo dua keranjang ini ditotal semua jadi brp kak,perkiraan_tagihan,pelanggan,draf_ai_direview
+hitung 9 kg cuci kering plus jasa petugas,perkiraan_tagihan,petugas,draf_ai_direview
+total tagihan 17 kg paket lipat,perkiraan_tagihan,petugas,draf_ai_direview
+berapa bayar untuk 3 mesin cuci saja,perkiraan_tagihan,petugas,draf_ai_direview
+"pelanggan bawa 12,5 kg mau cuci kering plus pelembut",perkiraan_tagihan,petugas,draf_ai_direview
+estimasi biaya 24 kilo paket turunin,perkiraan_tagihan,petugas,draf_ai_direview
+cust tanya total kalau 10 kg dikeringkan saja,perkiraan_tagihan,petugas,draf_ai_direview
+hitungkan 2 mesin cuci kering ditambah sabun dua,perkiraan_tagihan,petugas,draf_ai_direview
+ibu bawa 7 kg minta lipat total brp,perkiraan_tagihan,petugas,draf_ai_direview
+kalkulasi tagihan 33 kg cuci kering,perkiraan_tagihan,petugas,draf_ai_direview
+pelanggan cuma pegang 40rb cukup tidak untuk 11 kg cuci kering,perkiraan_tagihan,petugas,draf_ai_direview
+berapa total 8 kg pas paket turunin,perkiraan_tagihan,petugas,draf_ai_direview
+tagihan untuk 4 kg cuci saja tanpa sabun,perkiraan_tagihan,petugas,draf_ai_direview
+total biaya 15 kilo paket paling lengkap,perkiraan_tagihan,petugas,draf_ai_direview
+bapak ini bawa dua puluh kilo minta harga totalnya,perkiraan_tagihan,petugas,draf_ai_direview
+hitung tagihan 3 mesin kering dan 1 mesin cuci,perkiraan_tagihan,petugas,draf_ai_direview
+pelanggan mau tau total sebelum timbang kira2 18 kg cuci kering,perkiraan_tagihan,petugas,draf_ai_direview
+"berapa bayar 6,8 kg cuci kering pakai sabun toko",perkiraan_tagihan,petugas,draf_ai_direview
+total untuk 9 kg tanpa jasa petugas,perkiraan_tagihan,petugas,draf_ai_direview
+cust minta rincian bayar 26 kg lipat,perkiraan_tagihan,petugas,draf_ai_direview
+maksimal satu mesin muat berapa kilo,kapasitas_mesin,pelanggan,draf_ai_direview
+kak bedcover queen bisa masuk satu mesin ga,kapasitas_mesin,pelanggan,draf_ai_direview
+cucian 10 kilo cukup satu mesin atau harus dua,kapasitas_mesin,pelanggan,draf_ai_direview
+mesinnya kuat nampung berapa kg,kapasitas_mesin,pelanggan,draf_ai_direview
+saya bawa 3 selimut tebel muat ga sekali cuci,kapasitas_mesin,pelanggan,draf_ai_direview
+kalo 15 kg butuh berapa mesin ya,kapasitas_mesin,pelanggan,draf_ai_direview
+"karpet kecil sama gorden, muat di mesinnya?",kapasitas_mesin,pelanggan,draf_ai_direview
+batas berat per mesin itu brp kak,kapasitas_mesin,pelanggan,draf_ai_direview
+bisa dijejelin aja ga biar satu mesin,kapasitas_mesin,pelanggan,draf_ai_direview
+"9 kilo kelebihan dikit, masih bisa satu mesin kan",kapasitas_mesin,pelanggan,draf_ai_direview
+kantong besar gini kira kira jadi berapa mesin,kapasitas_mesin,pelanggan,draf_ai_direview
+apa harus ditimbang dulu sebelum masuk mesin,kapasitas_mesin,pelanggan,draf_ai_direview
+mbok satu mesin isinya maksimal berapa kilo nggih,kapasitas_mesin,pelanggan,draf_ai_direview
+boneka besar bisa dimasukin mesin cucinya ga kegedean,kapasitas_mesin,pelanggan,draf_ai_direview
+mesin pengeringnya muat sama kayak mesin cuci kan kapasitasnya,kapasitas_mesin,pelanggan,draf_ai_direview
+baju sekeluarga seminggu gini cukup satu mesin?,kapasitas_mesin,pelanggan,draf_ai_direview
+kalau beratnya 16 kilo pas dua mesin atau tiga,kapasitas_mesin,pelanggan,draf_ai_direview
+seberapa banyak sih yang bisa masuk satu kali cuci,kapasitas_mesin,pelanggan,draf_ai_direview
+2 bantal sama guling bisa sekalian satu mesin?,kapasitas_mesin,pelanggan,draf_ai_direview
+sleeping bag tebel aman ga dimasukin mesinnya,kapasitas_mesin,pelanggan,draf_ai_direview
+mending dibagi dua mesin ga kak biar bersih,kapasitas_mesin,pelanggan,draf_ai_direview
+ukuran mesinnya berapa kilo yang disini,kapasitas_mesin,pelanggan,draf_ai_direview
+4 handuk tebal sama sprei dua penuh ga satu mesin,kapasitas_mesin,pelanggan,draf_ai_direview
+saya ga tau beratnya brp kira kira butuh brp mesin,kapasitas_mesin,pelanggan,draf_ai_direview
+kalo ditimbang 8 koma 3 harus nambah mesin?,kapasitas_mesin,pelanggan,draf_ai_direview
+mesin kalian yang besar ada ga yang 12 kiloan,kapasitas_mesin,pelanggan,draf_ai_direview
+bisa ga nyuci 1 bedcover king aja di satu mesin,kapasitas_mesin,pelanggan,draf_ai_direview
+cucian segini kebanyakan ga buat 1 mesin,kapasitas_mesin,pelanggan,draf_ai_direview
+jaket kulit tebal masuk mesin ga ya muatnya,kapasitas_mesin,pelanggan,draf_ai_direview
+berapa mesin untuk 30 kg,kapasitas_mesin,petugas,draf_ai_direview
+cek muat tidak bedcover king plus 2 sprei di satu mesin,kapasitas_mesin,petugas,draf_ai_direview
+batas maksimal kg per mesin,kapasitas_mesin,petugas,draf_ai_direview
+pelanggan minta dipaksa satu mesin padahal 10 kg,kapasitas_mesin,petugas,draf_ai_direview
+"14,2 kg butuh berapa mesin",kapasitas_mesin,petugas,draf_ai_direview
+cust tanya apakah 8 kg pas masih satu mesin,kapasitas_mesin,petugas,draf_ai_direview
+aturan pembagian mesin kalau lebih dari 8 kilo,kapasitas_mesin,petugas,draf_ai_direview
+selimut tebal 3 lembar muat berapa mesin,kapasitas_mesin,petugas,draf_ai_direview
+kapasitas mesin pengering sama dengan mesin cuci?,kapasitas_mesin,petugas,draf_ai_direview
+pelanggan belum timbang mau tau perlu berapa mesin,kapasitas_mesin,petugas,draf_ai_direview
+jumlah mesin untuk cucian 17 kilo,kapasitas_mesin,petugas,draf_ai_direview
+apa boneka besar boleh dicuci di mesin ini,kapasitas_mesin,petugas,draf_ai_direview
+cust ngotot 9 kg satu mesin gimana jelasinnya,kapasitas_mesin,petugas,draf_ai_direview
+cucian 40 kg dibagi jadi berapa mesin,kapasitas_mesin,petugas,draf_ai_direview
+ibu tanya karpet 2x3 muat di mesin atau tidak,kapasitas_mesin,petugas,draf_ai_direview
+berat maksimal sekali masuk pengering,kapasitas_mesin,petugas,draf_ai_direview
+pelanggan bawa gorden panjang 4 helai cukup satu mesin?,kapasitas_mesin,petugas,draf_ai_direview
+kenapa 9 kilo harus jadi dua mesin,kapasitas_mesin,petugas,draf_ai_direview
+cust minta 2 mesin buat 12 kg boleh digabung jadi 1 ga,kapasitas_mesin,petugas,draf_ai_direview
+bisa ditinggal aja ga kak nanti saya ambil,jenis_layanan,pelanggan,draf_ai_direview
+bedanya self service sama dititip apa,jenis_layanan,pelanggan,draf_ai_direview
+paket turunin itu maksudnya gimana sih,jenis_layanan,pelanggan,draf_ai_direview
+harus saya tungguin ga cuciannya,jenis_layanan,pelanggan,draf_ai_direview
+kalau dititip nanti yang mindahin ke pengering siapa,jenis_layanan,pelanggan,draf_ai_direview
+saya harus nyuci sendiri atau ada yang bantuin,jenis_layanan,pelanggan,draf_ai_direview
+mbok bisa dikerjain petugas aja ten sempat nunggu,jenis_layanan,pelanggan,draf_ai_direview
+lipat itu dilipetin sama mbaknya ya,jenis_layanan,pelanggan,draf_ai_direview
+ini laundry koin yang nyuci sendiri kan,jenis_layanan,pelanggan,draf_ai_direview
+saya baru pertama kali kesini sistemnya gimana,jenis_layanan,pelanggan,draf_ai_direview
+kalau titip bayar jasa lagi ga,jenis_layanan,pelanggan,draf_ai_direview
+"bisa taruh disini, saya mau jaga keluarga di rs dulu",jenis_layanan,pelanggan,draf_ai_direview
+maksudnya cuci kering itu udah sampe kering langsung ya,jenis_layanan,pelanggan,draf_ai_direview
+bisa saya tinggal belanja trus nanti udah selesai,jenis_layanan,pelanggan,draf_ai_direview
+paket apa aja yang ada di sini,jenis_layanan,pelanggan,draf_ai_direview
+kak kalo ga ngerti pake mesin bisa dititip ke petugas aja?,jenis_layanan,pelanggan,draf_ai_direview
+yang dikerjain petugas itu paket yg mana aja,jenis_layanan,pelanggan,draf_ai_direview
+apa bedanya paket cuci kering sama yang turunin,jenis_layanan,pelanggan,draf_ai_direview
+jasa petugasnya udah termasuk harga atau bayar terpisah,jenis_layanan,pelanggan,draf_ai_direview
+boleh saya nyuci sendiri aja biar lebih cepet,jenis_layanan,pelanggan,draf_ai_direview
+nitip cucian bisa ya bli saya ada kuliah,jenis_layanan,pelanggan,draf_ai_direview
+paket lipat itu termasuk dikeringin juga kan,jenis_layanan,pelanggan,draf_ai_direview
+disini model titip kayak laundry biasa atau swalayan,jenis_layanan,pelanggan,draf_ai_direview
+cuciannya saya drop aja terus sore diambil bisa?,jenis_layanan,pelanggan,draf_ai_direview
+apa itu turunin kak baru denger,jenis_layanan,pelanggan,draf_ai_direview
+kalau self service saya ngapain aja,jenis_layanan,pelanggan,draf_ai_direview
+bisa minta tolong dimasukin ke mesin sama petugasnya,jenis_layanan,pelanggan,draf_ai_direview
+yang full service ada ga,jenis_layanan,pelanggan,draf_ai_direview
+"kak sy titip ya, ga usah ditungguin kan",jenis_layanan,pelanggan,draf_ai_direview
+jelaskan beda self service dan jasa petugas,jenis_layanan,petugas,draf_ai_direview
+pelanggan tanya boleh titip cucian,jenis_layanan,petugas,draf_ai_direview
+arti paket lipat,jenis_layanan,petugas,draf_ai_direview
+cust bingung paket turunin itu apa,jenis_layanan,petugas,draf_ai_direview
+apakah jasa petugas sudah termasuk harga paket,jenis_layanan,petugas,draf_ai_direview
+keluarga pasien mau titip cucian sambil jaga di rs,jenis_layanan,petugas,draf_ai_direview
+daftar jenis layanan yang ada,jenis_layanan,petugas,draf_ai_direview
+pelanggan mau nyuci sendiri pakai mesin,jenis_layanan,petugas,draf_ai_direview
+penjelasan singkat sistem laundry koin untuk pelanggan baru,jenis_layanan,petugas,draf_ai_direview
+apa yang dikerjakan petugas di paket cuci kering lipat,jenis_layanan,petugas,draf_ai_direview
+ibu ini mau ditinggal saja cuciannya,jenis_layanan,petugas,draf_ai_direview
+bapaknya tanya harus nunggu di toko atau tidak,jenis_layanan,petugas,draf_ai_direview
+perbedaan paket cuci kering dengan turunin,jenis_layanan,petugas,draf_ai_direview
+cust minta cuciannya dikerjakan petugas semua,jenis_layanan,petugas,draf_ai_direview
+apakah titip cucian ada biaya tambahan,jenis_layanan,petugas,draf_ai_direview
+mahasiswa tanya ini swalayan atau laundry titip,jenis_layanan,petugas,draf_ai_direview
+jelasin paket ke turis yang baru datang,jenis_layanan,petugas,draf_ai_direview
+pelanggan tanya siapa yang memindahkan ke pengering,jenis_layanan,petugas,draf_ai_direview
+layanan apa saja yang termasuk jasa petugas,jenis_layanan,petugas,draf_ai_direview
+berapa lama nyucinya kak,estimasi_selesai,pelanggan,draf_ai_direview
+kira kira jam brp bisa saya ambil,estimasi_selesai,pelanggan,draf_ai_direview
+kalo cuci kering doang sejam cukup ga,estimasi_selesai,pelanggan,draf_ai_direview
+taruh skrg sore bisa diambil kan,estimasi_selesai,pelanggan,draf_ai_direview
+prosesnya lama ga kak saya buru2,estimasi_selesai,pelanggan,draf_ai_direview
+yang paket lipat selesainya kapan biasanya,estimasi_selesai,pelanggan,draf_ai_direview
+mbok kalau saya titip jam 9 jam berapa jadinya nggih,estimasi_selesai,pelanggan,draf_ai_direview
+bisa kelar sebelum maghrib ga,estimasi_selesai,pelanggan,draf_ai_direview
+mesin cuci itu sekali jalan berapa menit,estimasi_selesai,pelanggan,draf_ai_direview
+ngeringnya makan waktu brp lama,estimasi_selesai,pelanggan,draf_ai_direview
+saya mau balik ke ruang rawat dulu 2 jam lagi udah beres?,estimasi_selesai,pelanggan,draf_ai_direview
+hari ini juga jadi kan,estimasi_selesai,pelanggan,draf_ai_direview
+kalau lagi rame lamanya jadi berapa jam,estimasi_selesai,pelanggan,draf_ai_direview
+cucian banyak 3 mesin selesainya barengan ga,estimasi_selesai,pelanggan,draf_ai_direview
+bisa ekspres ga kak 1 jam selesai,estimasi_selesai,pelanggan,draf_ai_direview
+estimasi kelar berapa lama ya,estimasi_selesai,pelanggan,draf_ai_direview
+besok pagi udah bisa diambil kan kalau naruh malem ini,estimasi_selesai,pelanggan,draf_ai_direview
+nunggu disini lama ga sih,estimasi_selesai,pelanggan,draf_ai_direview
+sekitar jam brp siap kalo saya taruh siang,estimasi_selesai,pelanggan,draf_ai_direview
+saya mau pake bajunya buat besok pagi keburu ga,estimasi_selesai,pelanggan,draf_ai_direview
+cuci doang tanpa kering cepet ya selesainya,estimasi_selesai,pelanggan,draf_ai_direview
+berapa jam biasanya sampai bisa dibawa pulang,estimasi_selesai,pelanggan,draf_ai_direview
+kak kalau lipat nambah lama ga,estimasi_selesai,pelanggan,draf_ai_direview
+jam 4 sore saya ambil sudah siap belum kira kira,estimasi_selesai,pelanggan,draf_ai_direview
+habis besuk satu jam bisa ambil langsung?,estimasi_selesai,pelanggan,draf_ai_direview
+biasanya sehari jadi atau besoknya,estimasi_selesai,pelanggan,draf_ai_direview
+proses dari cuci sampe kering kurang lebih brp lama,estimasi_selesai,pelanggan,draf_ai_direview
+kira2 selesai jam berapa kalau sekarang antre,estimasi_selesai,pelanggan,draf_ai_direview
+gek bisa selesai cepet nggih saya mau ke bandara,estimasi_selesai,pelanggan,draf_ai_direview
+estimasi waktu selesai paket lipat,estimasi_selesai,petugas,draf_ai_direview
+order baru masuk jam 10 kira2 siap jam berapa,estimasi_selesai,petugas,draf_ai_direview
+pelanggan tanya lama proses cuci kering,estimasi_selesai,petugas,draf_ai_direview
+berapa menit satu siklus mesin cuci,estimasi_selesai,petugas,draf_ai_direview
+cust buru buru mau tau perkiraan jadi,estimasi_selesai,petugas,draf_ai_direview
+durasi pengeringan satu mesin,estimasi_selesai,petugas,draf_ai_direview
+perkiraan jam ambil untuk 3 mesin turunin,estimasi_selesai,petugas,draf_ai_direview
+pelanggan minta selesai sebelum jam 5,estimasi_selesai,petugas,draf_ai_direview
+berapa lama tambahan kalau pakai lipat,estimasi_selesai,petugas,draf_ai_direview
+ibu tanya bisa jadi hari ini atau besok,estimasi_selesai,petugas,draf_ai_direview
+cust nanya ada layanan kilat atau tidak,estimasi_selesai,petugas,draf_ai_direview
+total waktu cuci sampai kering,estimasi_selesai,petugas,draf_ai_direview
+perkiraan selesai kalau antrean sedang penuh,estimasi_selesai,petugas,draf_ai_direview
+pelanggan mau tunggu di toko tanya berapa lama,estimasi_selesai,petugas,draf_ai_direview
+jam jadi untuk titipan malam,estimasi_selesai,petugas,draf_ai_direview
+berapa jam proses paket cuci saja,estimasi_selesai,petugas,draf_ai_direview
+keluarga pasien tanya cucian siap sebelum jam besuk selesai,estimasi_selesai,petugas,draf_ai_direview
+cust tanya lama proses supaya bisa atur jemputan,estimasi_selesai,petugas,draf_ai_direview
+info lama pengerjaan untuk pelanggan yang pertama kali datang,estimasi_selesai,petugas,draf_ai_direview
+cucian saya udah selesai belum kak,status_pesanan,pelanggan,draf_ai_direview
+yang atas nama wayan tadi pagi udah bisa diambil?,status_pesanan,pelanggan,draf_ai_direview
+nomor order saya WLG-20261205-007 statusnya apa,status_pesanan,pelanggan,draf_ai_direview
+punya saya masih dicuci atau udah di pengering,status_pesanan,pelanggan,draf_ai_direview
+kak cek dong cucian titipan saya kemarin sore,status_pesanan,pelanggan,draf_ai_direview
+udah siap diambil belum yang 2 mesin punya bu made,status_pesanan,pelanggan,draf_ai_direview
+mbok cucian tiyang sampun napi dereng,status_pesanan,pelanggan,draf_ai_direview
+order WLG-20261203-021 udah kering belum,status_pesanan,pelanggan,draf_ai_direview
+saya mau jemput sekarang punya saya udah jadi?,status_pesanan,pelanggan,draf_ai_direview
+tolong dicek ya nomor ordernya ada di struk saya ujungnya 018,status_pesanan,pelanggan,draf_ai_direview
+cucian anak saya kemaren udah diambil belum ya,status_pesanan,pelanggan,draf_ai_direview
+kok belum dikabarin udah selesai apa belum sih,status_pesanan,pelanggan,draf_ai_direview
+posisi cucian saya sekarang dimana,status_pesanan,pelanggan,draf_ai_direview
+yang tadi saya titip jam 8 statusnya gimana,status_pesanan,pelanggan,draf_ai_direview
+punya komang udah keluar dari mesin cuci?,status_pesanan,pelanggan,draf_ai_direview
+saya udah di depan cucian saya siap kan,status_pesanan,pelanggan,draf_ai_direview
+bisa cek progres order saya ga kak,status_pesanan,pelanggan,draf_ai_direview
+"halo kak, order WLG-20261201-003 udah sampai mana",status_pesanan,pelanggan,draf_ai_direview
+cucian saya masih antri atau udah masuk mesin,status_pesanan,pelanggan,draf_ai_direview
+tolong lihatin punya bu ayu udah dilipet belum,status_pesanan,pelanggan,draf_ai_direview
+titipan saya yg 3 kantong udah beres semua?,status_pesanan,pelanggan,draf_ai_direview
+apa cucian saya sudah bisa dibawa pulang,status_pesanan,pelanggan,draf_ai_direview
+yg atas nama gede tadi pagi status nya apa ya,status_pesanan,pelanggan,draf_ai_direview
+belum ada wa masuk berarti cucian saya belum siap ya,status_pesanan,pelanggan,draf_ai_direview
+cucian titipan istri saya kemarin udah diambil apa masih disini,status_pesanan,pelanggan,draf_ai_direview
+order saya udah dicuci belum soalnya mau saya tambahin,status_pesanan,pelanggan,draf_ai_direview
+nomor order 20261204-011 tolong dicek,status_pesanan,pelanggan,draf_ai_direview
+"kak, mesin saya udah selesai muter belum",status_pesanan,pelanggan,draf_ai_direview
+apakah titipan saya sudah dikeringkan,status_pesanan,pelanggan,draf_ai_direview
+cek status order atas nama nyoman,status_pesanan,petugas,draf_ai_direview
+WLG-20261206-002 sudah siap diambil belum,status_pesanan,petugas,draf_ai_direview
+pelanggan tanya cucian titipan kemarin sudah di tahap apa,status_pesanan,petugas,draf_ai_direview
+tahap terakhir order bu sri,status_pesanan,petugas,draf_ai_direview
+order nomor 009 hari ini sudah dikeringkan?,status_pesanan,petugas,draf_ai_direview
+cust datang mau ambil cek dulu sudah siap atau belum,status_pesanan,petugas,draf_ai_direview
+riwayat status WLG-20261130-015,status_pesanan,petugas,draf_ai_direview
+apakah order pak ketut sudah diambil,status_pesanan,petugas,draf_ai_direview
+cucian atas nama putri masih di mesin cuci atau pengering,status_pesanan,petugas,draf_ai_direview
+lihat status order WLG-20261210-017 yang masuk tadi pagi,status_pesanan,petugas,draf_ai_direview
+pelanggan telpon tanya progres cucian nomor 012,status_pesanan,petugas,draf_ai_direview
+cek apakah pesanan atas nama bu sri sudah siap diambil,status_pesanan,petugas,draf_ai_direview
+cek order WLG-20261207-004,status_pesanan,petugas,draf_ai_direview
+cust lupa nomor order cucian atas nama dewi sudah jadi?,status_pesanan,petugas,draf_ai_direview
+order kemarin sore belum diambil statusnya apa,status_pesanan,petugas,draf_ai_direview
+apakah cucian mbok luh sudah selesai dilipat,status_pesanan,petugas,draf_ai_direview
+status terbaru titipan 3 mesin tadi siang,status_pesanan,petugas,draf_ai_direview
+pelanggan di depan mau tahu cuciannya sudah keluar pengering,status_pesanan,petugas,draf_ai_direview
+nomor hp saya buat apa kak,persetujuan_kontak,pelanggan,draf_ai_direview
+harus kasih nomor wa ga,persetujuan_kontak,pelanggan,draf_ai_direview
+nanti saya dikabarin kalau udah selesai?,persetujuan_kontak,pelanggan,draf_ai_direview
+kalau ga mau kasih nomor boleh ga,persetujuan_kontak,pelanggan,draf_ai_direview
+nomor saya disebar ga nanti,persetujuan_kontak,pelanggan,draf_ai_direview
+ga usah simpen nomor saya ya kak,persetujuan_kontak,pelanggan,draf_ai_direview
+bisa wa saya aja pas udah kelar,persetujuan_kontak,pelanggan,draf_ai_direview
+nanti saya bakal dapet spam promo ga kalau kasih nomor,persetujuan_kontak,pelanggan,draf_ai_direview
+mbok tiyang ten madue wa nggih,persetujuan_kontak,pelanggan,draf_ai_direview
+nomor hp ini dipakai buat apa aja sih,persetujuan_kontak,pelanggan,draf_ai_direview
+tanpa nomor hp nanti saya tau selesainya gimana,persetujuan_kontak,pelanggan,draf_ai_direview
+saya mau dikabarin lewat wa aja,persetujuan_kontak,pelanggan,draf_ai_direview
+datanya aman kan kak,persetujuan_kontak,pelanggan,draf_ai_direview
+bisa pake nomor suami aja buat dikabarin,persetujuan_kontak,pelanggan,draf_ai_direview
+kalau udah ga mau dihubungi nomornya bisa dihapus?,persetujuan_kontak,pelanggan,draf_ai_direview
+kemarin saya kasih nomor tapi ga dikabarin kenapa ya,persetujuan_kontak,pelanggan,draf_ai_direview
+wajib daftar nomor ya buat nyuci disini,persetujuan_kontak,pelanggan,draf_ai_direview
+apa nomor saya bakal dikasih ke orang lain,persetujuan_kontak,pelanggan,draf_ai_direview
+saya ganti nomor wa nih gimana,persetujuan_kontak,pelanggan,draf_ai_direview
+nanti di chat sama siapa kalau udah siap,persetujuan_kontak,pelanggan,draf_ai_direview
+ga pake hp jadi ga bisa dikabarin ga papa kan,persetujuan_kontak,pelanggan,draf_ai_direview
+nomor yang tadi saya kasih disimpen sampai kapan,persetujuan_kontak,pelanggan,draf_ai_direview
+bisa minta dikabari kalau sudah siap diambil,persetujuan_kontak,pelanggan,draf_ai_direview
+saya kurang nyaman kasih nomor pribadi,persetujuan_kontak,pelanggan,draf_ai_direview
+kabarin lewat sms aja bisa ga,persetujuan_kontak,pelanggan,draf_ai_direview
+kenapa harus centang persetujuan segala,persetujuan_kontak,pelanggan,draf_ai_direview
+aman ga ngasih nomor hp ke laundry,persetujuan_kontak,pelanggan,draf_ai_direview
+nomor saya jangan dipakai buat iklan ya,persetujuan_kontak,pelanggan,draf_ai_direview
+tolong hapus nomor saya dari data kalian,persetujuan_kontak,pelanggan,draf_ai_direview
+pelanggan tidak mau kasih nomor hp,persetujuan_kontak,petugas,draf_ai_direview
+nomor pelanggan disimpan untuk apa,persetujuan_kontak,petugas,draf_ai_direview
+cust tanya apakah wajib isi nomor,persetujuan_kontak,petugas,draf_ai_direview
+cara jelaskan persetujuan simpan nomor ke pelanggan,persetujuan_kontak,petugas,draf_ai_direview
+pelanggan minta nomornya dihapus,persetujuan_kontak,petugas,draf_ai_direview
+ibu ini mau dikabari via wa kalau sudah siap,persetujuan_kontak,petugas,draf_ai_direview
+tanpa nomor bagaimana pelanggan cek cuciannya,persetujuan_kontak,petugas,draf_ai_direview
+cust khawatir nomornya dipakai promosi,persetujuan_kontak,petugas,draf_ai_direview
+pelanggan ganti nomor wa,persetujuan_kontak,petugas,draf_ai_direview
+boleh simpan nomor tanpa centang persetujuan?,persetujuan_kontak,petugas,draf_ai_direview
+bapaknya tanya kenapa ada centang persetujuan,persetujuan_kontak,petugas,draf_ai_direview
+pelanggan tua tidak punya wa bagaimana kabarinnya,persetujuan_kontak,petugas,draf_ai_direview
+nomor pelanggan dipakai untuk apa saja,persetujuan_kontak,petugas,draf_ai_direview
+pelanggan mau pakai nomor anaknya untuk dikabari,persetujuan_kontak,petugas,draf_ai_direview
+cust tanya data nomornya aman atau tidak,persetujuan_kontak,petugas,draf_ai_direview
+pelanggan tidak setuju nomornya disimpan,persetujuan_kontak,petugas,draf_ai_direview
+penjelasan singkat kebijakan nomor hp pelanggan,persetujuan_kontak,petugas,draf_ai_direview
+cust minta tidak dihubungi lagi,persetujuan_kontak,petugas,draf_ai_direview
+pelanggan tanya berapa lama nomornya disimpan,persetujuan_kontak,petugas,draf_ai_direview
+pelanggan nanya kenapa cuciannya belum dapat kabar siap,status_pesanan,petugas,draf_ai_direview
+sabunnya beli disini atau bawa sendiri,bahan_tambahan,pelanggan,draf_ai_direview
+pelembutnya bayar lagi ga kak,bahan_tambahan,pelanggan,draf_ai_direview
+boleh pake deterjen sendiri ga,bahan_tambahan,pelanggan,draf_ai_direview
+ada pewangi ga disini,bahan_tambahan,pelanggan,draf_ai_direview
+sabun yg dipake merk apa kak,bahan_tambahan,pelanggan,draf_ai_direview
+kalau saya bawa softener sendiri dikurangin ga harganya,bahan_tambahan,pelanggan,draf_ai_direview
+harga sabun per mesin brp,bahan_tambahan,pelanggan,draf_ai_direview
+mbok sabunnya sampun termasuk nggih,bahan_tambahan,pelanggan,draf_ai_direview
+anak saya alergi deterjen boleh bawa sabun bayi sendiri?,bahan_tambahan,pelanggan,draf_ai_direview
+pelembut nya wangi apa,bahan_tambahan,pelanggan,draf_ai_direview
+bisa minta sabunnya dobel biar bersih,bahan_tambahan,pelanggan,draf_ai_direview
+deterjen cair atau bubuk yang dipake,bahan_tambahan,pelanggan,draf_ai_direview
+pemutih ada ga kak buat baju putih,bahan_tambahan,pelanggan,draf_ai_direview
+sabun 2rb itu buat sekali cuci ya,bahan_tambahan,pelanggan,draf_ai_direview
+ga pake pelembut bisa ga biar lebih murah,bahan_tambahan,pelanggan,draf_ai_direview
+saya lupa bawa sabun disini jual?,bahan_tambahan,pelanggan,draf_ai_direview
+sabunnya aman buat kulit sensitif ga,bahan_tambahan,pelanggan,draf_ai_direview
+cuci aja udah sama sabun atau beli sendiri,bahan_tambahan,pelanggan,draf_ai_direview
+pewangi laundry bisa milih aromanya?,bahan_tambahan,pelanggan,draf_ai_direview
+kalau mau pake sabun cair dari rumah dituang dimana,bahan_tambahan,pelanggan,draf_ai_direview
+softener tambahan dihitung per mesin atau per kilo,bahan_tambahan,pelanggan,draf_ai_direview
+kak saya ga mau pake pewangi ya baunya bikin pusing,bahan_tambahan,pelanggan,draf_ai_direview
+deterjennya ramah lingkungan ga,bahan_tambahan,pelanggan,draf_ai_direview
+bli boleh bawa rinso sendiri,bahan_tambahan,pelanggan,draf_ai_direview
+sabun sama pelembut sekalian brp,bahan_tambahan,pelanggan,draf_ai_direview
+apa ada tambahan biaya kalau pakai pelembut,bahan_tambahan,pelanggan,draf_ai_direview
+harus beli pelembut atau opsional,bahan_tambahan,pelanggan,draf_ai_direview
+kak sabunnya habis di mesin nomor 3 bisa minta,bahan_tambahan,pelanggan,draf_ai_direview
+bahan apa aja yang bisa ditambah pas nyuci,bahan_tambahan,pelanggan,draf_ai_direview
+harga pelembut per mesin,bahan_tambahan,petugas,draf_ai_direview
+pelanggan mau bawa deterjen sendiri boleh?,bahan_tambahan,petugas,draf_ai_direview
+cust tanya sabun sudah termasuk paket atau belum,bahan_tambahan,petugas,draf_ai_direview
+ibu ini alergi pewangi minta tanpa pelembut,bahan_tambahan,petugas,draf_ai_direview
+tarif sabun tambahan,bahan_tambahan,petugas,draf_ai_direview
+pelanggan minta sabun dua takaran,bahan_tambahan,petugas,draf_ai_direview
+apakah ada pemutih,bahan_tambahan,petugas,draf_ai_direview
+cust tanya jenis deterjen yang dipakai,bahan_tambahan,petugas,draf_ai_direview
+aturan pelanggan bawa sabun sendiri,bahan_tambahan,petugas,draf_ai_direview
+pelanggan tanya pelembut wajib atau opsional,bahan_tambahan,petugas,draf_ai_direview
+berapa sabun plus pelembut untuk satu mesin,bahan_tambahan,petugas,draf_ai_direview
+cust lupa bawa sabun mau beli di toko,bahan_tambahan,petugas,draf_ai_direview
+apakah pewangi bisa pilih aroma,bahan_tambahan,petugas,draf_ai_direview
+pelanggan tanya sabun aman untuk baju bayi,bahan_tambahan,petugas,draf_ai_direview
+kalau bawa softener sendiri harga paket berubah?,bahan_tambahan,petugas,draf_ai_direview
+cust mau tambah pelembut di tengah proses,bahan_tambahan,petugas,draf_ai_direview
+tambahan bahan apa saja yang dijual,bahan_tambahan,petugas,draf_ai_direview
+pelanggan tanya sabun cair atau bubuk,bahan_tambahan,petugas,draf_ai_direview
+bisa minta struknya kak,bukti_transaksi,pelanggan,draf_ai_direview
+nota saya ilang gimana ya,bukti_transaksi,pelanggan,draf_ai_direview
+invoice nya dikirim kemana,bukti_transaksi,pelanggan,draf_ai_direview
+nomor order saya brp ya lupa nyatet,bukti_transaksi,pelanggan,draf_ai_direview
+barcode di struk itu buat apa,bukti_transaksi,pelanggan,draf_ai_direview
+ada bukti bayarnya ga buat diklaim kantor,bukti_transaksi,pelanggan,draf_ai_direview
+kirim invoice ke email bisa?,bukti_transaksi,pelanggan,draf_ai_direview
+mbok minta notanya nggih,bukti_transaksi,pelanggan,draf_ai_direview
+struk kertasnya ada ga atau cuma digital,bukti_transaksi,pelanggan,draf_ai_direview
+bisa minta tautan invoice yang ada barcode ordernya kak,bukti_transaksi,pelanggan,draf_ai_direview
+tolong kirim ulang struk yang kemarin,bukti_transaksi,pelanggan,draf_ai_direview
+bisa dicetak ga invoicenya,bukti_transaksi,pelanggan,draf_ai_direview
+saya belum terima invoice di wa,bukti_transaksi,pelanggan,draf_ai_direview
+kuitansi buat reimburse bisa dibuatin ga,bukti_transaksi,pelanggan,draf_ai_direview
+nomor order itu yang mana di struknya,bukti_transaksi,pelanggan,draf_ai_direview
+bukti transaksi bisa discreenshot aja ga,bukti_transaksi,pelanggan,draf_ai_direview
+invoicenya ada rincian harganya kan,bukti_transaksi,pelanggan,draf_ai_direview
+struk saya kebasah ga kebaca nomornya,bukti_transaksi,pelanggan,draf_ai_direview
+kak boleh minta bukti pembayaran qris tadi,bukti_transaksi,pelanggan,draf_ai_direview
+ambil cucian harus bawa struk ga,bukti_transaksi,pelanggan,draf_ai_direview
+nomor order saya bisa dilihat di invoice ga,bukti_transaksi,pelanggan,draf_ai_direview
+invoicenya dikirim ke nomor istri bisa,bukti_transaksi,pelanggan,draf_ai_direview
+barcodenya discan dimana,bukti_transaksi,pelanggan,draf_ai_direview
+"saya mau nota buat arsip, ada?",bukti_transaksi,pelanggan,draf_ai_direview
+invoice digital itu isinya apa aja,bukti_transaksi,pelanggan,draf_ai_direview
+ga dapet nota tadi pas bayar,bukti_transaksi,pelanggan,draf_ai_direview
+kak struknya cetak dua ya satu buat kantor,bukti_transaksi,pelanggan,draf_ai_direview
+nomor order saya ada di invoice kan,bukti_transaksi,pelanggan,draf_ai_direview
+bukti cucian titipan saya apa kak,bukti_transaksi,pelanggan,draf_ai_direview
+cetak ulang invoice WLG-20261207-010,bukti_transaksi,petugas,draf_ai_direview
+pelanggan minta struk kertas,bukti_transaksi,petugas,draf_ai_direview
+cust kehilangan nota bagaimana cari nomor ordernya,bukti_transaksi,petugas,draf_ai_direview
+kirim invoice lewat wa ke pelanggan,bukti_transaksi,petugas,draf_ai_direview
+fungsi barcode di invoice,bukti_transaksi,petugas,draf_ai_direview
+pelanggan minta kuitansi untuk kantor,bukti_transaksi,petugas,draf_ai_direview
+pelanggan mau dibantu menemukan barcode di struk digital,bukti_transaksi,petugas,draf_ai_direview
+apa saja isi invoice digital,bukti_transaksi,petugas,draf_ai_direview
+cust tanya perlu bawa nota saat ambil,bukti_transaksi,petugas,draf_ai_direview
+pelanggan mau tahu letak nomor order di invoice,bukti_transaksi,petugas,draf_ai_direview
+pelanggan tanpa wa minta bukti transaksi,bukti_transaksi,petugas,draf_ai_direview
+bapak minta invoice dikirim ke email,bukti_transaksi,petugas,draf_ai_direview
+nomor order tercantum di mana pada struk,bukti_transaksi,petugas,draf_ai_direview
+pelanggan minta bukti bayar qris,bukti_transaksi,petugas,draf_ai_direview
+invoice belum terkirim ke pelanggan tadi siang,bukti_transaksi,petugas,draf_ai_direview
+apakah invoice memuat nomor hp pelanggan,bukti_transaksi,petugas,draf_ai_direview
+cust minta struk dicetak dua rangkap,bukti_transaksi,petugas,draf_ai_direview
+pelanggan tanya nomor ordernya dari nota yang luntur,bukti_transaksi,petugas,draf_ai_direview
+alamatnya dimana kak,lokasi_toko,pelanggan,draf_ai_direview
+laundrynya di sebelah mana puri bunda,lokasi_toko,pelanggan,draf_ai_direview
+share lokasi dong kak,lokasi_toko,pelanggan,draf_ai_direview
+dari ugd jalan kaki jauh ga ke laundrynya,lokasi_toko,pelanggan,draf_ai_direview
+ada di google maps ga,lokasi_toko,pelanggan,draf_ai_direview
+toko kalian di jalan apa,lokasi_toko,pelanggan,draf_ai_direview
+mbok genah laundry ne dija nggih,lokasi_toko,pelanggan,draf_ai_direview
+saya dari arah ubung lewat mana ya,lokasi_toko,pelanggan,draf_ai_direview
+patokannya apa biar ga nyasar,lokasi_toko,pelanggan,draf_ai_direview
+seberang rumah sakit yang mana,lokasi_toko,pelanggan,draf_ai_direview
+laundrynya yang deket indomaret itu bukan,lokasi_toko,pelanggan,draf_ai_direview
+di gatsu sebelah mana tepatnya,lokasi_toko,pelanggan,draf_ai_direview
+kak saya udah di depan puri bunda tokonya yang mana,lokasi_toko,pelanggan,draf_ai_direview
+alamat lengkap buat dikirim ke ojol,lokasi_toko,pelanggan,draf_ai_direview
+cabangnya cuma satu ini aja?,lokasi_toko,pelanggan,draf_ai_direview
+dari kampus ke sini searah ga sama denpasar utara,lokasi_toko,pelanggan,draf_ai_direview
+plang tokonya warna apa,lokasi_toko,pelanggan,draf_ai_direview
+tolong kirim titik lokasinya ke wa saya,lokasi_toko,pelanggan,draf_ai_direview
+laundry koin dekat rs puri bunda ini kan,lokasi_toko,pelanggan,draf_ai_direview
+"saya di parkiran rs, nyebrang ke kiri atau kanan",lokasi_toko,pelanggan,draf_ai_direview
+toko ada di pinggir jalan besar ya,lokasi_toko,pelanggan,draf_ai_direview
+ini masuk gang atau langsung di jalan gatot subroto,lokasi_toko,pelanggan,draf_ai_direview
+bli tokone di denpasar utara utawi timur,lokasi_toko,pelanggan,draf_ai_direview
+kalau dari renon lewat mana,lokasi_toko,pelanggan,draf_ai_direview
+alamat toko ini apa,lokasi_toko,pelanggan,draf_ai_direview
+nama tempatnya apa di maps biar saya cari,lokasi_toko,pelanggan,draf_ai_direview
+lokasi persisnya di mana ya,lokasi_toko,pelanggan,draf_ai_direview
+aku udah di gatsu barat kelewatan ga,lokasi_toko,pelanggan,draf_ai_direview
+deket ruang rawat inap ga laundrynya,lokasi_toko,pelanggan,draf_ai_direview
+alamat lengkap toko,lokasi_toko,petugas,draf_ai_direview
+pelanggan minta share lokasi,lokasi_toko,petugas,draf_ai_direview
+patokan toko dari rs puri bunda,lokasi_toko,petugas,draf_ai_direview
+cust nyasar minta arah dari lobi rumah sakit,lokasi_toko,petugas,draf_ai_direview
+kirim alamat ke driver ojol,lokasi_toko,petugas,draf_ai_direview
+pelanggan dari luar kota tanya rute ke toko,lokasi_toko,petugas,draf_ai_direview
+nama toko di google maps,lokasi_toko,petugas,draf_ai_direview
+apakah ada cabang lain,lokasi_toko,petugas,draf_ai_direview
+cust tanya toko di sisi jalan yang mana,lokasi_toko,petugas,draf_ai_direview
+penjelasan arah dari arah ubung,lokasi_toko,petugas,draf_ai_direview
+alamat untuk dicantumkan di pesan wa,lokasi_toko,petugas,draf_ai_direview
+pelanggan di depan rs bingung tokonya yang mana,lokasi_toko,petugas,draf_ai_direview
+toko masuk kecamatan apa,lokasi_toko,petugas,draf_ai_direview
+cust minta titik maps toko,lokasi_toko,petugas,draf_ai_direview
+ciri ciri bangunan toko,lokasi_toko,petugas,draf_ai_direview
+jarak toko dari puri bunda,lokasi_toko,petugas,draf_ai_direview
+pelanggan tanya apakah toko di gang,lokasi_toko,petugas,draf_ai_direview
+cara jelaskan lokasi ke turis,lokasi_toko,petugas,draf_ai_direview
+baju saya luntur semua gara gara mesinnya,alihkan_petugas,pelanggan,draf_ai_direview
+koin saya ketelen mesin ga keluar apa apa,alihkan_petugas,pelanggan,draf_ai_direview
+kaos kaki anak saya ilang satu pasang,alihkan_petugas,pelanggan,draf_ai_direview
+mesinnya bunyi aneh terus berhenti,alihkan_petugas,pelanggan,draf_ai_direview
+saya mau komplain sama pemiliknya,alihkan_petugas,pelanggan,draf_ai_direview
+baju yang saya terima bukan punya saya,alihkan_petugas,pelanggan,draf_ai_direview
+tolong sambungin ke orang aja kak bukan bot,alihkan_petugas,pelanggan,draf_ai_direview
+cucian saya masih bau apek padahal udah dicuci,alihkan_petugas,pelanggan,draf_ai_direview
+kemeja kerja saya sobek pas diambil,alihkan_petugas,pelanggan,draf_ai_direview
+pengering ga panas cucian masih basah,alihkan_petugas,pelanggan,draf_ai_direview
+mbok cucian tiyang kirang siki baju sekolah,alihkan_petugas,pelanggan,draf_ai_direview
+saya ditagih lebih dari harga yang ditulis,alihkan_petugas,pelanggan,draf_ai_direview
+pintu mesin ga bisa dibuka cucian saya kekunci di dalem,alihkan_petugas,pelanggan,draf_ai_direview
+ada noda baru di baju putih saya,alihkan_petugas,pelanggan,draf_ai_direview
+air dari mesin bocor kemana mana,alihkan_petugas,pelanggan,draf_ai_direview
+"saya kecewa banget, mau bicara langsung sama owner",alihkan_petugas,pelanggan,draf_ai_direview
+kok cucian saya ketuker sama orang lain,alihkan_petugas,pelanggan,draf_ai_direview
+handphone saya ketinggalan di saku celana yang dicuci,alihkan_petugas,pelanggan,draf_ai_direview
+qris udah kepotong tapi status belum lunas,alihkan_petugas,pelanggan,draf_ai_direview
+mesin nomor 4 error layarnya kedip kedip,alihkan_petugas,pelanggan,draf_ai_direview
+jaket saya menyusut setelah dikeringin,alihkan_petugas,pelanggan,draf_ai_direview
+petugasnya galak tadi saya mau lapor,alihkan_petugas,pelanggan,draf_ai_direview
+cucian titipan saya ga ketemu katanya,alihkan_petugas,pelanggan,draf_ai_direview
+kancing baju saya lepas semua,alihkan_petugas,pelanggan,draf_ai_direview
+saya mau ganti rugi bajunya rusak,alihkan_petugas,pelanggan,draf_ai_direview
+mesin udah dibayar tapi ga mau nyala,alihkan_petugas,pelanggan,draf_ai_direview
+bisa ngobrol sama manusia aja ga,alihkan_petugas,pelanggan,draf_ai_direview
+dompet saya kayaknya ikut kecuci tolong dicek,alihkan_petugas,pelanggan,draf_ai_direview
+cucian saya kotor lagi ada bekas oli,alihkan_petugas,pelanggan,draf_ai_direview
+pelanggan komplain baju luntur,alihkan_petugas,petugas,draf_ai_direview
+koin tertelan di mesin pengering 3,alihkan_petugas,petugas,draf_ai_direview
+cust marah minta bicara dengan owner,alihkan_petugas,petugas,draf_ai_direview
+mesin cuci 5 bocor,alihkan_petugas,petugas,draf_ai_direview
+cucian pelanggan tertukar,alihkan_petugas,petugas,draf_ai_direview
+pelanggan bilang ada barang hilang,alihkan_petugas,petugas,draf_ai_direview
+pembayaran qris terpotong dua kali,alihkan_petugas,petugas,draf_ai_direview
+pengering tidak panas,alihkan_petugas,petugas,draf_ai_direview
+cust minta ganti rugi kemeja sobek,alihkan_petugas,petugas,draf_ai_direview
+pintu mesin macet tidak bisa dibuka,alihkan_petugas,petugas,draf_ai_direview
+pelanggan menemukan noda setelah dicuci,alihkan_petugas,petugas,draf_ai_direview
+ada keluhan bau apek dari pelanggan kemarin,alihkan_petugas,petugas,draf_ai_direview
+cust minta dilayani manusia bukan asisten,alihkan_petugas,petugas,draf_ai_direview
+layar mesin 2 menampilkan kode error,alihkan_petugas,petugas,draf_ai_direview
+pelanggan komplain tagihan tidak sesuai,alihkan_petugas,petugas,draf_ai_direview
+hp pelanggan ikut tercuci,alihkan_petugas,petugas,draf_ai_direview
+listrik mati saat mesin berjalan,alihkan_petugas,petugas,draf_ai_direview
+pakaian pelanggan menyusut,alihkan_petugas,petugas,draf_ai_direview
+buka jam brp kak,jam_operasional,pelanggan,draf_ai_direview
+tutupnya jam berapa,jam_operasional,pelanggan,draf_ai_direview
+minggu buka ga,jam_operasional,pelanggan,draf_ai_direview
+jam 10 malem masih bisa nyuci?,jam_operasional,pelanggan,draf_ai_direview
+pas galungan libur ga kak,jam_operasional,pelanggan,draf_ai_direview
+buka 24 jam kah,jam_operasional,pelanggan,draf_ai_direview
+mbok benjang buka jam pinten nggih,jam_operasional,pelanggan,draf_ai_direview
+tanggal merah tetep buka?,jam_operasional,pelanggan,draf_ai_direview
+kalau malem terakhir terima cucian jam brp,jam_operasional,pelanggan,draf_ai_direview
+hari ini buka ga soalnya ada upacara di banjar,jam_operasional,pelanggan,draf_ai_direview
+pagi pagi jam 7 udah buka belum,jam_operasional,pelanggan,draf_ai_direview
+jam operasionalnya dari jam berapa sampai jam berapa,jam_operasional,pelanggan,draf_ai_direview
+nyepi tahun depan tutup berapa hari,jam_operasional,pelanggan,draf_ai_direview
+ada hari libur tetap ga tiap minggunya,jam_operasional,pelanggan,draf_ai_direview
+sekarang masih buka kan saya otw,jam_operasional,pelanggan,draf_ai_direview
+jam 9 malem bisa ambil cucian ga,jam_operasional,pelanggan,draf_ai_direview
+toko tutup jam berapa hari sabtu,jam_operasional,pelanggan,draf_ai_direview
+kuningan buka atau tutup,jam_operasional,pelanggan,draf_ai_direview
+bisa nyuci subuh ga sebelum ke rs,jam_operasional,pelanggan,draf_ai_direview
+jamnya sama tiap hari atau beda,jam_operasional,pelanggan,draf_ai_direview
+mau ke sana jam setengah 9 malem keburu ga,jam_operasional,pelanggan,draf_ai_direview
+natal sama tahun baru buka?,jam_operasional,pelanggan,draf_ai_direview
+toko lagi istirahat siang ga,jam_operasional,pelanggan,draf_ai_direview
+bli jam pinten tutup,jam_operasional,pelanggan,draf_ai_direview
+kapan aja tokonya libur,jam_operasional,pelanggan,draf_ai_direview
+hari raya idul fitri buka ga kak,jam_operasional,pelanggan,draf_ai_direview
+besok saya bisa datang jam 6 pagi?,jam_operasional,pelanggan,draf_ai_direview
+jam buka hari minggu sama ga kayak biasa,jam_operasional,pelanggan,draf_ai_direview
+malam ini sampai jam berapa,jam_operasional,pelanggan,draf_ai_direview
+jam buka dan tutup toko,jam_operasional,petugas,draf_ai_direview
+pelanggan tanya toko buka saat galungan,jam_operasional,petugas,draf_ai_direview
+cust mau datang jam 10 malam masih bisa?,jam_operasional,petugas,draf_ai_direview
+hari libur toko,jam_operasional,petugas,draf_ai_direview
+apakah buka hari minggu,jam_operasional,petugas,draf_ai_direview
+batas terakhir terima cucian malam,jam_operasional,petugas,draf_ai_direview
+pelanggan tanya buka jam 6 pagi,jam_operasional,petugas,draf_ai_direview
+toko tutup saat nyepi berapa lama,jam_operasional,petugas,draf_ai_direview
+jam ambil cucian paling malam,jam_operasional,petugas,draf_ai_direview
+cust tanya buka 24 jam atau tidak,jam_operasional,petugas,draf_ai_direview
+apakah tanggal merah tetap buka,jam_operasional,petugas,draf_ai_direview
+jam operasional untuk ditulis di wa pelanggan,jam_operasional,petugas,draf_ai_direview
+pelanggan tanya jam buka saat tahun baru,jam_operasional,petugas,draf_ai_direview
+ada jam istirahat siang tidak,jam_operasional,petugas,draf_ai_direview
+cust mau ambil cucian subuh,jam_operasional,petugas,draf_ai_direview
+toko buka jam berapa besok,jam_operasional,petugas,draf_ai_direview
+pelanggan tanya libur saat kuningan,jam_operasional,petugas,draf_ai_direview
+jam tutup hari sabtu,jam_operasional,petugas,draf_ai_direview
+cust tanya bahan tambahan apa yang disediakan toko,bahan_tambahan,petugas,draf_ai_direview
+pelanggan minta invoice dikirim ulang karena wa nya hilang,bukti_transaksi,petugas,draf_ai_direview
+ojol tidak menemukan toko minta patokan,lokasi_toko,petugas,draf_ai_direview
+mesin pengering mati di tengah proses,alihkan_petugas,petugas,draf_ai_direview
+cust tanya buka hari raya idul fitri,jam_operasional,petugas,draf_ai_direview
+bayarnya bisa qris kak,metode_pembayaran,pelanggan,draf_ai_direview
+bisa transfer bank ga,metode_pembayaran,pelanggan,draf_ai_direview
+terima kartu debit ga,metode_pembayaran,pelanggan,draf_ai_direview
+bayar pakai gopay bisa?,metode_pembayaran,pelanggan,draf_ai_direview
+cash aja ya kak gapapa kan,metode_pembayaran,pelanggan,draf_ai_direview
+bayarnya sekarang atau pas ambil,metode_pembayaran,pelanggan,draf_ai_direview
+uang saya seratus ribuan ada kembalian?,metode_pembayaran,pelanggan,draf_ai_direview
+mbok dados mayah nganggen qris nggih,metode_pembayaran,pelanggan,draf_ai_direview
+bisa ngutang dulu ga bayar besok,metode_pembayaran,pelanggan,draf_ai_direview
+ovo atau dana bisa ga,metode_pembayaran,pelanggan,draf_ai_direview
+bayar di mesin langsung atau di kasir,metode_pembayaran,pelanggan,draf_ai_direview
+saya ga bawa cash bisa scan aja,metode_pembayaran,pelanggan,draf_ai_direview
+kartu kredit diterima ga,metode_pembayaran,pelanggan,draf_ai_direview
+boleh dp dulu sisanya nanti,metode_pembayaran,pelanggan,draf_ai_direview
+qris nya pakai bank apa aja bisa kan,metode_pembayaran,pelanggan,draf_ai_direview
+bayar lewat shopeepay bisa ga kak,metode_pembayaran,pelanggan,draf_ai_direview
+harus lunas dulu sebelum dicuci ya,metode_pembayaran,pelanggan,draf_ai_direview
+bisa bayar pake uang receh semua ga,metode_pembayaran,pelanggan,draf_ai_direview
+transfer ke rekening toko boleh?,metode_pembayaran,pelanggan,draf_ai_direview
+anak saya yang bayar nanti lewat qris dari jauh bisa,metode_pembayaran,pelanggan,draf_ai_direview
+cara bayarnya gimana disini,metode_pembayaran,pelanggan,draf_ai_direview
+bayar pas ambil cucian aja ya,metode_pembayaran,pelanggan,draf_ai_direview
+kembalian ada kan kalau bayar 50rb,metode_pembayaran,pelanggan,draf_ai_direview
+qris nya ditaruh dimana mau scan,metode_pembayaran,pelanggan,draf_ai_direview
+bisa split bayar sebagian cash sebagian qris?,metode_pembayaran,pelanggan,draf_ai_direview
+dollar bisa ga saya turis,metode_pembayaran,pelanggan,draf_ai_direview
+pembayarannya pakai apa aja kak,metode_pembayaran,pelanggan,draf_ai_direview
+bayar nya ke petugas atau masukin uang ke mesin,metode_pembayaran,pelanggan,draf_ai_direview
+mbok tiyang mayah benjang dados,metode_pembayaran,pelanggan,draf_ai_direview
+metode bayar yang diterima,metode_pembayaran,petugas,draf_ai_direview
+pelanggan mau bayar transfer bank,metode_pembayaran,petugas,draf_ai_direview
+cust tanya bisa bayar setelah ambil,metode_pembayaran,petugas,draf_ai_direview
+apakah terima kartu debit,metode_pembayaran,petugas,draf_ai_direview
+pelanggan cuma punya uang 100rb untuk tagihan 20rb,metode_pembayaran,petugas,draf_ai_direview
+bapak ini mau bayar pakai ovo,metode_pembayaran,petugas,draf_ai_direview
+cust minta bayar sebagian dulu,metode_pembayaran,petugas,draf_ai_direview
+bayar sebelum atau sesudah cucian diproses,metode_pembayaran,petugas,draf_ai_direview
+turis mau bayar pakai dolar,metode_pembayaran,petugas,draf_ai_direview
+pelanggan minta bayar besok,metode_pembayaran,petugas,draf_ai_direview
+qris bisa dari semua e-wallet?,metode_pembayaran,petugas,draf_ai_direview
+cust mau gabung bayar tunai dan qris,metode_pembayaran,petugas,draf_ai_direview
+pelanggan tanya bisa bayar pakai kartu kredit,metode_pembayaran,petugas,draf_ai_direview
+cara bayar untuk pelanggan yang titip cucian,metode_pembayaran,petugas,draf_ai_direview
+anak pelanggan mau transfer dari luar kota,metode_pembayaran,petugas,draf_ai_direview
+ibu tanya bayarnya di kasir atau di mesin,metode_pembayaran,petugas,draf_ai_direview
+pelanggan tidak punya uang pas,metode_pembayaran,petugas,draf_ai_direview
+ada diskon ga kak,promo_potongan,pelanggan,draf_ai_direview
+promo bulan ini apa,promo_potongan,pelanggan,draf_ai_direview
+bisa jadi member ga biar murah,promo_potongan,pelanggan,draf_ai_direview
+nyuci 10 kali gratis sekali ga,promo_potongan,pelanggan,draf_ai_direview
+mahasiswa dapet potongan ga,promo_potongan,pelanggan,draf_ai_direview
+kalau nyuci banyak bisa dikasih harga khusus?,promo_potongan,pelanggan,draf_ai_direview
+mbok wenten diskon nggih,promo_potongan,pelanggan,draf_ai_direview
+ada voucher atau kode promo,promo_potongan,pelanggan,draf_ai_direview
+kartu stempel ada ga kayak laundry lain,promo_potongan,pelanggan,draf_ai_direview
+harga langganan bulanan ada?,promo_potongan,pelanggan,draf_ai_direview
+bisa nego harga ga kak saya udah sering kesini,promo_potongan,pelanggan,draf_ai_direview
+keluarga pasien puri bunda dapat diskon?,promo_potongan,pelanggan,draf_ai_direview
+promo akhir tahun ada ga,promo_potongan,pelanggan,draf_ai_direview
+kalau ajak temen dapat potongan?,promo_potongan,pelanggan,draf_ai_direview
+ada cashback kalau bayar qris,promo_potongan,pelanggan,draf_ai_direview
+pelanggan setia ga dapet apa apa nih,promo_potongan,pelanggan,draf_ai_direview
+harga grosir buat villa ada ga,promo_potongan,pelanggan,draf_ai_direview
+diskon hari raya nyepi atau galungan ada?,promo_potongan,pelanggan,draf_ai_direview
+murahin dikit dong kak,promo_potongan,pelanggan,draf_ai_direview
+member card nya bikin dimana,promo_potongan,pelanggan,draf_ai_direview
+ada promo buy 1 get 1 ga,promo_potongan,pelanggan,draf_ai_direview
+anak kos dikasih harga miring ga,promo_potongan,pelanggan,draf_ai_direview
+kalau 5 mesin sekaligus ada potongan?,promo_potongan,pelanggan,draf_ai_direview
+promo pembukaan masih berlaku?,promo_potongan,pelanggan,draf_ai_direview
+kupon diskon dari instagram bisa dipake,promo_potongan,pelanggan,draf_ai_direview
+paket hemat mingguan ada?,promo_potongan,pelanggan,draf_ai_direview
+dapet poin ga tiap nyuci,promo_potongan,pelanggan,draf_ai_direview
+"bli, ada potongan harga buat ojol?",promo_potongan,pelanggan,draf_ai_direview
+saya tiap hari nyuci buat warung bisa harga khusus,promo_potongan,pelanggan,draf_ai_direview
+apakah ada promo saat ini,promo_potongan,petugas,draf_ai_direview
+pelanggan tanya program member,promo_potongan,petugas,draf_ai_direview
+cust minta diskon karena cucian banyak,promo_potongan,petugas,draf_ai_direview
+harga langganan untuk pelanggan rutin,promo_potongan,petugas,draf_ai_direview
+mahasiswa tanya potongan harga,promo_potongan,petugas,draf_ai_direview
+pelanggan bawa kode promo dari medsos,promo_potongan,petugas,draf_ai_direview
+apakah ada kartu stempel,promo_potongan,petugas,draf_ai_direview
+cust nego harga,promo_potongan,petugas,draf_ai_direview
+pemilik villa minta harga kontrak,promo_potongan,petugas,draf_ai_direview
+pelanggan tanya cashback qris,promo_potongan,petugas,draf_ai_direview
+apakah ada diskon hari raya,promo_potongan,petugas,draf_ai_direview
+cust tanya poin atau reward,promo_potongan,petugas,draf_ai_direview
+pelanggan rutin minta potongan,promo_potongan,petugas,draf_ai_direview
+diskon untuk 5 mesin sekaligus,promo_potongan,petugas,draf_ai_direview
+cust tanya promo ajak teman,promo_potongan,petugas,draf_ai_direview
+pemilik warung minta harga khusus harian,promo_potongan,petugas,draf_ai_direview
+apakah ojol dapat harga khusus,promo_potongan,petugas,draf_ai_direview
+pelanggan tanya promo akhir tahun,promo_potongan,petugas,draf_ai_direview
+cara pakai mesinnya gimana kak,cara_pakai_mesin,pelanggan,draf_ai_direview
+koinnya tuker dimana,cara_pakai_mesin,pelanggan,draf_ai_direview
+saya belum pernah pake mesin koin ajarin dong,cara_pakai_mesin,pelanggan,draf_ai_direview
+sabunnya dimasukin ke laci yang mana,cara_pakai_mesin,pelanggan,draf_ai_direview
+program yang buat baju bayi pilih yang mana,cara_pakai_mesin,pelanggan,draf_ai_direview
+setelah masukin koin pencet apa,cara_pakai_mesin,pelanggan,draf_ai_direview
+mbok sapunapi carane nganggen mesin puniki,cara_pakai_mesin,pelanggan,draf_ai_direview
+1 koin itu buat cuci sekali ya,cara_pakai_mesin,pelanggan,draf_ai_direview
+pintunya harus ditutup dulu baru masukin koin?,cara_pakai_mesin,pelanggan,draf_ai_direview
+suhu air bisa dipilih ga,cara_pakai_mesin,pelanggan,draf_ai_direview
+pengering nya diset berapa menit,cara_pakai_mesin,pelanggan,draf_ai_direview
+koin dari laundry lain bisa dipake disini?,cara_pakai_mesin,pelanggan,draf_ai_direview
+tombol start nya yang mana kak,cara_pakai_mesin,pelanggan,draf_ai_direview
+mau pindahin cucian ke pengering caranya gimana,cara_pakai_mesin,pelanggan,draf_ai_direview
+"koin udah masuk, mesin ga jalan, saya salah langkah ya",cara_pakai_mesin,pelanggan,draf_ai_direview
+pelembut dituang kapan,cara_pakai_mesin,pelanggan,draf_ai_direview
+harus pilih mode apa buat sprei,cara_pakai_mesin,pelanggan,draf_ai_direview
+berapa koin buat sekali kering,cara_pakai_mesin,pelanggan,draf_ai_direview
+urutan nyuci pakai mesin koin gimana sih,cara_pakai_mesin,pelanggan,draf_ai_direview
+ada petunjuk pakainya ga ditempel di mesin,cara_pakai_mesin,pelanggan,draf_ai_direview
+saya beli koin berapa biji buat cuci terus kering,cara_pakai_mesin,pelanggan,draf_ai_direview
+kalau mau tambah waktu pengering masukin koin lagi?,cara_pakai_mesin,pelanggan,draf_ai_direview
+mode cepat ada ga di mesinnya,cara_pakai_mesin,pelanggan,draf_ai_direview
+apa cucian dipisah putih sama warna sebelum masuk,cara_pakai_mesin,pelanggan,draf_ai_direview
+"kak, ini mesinnya bahasa inggris, artinya delicate apa",cara_pakai_mesin,pelanggan,draf_ai_direview
+cara buka pintu mesin setelah selesai,cara_pakai_mesin,pelanggan,draf_ai_direview
+koin bisa beli dimana selain kasir,cara_pakai_mesin,pelanggan,draf_ai_direview
+deterjen dimasukin bareng baju atau di kotak,cara_pakai_mesin,pelanggan,draf_ai_direview
+bli tolong ajarin nyalain mesin pengering,cara_pakai_mesin,pelanggan,draf_ai_direview
+langkah pakai mesin cuci koin,cara_pakai_mesin,petugas,draf_ai_direview
+tempat tukar koin,cara_pakai_mesin,petugas,draf_ai_direview
+pelanggan baru minta diajari pakai mesin,cara_pakai_mesin,petugas,draf_ai_direview
+nilai satu koin untuk berapa siklus,cara_pakai_mesin,petugas,draf_ai_direview
+cust tanya letak laci sabun di mesin,cara_pakai_mesin,petugas,draf_ai_direview
+program mesin yang cocok untuk selimut,cara_pakai_mesin,petugas,draf_ai_direview
+cara menambah waktu pengering,cara_pakai_mesin,petugas,draf_ai_direview
+turis tanya arti tombol di mesin,cara_pakai_mesin,petugas,draf_ai_direview
+pelanggan salah urutan masukin koin dulu,cara_pakai_mesin,petugas,draf_ai_direview
+berapa koin untuk cuci dan kering,cara_pakai_mesin,petugas,draf_ai_direview
+apakah koin laundry lain bisa dipakai,cara_pakai_mesin,petugas,draf_ai_direview
+cara pindah cucian dari mesin cuci ke pengering,cara_pakai_mesin,petugas,draf_ai_direview
+pelanggan tanya pilih suhu air,cara_pakai_mesin,petugas,draf_ai_direview
+kapan pelembut dimasukkan,cara_pakai_mesin,petugas,draf_ai_direview
+cust tanya pakaian perlu dipisah warna,cara_pakai_mesin,petugas,draf_ai_direview
+panduan singkat mesin untuk ditempel,cara_pakai_mesin,petugas,draf_ai_direview
+cust tanya mode cepat di mesin cuci,cara_pakai_mesin,petugas,draf_ai_direview
+ibu tidak tahu cara membuka pintu mesin setelah selesai,cara_pakai_mesin,petugas,draf_ai_direview
+ada mesin kosong ga sekarang,ketersediaan_mesin,pelanggan,draf_ai_direview
+mesinnya ada berapa disini,ketersediaan_mesin,pelanggan,draf_ai_direview
+lagi antri ga kak,ketersediaan_mesin,pelanggan,draf_ai_direview
+pengering yang nganggur masih ada?,ketersediaan_mesin,pelanggan,draf_ai_direview
+saya bawa 3 mesin bisa langsung masuk semua?,ketersediaan_mesin,pelanggan,draf_ai_direview
+jam segini biasanya rame ga mesinnya,ketersediaan_mesin,pelanggan,draf_ai_direview
+mbok wenten mesin kosong nggih,ketersediaan_mesin,pelanggan,draf_ai_direview
+kalau semua penuh nunggu berapa lama,ketersediaan_mesin,pelanggan,draf_ai_direview
+mesin cuci yang kosong sisa berapa,ketersediaan_mesin,pelanggan,draf_ai_direview
+sebelum ke toko boleh cek masih ada pengering kosong ga,ketersediaan_mesin,pelanggan,draf_ai_direview
+penuh banget ya hari ini,ketersediaan_mesin,pelanggan,draf_ai_direview
+mesin pengeringnya ada berapa unit,ketersediaan_mesin,pelanggan,draf_ai_direview
+sekarang dateng langsung dapet mesin?,ketersediaan_mesin,pelanggan,draf_ai_direview
+kapan biasanya sepi biar ga antre,ketersediaan_mesin,pelanggan,draf_ai_direview
+ada mesin yang rusak ga hari ini jadi berkurang,ketersediaan_mesin,pelanggan,draf_ai_direview
+antreannya panjang ga di sana,ketersediaan_mesin,pelanggan,draf_ai_direview
+bisa pakai 4 mesin barengan ga,ketersediaan_mesin,pelanggan,draf_ai_direview
+mesin nomor 1 lagi dipake orang ya,ketersediaan_mesin,pelanggan,draf_ai_direview
+"saya otw 10 menit, ada mesin kosong kan",ketersediaan_mesin,pelanggan,draf_ai_direview
+total ada berapa mesin cuci dan pengering,ketersediaan_mesin,pelanggan,draf_ai_direview
+pagi pagi gini masih banyak mesin kosong?,ketersediaan_mesin,pelanggan,draf_ai_direview
+kak tolong tahan satu mesin buat saya,ketersediaan_mesin,pelanggan,draf_ai_direview
+mesinnya cukup banyak kan ga perlu nunggu,ketersediaan_mesin,pelanggan,draf_ai_direview
+weekend biasanya penuh ga,ketersediaan_mesin,pelanggan,draf_ai_direview
+"pengering kosong ga, cuci saya udah dari rumah",ketersediaan_mesin,pelanggan,draf_ai_direview
+mesinnya cukup buat rombongan 6 orang?,ketersediaan_mesin,pelanggan,draf_ai_direview
+apa semua mesin lagi kepake,ketersediaan_mesin,pelanggan,draf_ai_direview
+bli mesin cuci ne makudang,ketersediaan_mesin,pelanggan,draf_ai_direview
+jumlah mesin cuci dan pengering di toko,ketersediaan_mesin,petugas,draf_ai_direview
+pelanggan tanya ada mesin kosong atau tidak,ketersediaan_mesin,petugas,draf_ai_direview
+cust mau tahu apakah semua mesin cuci sedang dipakai,ketersediaan_mesin,petugas,draf_ai_direview
+berapa pengering yang tersedia,ketersediaan_mesin,petugas,draf_ai_direview
+pelanggan tanya jam sepi,ketersediaan_mesin,petugas,draf_ai_direview
+cust mau pakai 4 mesin sekaligus,ketersediaan_mesin,petugas,draf_ai_direview
+pelanggan tanya antrean sekarang,ketersediaan_mesin,petugas,draf_ai_direview
+apakah ada mesin yang sedang rusak,ketersediaan_mesin,petugas,draf_ai_direview
+pelanggan tanya apa ada dua pengering kosong sekarang,ketersediaan_mesin,petugas,draf_ai_direview
+rombongan mau cuci bareng cukup mesinnya?,ketersediaan_mesin,petugas,draf_ai_direview
+berapa mesin cuci yang ada,ketersediaan_mesin,petugas,draf_ai_direview
+pelanggan tanya weekend biasanya penuh,ketersediaan_mesin,petugas,draf_ai_direview
+cust otw tanya ada pengering kosong,ketersediaan_mesin,petugas,draf_ai_direview
+apakah pelanggan harus antre kalau mesin penuh,ketersediaan_mesin,petugas,draf_ai_direview
+info jumlah unit mesin untuk pelanggan baru,ketersediaan_mesin,petugas,draf_ai_direview
+cust tanya lama tunggu kalau semua mesin terpakai,ketersediaan_mesin,petugas,draf_ai_direview
+apakah bisa reservasi mesin,ketersediaan_mesin,petugas,draf_ai_direview
+pelanggan tanya mesin pagi masih kosong,ketersediaan_mesin,petugas,draf_ai_direview
+cucian saya disimpen berapa lama kalau belum diambil,batas_penyimpanan,pelanggan,draf_ai_direview
+saya baru bisa ambil minggu depan gapapa?,batas_penyimpanan,pelanggan,draf_ai_direview
+kalau lupa ambil sebulan dibuang ga,batas_penyimpanan,pelanggan,draf_ai_direview
+ada biaya titip kalau telat ambil,batas_penyimpanan,pelanggan,draf_ai_direview
+mbok tiyang baru bisa ambil lusa nggih,batas_penyimpanan,pelanggan,draf_ai_direview
+maksimal berapa hari cucian boleh ditinggal,batas_penyimpanan,pelanggan,draf_ai_direview
+saya pulang kampung seminggu cuciannya aman disini?,batas_penyimpanan,pelanggan,draf_ai_direview
+kalau ga diambil 2 minggu gimana,batas_penyimpanan,pelanggan,draf_ai_direview
+nanti diingetin ga kalau belum ambil,batas_penyimpanan,pelanggan,draf_ai_direview
+cucian yang ga diambil disumbangin ya,batas_penyimpanan,pelanggan,draf_ai_direview
+boleh nitip lama ga soalnya keluarga saya masih rawat inap,batas_penyimpanan,pelanggan,draf_ai_direview
+tiga hari lagi baru saya ambil masih ada kan,batas_penyimpanan,pelanggan,draf_ai_direview
+batas pengambilan cucian sampai kapan,batas_penyimpanan,pelanggan,draf_ai_direview
+denda telat ambil ada ga,batas_penyimpanan,pelanggan,draf_ai_direview
+cucian lama disimpen nanti bau apek ga,batas_penyimpanan,pelanggan,draf_ai_direview
+"kak saya keluar kota, bisa diambil 10 hari lagi?",batas_penyimpanan,pelanggan,draf_ai_direview
+cucian yang udah lewat seminggu masih bisa diambil?,batas_penyimpanan,pelanggan,draf_ai_direview
+disimpan dimana kalau belum diambil,batas_penyimpanan,pelanggan,draf_ai_direview
+ada batas waktu nyimpen ga disini,batas_penyimpanan,pelanggan,draf_ai_direview
+"lupa ambil cucian dari bulan lalu, masih ada?",batas_penyimpanan,pelanggan,draf_ai_direview
+nunggu gajian dulu baru ambil boleh kan,batas_penyimpanan,pelanggan,draf_ai_direview
+kalau lewat 7 hari diapain cuciannya,batas_penyimpanan,pelanggan,draf_ai_direview
+bisa titip disimpen dulu sampai pasien pulang,batas_penyimpanan,pelanggan,draf_ai_direview
+saya ambil akhir pekan ya kak masih aman,batas_penyimpanan,pelanggan,draf_ai_direview
+penyimpanan cucian gratis atau bayar,batas_penyimpanan,pelanggan,draf_ai_direview
+cucian anak kos yang mudik ditinggal lama gimana,batas_penyimpanan,pelanggan,draf_ai_direview
+kalau hilang pas disimpen lama tanggung jawab siapa,batas_penyimpanan,pelanggan,draf_ai_direview
+berapa lama toko mau nyimpenin baju saya,batas_penyimpanan,pelanggan,draf_ai_direview
+bli sampai kapan cucian boleh ditinggal disini,batas_penyimpanan,pelanggan,draf_ai_direview
+batas waktu simpan cucian yang belum diambil,batas_penyimpanan,petugas,draf_ai_direview
+pelanggan baru bisa ambil minggu depan,batas_penyimpanan,petugas,draf_ai_direview
+apakah ada biaya simpan,batas_penyimpanan,petugas,draf_ai_direview
+cust tanya cucian lewat seminggu diapakan,batas_penyimpanan,petugas,draf_ai_direview
+pengingat untuk cucian yang belum diambil,batas_penyimpanan,petugas,draf_ai_direview
+pelanggan keluar kota 10 hari,batas_penyimpanan,petugas,draf_ai_direview
+cucian menumpuk lebih dari 7 hari prosedurnya apa,batas_penyimpanan,petugas,draf_ai_direview
+keluarga pasien minta titip simpan sampai pulang,batas_penyimpanan,petugas,draf_ai_direview
+apakah ada denda telat ambil,batas_penyimpanan,petugas,draf_ai_direview
+cust tanya cucian bisa bau kalau disimpan lama,batas_penyimpanan,petugas,draf_ai_direview
+mulai kapan dihitung masa simpan,batas_penyimpanan,petugas,draf_ai_direview
+pelanggan lupa ambil sejak bulan lalu,batas_penyimpanan,petugas,draf_ai_direview
+pelanggan tanya cucian disumbangkan kalau tidak diambil,batas_penyimpanan,petugas,draf_ai_direview
+cust minta cucian disimpan dua minggu,batas_penyimpanan,petugas,draf_ai_direview
+berapa hari maksimal titip cucian,batas_penyimpanan,petugas,draf_ai_direview
+apakah pelanggan diingatkan lewat wa,batas_penyimpanan,petugas,draf_ai_direview
+anak kos mudik titip cucian lama,batas_penyimpanan,petugas,draf_ai_direview
+pelanggan tanya penyimpanan gratis atau tidak,batas_penyimpanan,petugas,draf_ai_direview
+pelanggan tanya bisa bayar pakai dana,metode_pembayaran,petugas,draf_ai_direview
+apakah boleh bayar setelah cucian selesai,metode_pembayaran,petugas,draf_ai_direview
+cust tanya diskon untuk keluarga pasien rawat inap,promo_potongan,petugas,draf_ai_direview
+cust bingung masukkan koin atau pilih program dulu,cara_pakai_mesin,petugas,draf_ai_direview
+mesin di sana masih ada yang free ga ya,ketersediaan_mesin,pelanggan,draf_ai_direview
+mesin pengering sedang penuh semua?,ketersediaan_mesin,petugas,draf_ai_direview
+pelanggan minta cucian ditahan sampai akhir bulan,batas_penyimpanan,petugas,draf_ai_direview
+nanti suami saya yang ambil boleh kan,pengambilan_diwakilkan,pelanggan,draf_ai_direview
+bisa diambilin sama ojol ga,pengambilan_diwakilkan,pelanggan,draf_ai_direview
+anak saya yang jemput cuciannya syaratnya apa,pengambilan_diwakilkan,pelanggan,draf_ai_direview
+kalau temen kos saya yang ambil cukup bawa struk?,pengambilan_diwakilkan,pelanggan,draf_ai_direview
+mbok sane ngambil adin tiyang dados nggih,pengambilan_diwakilkan,pelanggan,draf_ai_direview
+harus saya sendiri yang ambil ga,pengambilan_diwakilkan,pelanggan,draf_ai_direview
+"saya jaga pasien, sopir saya yang ambil bisa?",pengambilan_diwakilkan,pelanggan,draf_ai_direview
+perlu ktp ga kalau diwakilin,pengambilan_diwakilkan,pelanggan,draf_ai_direview
+kirim screenshot invoice ke adik saya cukup buat ambil?,pengambilan_diwakilkan,pelanggan,draf_ai_direview
+grab bisa ambilin cucian saya trus anter ke rs,pengambilan_diwakilkan,pelanggan,draf_ai_direview
+yang ambil nanti bapak saya cuma sebut nama boleh,pengambilan_diwakilkan,pelanggan,draf_ai_direview
+bisa satpam rs yang datang ambil cucian saya kalau bawa nomor order ga,pengambilan_diwakilkan,pelanggan,draf_ai_direview
+kalau orang lain ambil gimana tokonya tau itu suruhan saya,pengambilan_diwakilkan,pelanggan,draf_ai_direview
+teman saya ga bawa nota tapi tau nomor ordernya boleh ambil?,pengambilan_diwakilkan,pelanggan,draf_ai_direview
+cucian boleh diambil keluarga kan,pengambilan_diwakilkan,pelanggan,draf_ai_direview
+nanti ada kurir gojek kesana ambil punya saya ya,pengambilan_diwakilkan,pelanggan,draf_ai_direview
+pacar saya yang ambil cukup kasih nomor order?,pengambilan_diwakilkan,pelanggan,draf_ai_direview
+mau diwakilkan pengambilannya bisa,pengambilan_diwakilkan,pelanggan,draf_ai_direview
+saya kasih kode order ke ojol nanti dikasih ga,pengambilan_diwakilkan,pelanggan,draf_ai_direview
+ibu saya udah tua yang ambil tetangga ga apa apa?,pengambilan_diwakilkan,pelanggan,draf_ai_direview
+apa harus pemilik cucian yang ambil langsung,pengambilan_diwakilkan,pelanggan,draf_ai_direview
+bisa diserahkan ke perawat ruangan ga,pengambilan_diwakilkan,pelanggan,draf_ai_direview
+syarat ambil cucian orang lain apa aja,pengambilan_diwakilkan,pelanggan,draf_ai_direview
+office boy kantor saya yang jemput ya kak,pengambilan_diwakilkan,pelanggan,draf_ai_direview
+kalau invoice nya saya forward ke adik bisa dipake ambil,pengambilan_diwakilkan,pelanggan,draf_ai_direview
+cucian saya diambil temen sekamar boleh,pengambilan_diwakilkan,pelanggan,draf_ai_direview
+yang ambil bukan saya nanti tolong dikasih ya,pengambilan_diwakilkan,pelanggan,draf_ai_direview
+bli cucian tiyang boleh dijemput timpal tiyang nggih,pengambilan_diwakilkan,pelanggan,draf_ai_direview
+orang yang ambil wajib nunjukin apa,pengambilan_diwakilkan,pelanggan,draf_ai_direview
+syarat pengambilan oleh orang lain,pengambilan_diwakilkan,petugas,draf_ai_direview
+ojol datang mau ambil cucian pelanggan,pengambilan_diwakilkan,petugas,draf_ai_direview
+ada orang ambil cucian tanpa nota,pengambilan_diwakilkan,petugas,draf_ai_direview
+pelanggan titip pengambilan ke anaknya,pengambilan_diwakilkan,petugas,draf_ai_direview
+apakah screenshot invoice cukup untuk ambil,pengambilan_diwakilkan,petugas,draf_ai_direview
+sopir pelanggan datang menyebut nomor order,pengambilan_diwakilkan,petugas,draf_ai_direview
+cust tanya perlu ktp untuk diwakilkan,pengambilan_diwakilkan,petugas,draf_ai_direview
+tetangga pelanggan mau ambil cucian,pengambilan_diwakilkan,petugas,draf_ai_direview
+kurir datang tanpa nomor order,pengambilan_diwakilkan,petugas,draf_ai_direview
+pelanggan minta satpam rumah sakit datang ambil cucian pakai nomor order,pengambilan_diwakilkan,petugas,draf_ai_direview
+boleh serahkan cucian ke orang yang hanya tahu nama,pengambilan_diwakilkan,petugas,draf_ai_direview
+cara verifikasi pengambil yang bukan pemilik,pengambilan_diwakilkan,petugas,draf_ai_direview
+pelanggan forward invoice ke temannya,pengambilan_diwakilkan,petugas,draf_ai_direview
+grab mau ambil cucian atas nama sari,pengambilan_diwakilkan,petugas,draf_ai_direview
+cust tanya harus ambil sendiri atau boleh diwakilkan,pengambilan_diwakilkan,petugas,draf_ai_direview
+perawat rs datang ambil cucian keluarga pasien,pengambilan_diwakilkan,petugas,draf_ai_direview
+teman kos ambil cucian dengan nomor order,pengambilan_diwakilkan,petugas,draf_ai_direview
+pelanggan izin cucian diambil suaminya,pengambilan_diwakilkan,petugas,draf_ai_direview
+bisa setrika juga ga,layanan_lain,pelanggan,draf_ai_direview
+ada antar jemput ga kak,layanan_lain,pelanggan,draf_ai_direview
+nyuci sepatu bisa disini?,layanan_lain,pelanggan,draf_ai_direview
+terima laundry kiloan ga,layanan_lain,pelanggan,draf_ai_direview
+dry clean jas ada ga,layanan_lain,pelanggan,draf_ai_direview
+karpet rumah bisa dicuciin?,layanan_lain,pelanggan,draf_ai_direview
+mbok wenten setrika nggih,layanan_lain,pelanggan,draf_ai_direview
+bisa dijemput ke rumah ga cuciannya,layanan_lain,pelanggan,draf_ai_direview
+cuci helm ada ga,layanan_lain,pelanggan,draf_ai_direview
+tas kulit bisa dicuci di sini?,layanan_lain,pelanggan,draf_ai_direview
+"kak, di sini bisa kiloan atau harus per mesin",layanan_lain,pelanggan,draf_ai_direview
+kebaya buat upacara bisa dicuci khusus?,layanan_lain,pelanggan,draf_ai_direview
+setrika aja tanpa cuci bisa ga,layanan_lain,pelanggan,draf_ai_direview
+nganter ke rs bisa ga kalau udah jadi,layanan_lain,pelanggan,draf_ai_direview
+cuci stroller bayi ada,layanan_lain,pelanggan,draf_ai_direview
+gorden kantor bisa sekalian dipasangin?,layanan_lain,pelanggan,draf_ai_direview
+cuci sofa juga ga,layanan_lain,pelanggan,draf_ai_direview
+jas almamater bisa dikanji ga,layanan_lain,pelanggan,draf_ai_direview
+ada jasa jahit atau permak sekalian,layanan_lain,pelanggan,draf_ai_direview
+cucian hotel kami bisa diantar jemput rutin?,layanan_lain,pelanggan,draf_ai_direview
+bisa cuci boneka besar khusus ga,layanan_lain,pelanggan,draf_ai_direview
+pengharum ruangan atau cuci kasur ada ga,layanan_lain,pelanggan,draf_ai_direview
+uap setrika gitu ada ga buat kemeja,layanan_lain,pelanggan,draf_ai_direview
+bisa cuci per potong aja ga satuan,layanan_lain,pelanggan,draf_ai_direview
+sepatu putih anak saya bisa dibersihin,layanan_lain,pelanggan,draf_ai_direview
+"bli, ada layanan antar ke kos ga",layanan_lain,pelanggan,draf_ai_direview
+cuci karpet masjid banjar bisa ga,layanan_lain,pelanggan,draf_ai_direview
+selain 5 paket itu ada layanan lain?,layanan_lain,pelanggan,draf_ai_direview
+cucian diantar ke villa bisa,layanan_lain,pelanggan,draf_ai_direview
+pelanggan tanya layanan setrika,layanan_lain,petugas,draf_ai_direview
+cust minta antar jemput cucian,layanan_lain,petugas,draf_ai_direview
+apakah terima cuci sepatu,layanan_lain,petugas,draf_ai_direview
+pelanggan tanya laundry kiloan di toko ini,layanan_lain,petugas,draf_ai_direview
+dry cleaning jas pengantin,layanan_lain,petugas,draf_ai_direview
+cust tanya cuci karpet rumah,layanan_lain,petugas,draf_ai_direview
+hotel minta kerja sama antar jemput rutin,layanan_lain,petugas,draf_ai_direview
+pelanggan minta setrika saja tanpa cuci,layanan_lain,petugas,draf_ai_direview
+apakah ada layanan cuci satuan,layanan_lain,petugas,draf_ai_direview
+cust tanya cuci tas kulit,layanan_lain,petugas,draf_ai_direview
+pelanggan minta cucian diantar ke kamar rawat inap,layanan_lain,petugas,draf_ai_direview
+apakah ada jasa permak,layanan_lain,petugas,draf_ai_direview
+cust tanya cuci sofa atau kasur,layanan_lain,petugas,draf_ai_direview
+layanan selain lima paket,layanan_lain,petugas,draf_ai_direview
+pelanggan tanya cuci helm,layanan_lain,petugas,draf_ai_direview
+kebaya minta perlakuan khusus,layanan_lain,petugas,draf_ai_direview
+pemilik villa tanya antar cucian ke villa,layanan_lain,petugas,draf_ai_direview
+cust tanya cuci stroller,layanan_lain,petugas,draf_ai_direview
+ga jadi nyuci kak bisa dibatalin,pembatalan_pesanan,pelanggan,draf_ai_direview
+udah bayar qris tapi mau cancel,pembatalan_pesanan,pelanggan,draf_ai_direview
+"mesin belum jalan, uang saya bisa kembali?",pembatalan_pesanan,pelanggan,draf_ai_direview
+batalin order saya ya kak ada urusan mendadak,pembatalan_pesanan,pelanggan,draf_ai_direview
+refund nya penuh atau dipotong,pembatalan_pesanan,pelanggan,draf_ai_direview
+mbok tiyang batal nggih,pembatalan_pesanan,pelanggan,draf_ai_direview
+kalau udah dicuci setengah bisa berhenti dan uang balik?,pembatalan_pesanan,pelanggan,draf_ai_direview
+saya salah pilih paket mau dibatalin dulu,pembatalan_pesanan,pelanggan,draf_ai_direview
+cancel order WLG-20261208-005 bisa ga,pembatalan_pesanan,pelanggan,draf_ai_direview
+uangnya dibalikin lewat apa kalau batal,pembatalan_pesanan,pelanggan,draf_ai_direview
+pasien udah boleh pulang jadi ga jadi nyuci,pembatalan_pesanan,pelanggan,draf_ai_direview
+bisa minta uang balik kalo cuciannya belum diproses,pembatalan_pesanan,pelanggan,draf_ai_direview
+saya mau tarik lagi cuciannya belum masuk mesin kan,pembatalan_pesanan,pelanggan,draf_ai_direview
+batal sebagian bisa ga dari 3 mesin jadi 2,pembatalan_pesanan,pelanggan,draf_ai_direview
+syarat pembatalan apa aja,pembatalan_pesanan,pelanggan,draf_ai_direview
+"udah transfer, gajadi, refund ya",pembatalan_pesanan,pelanggan,draf_ai_direview
+batalin aja deh antriannya kelamaan,pembatalan_pesanan,pelanggan,draf_ai_direview
+kalau sudah mulai dicuci masih bisa batal?,pembatalan_pesanan,pelanggan,draf_ai_direview
+koin yang udah saya beli bisa diuangin lagi,pembatalan_pesanan,pelanggan,draf_ai_direview
+pesanan tadi pagi tolong dibatalkan,pembatalan_pesanan,pelanggan,draf_ai_direview
+bisa ganti jadwal aja daripada batal,pembatalan_pesanan,pelanggan,draf_ai_direview
+kena biaya ga kalau batal,pembatalan_pesanan,pelanggan,draf_ai_direview
+ga jadi lipat cuma cuci kering selisihnya balik?,pembatalan_pesanan,pelanggan,draf_ai_direview
+saya mau batal karena salah timbang,pembatalan_pesanan,pelanggan,draf_ai_direview
+order dobel kebayar dua kali mau batal satu,pembatalan_pesanan,pelanggan,draf_ai_direview
+bli cucian tiyang batalang dumun,pembatalan_pesanan,pelanggan,draf_ai_direview
+berapa lama uang refund masuk,pembatalan_pesanan,pelanggan,draf_ai_direview
+kalau udah dikeringin ga bisa batal ya,pembatalan_pesanan,pelanggan,draf_ai_direview
+aturan pembatalan setelah bayar,pembatalan_pesanan,petugas,draf_ai_direview
+pelanggan minta refund mesin belum jalan,pembatalan_pesanan,petugas,draf_ai_direview
+cust mau batal tapi cucian sudah dicuci,pembatalan_pesanan,petugas,draf_ai_direview
+batalkan order WLG-20261208-011,pembatalan_pesanan,petugas,draf_ai_direview
+apakah refund penuh atau sebagian,pembatalan_pesanan,petugas,draf_ai_direview
+pelanggan salah pilih paket minta batal,pembatalan_pesanan,petugas,draf_ai_direview
+refund qris dikembalikan lewat apa,pembatalan_pesanan,petugas,draf_ai_direview
+cust minta batal sebagian mesin,pembatalan_pesanan,petugas,draf_ai_direview
+pelanggan minta batal order karena salah pilih layanan dan mesin belum jalan,pembatalan_pesanan,petugas,draf_ai_direview
+apakah ada biaya pembatalan,pembatalan_pesanan,petugas,draf_ai_direview
+cust tanya bisa batal paket lipat sebelum cucian masuk mesin,pembatalan_pesanan,petugas,draf_ai_direview
+pasien sudah pulang keluarga batal nyuci,pembatalan_pesanan,petugas,draf_ai_direview
+order kebayar dua kali minta satu dibatalkan,pembatalan_pesanan,petugas,draf_ai_direview
+pelanggan minta batal karena antre lama,pembatalan_pesanan,petugas,draf_ai_direview
+berapa lama proses refund,pembatalan_pesanan,petugas,draf_ai_direview
+cucian sudah di pengering masih bisa dibatalkan?,pembatalan_pesanan,petugas,draf_ai_direview
+cust tanya syarat batal order,pembatalan_pesanan,petugas,draf_ai_direview
+pelanggan mau tarik cucian sebelum masuk mesin,pembatalan_pesanan,petugas,draf_ai_direview
+cust tanya cucian bisa diantar ke kos,layanan_lain,petugas,draf_ai_direview
+pengambilan oleh ojol tanpa konfirmasi pelanggan,pengambilan_diwakilkan,petugas,draf_ai_direview
+saya mau batal sebelum ditimbang bisa ya,pembatalan_pesanan,pelanggan,draf_ai_direview
+cust ingin batal karena mesin penuh,pembatalan_pesanan,petugas,draf_ai_direview
+jam besuk rs puri bunda sampai jam berapa,luar_layanan,pelanggan,draf_ai_direview
+apotek 24 jam terdekat dimana ya,luar_layanan,pelanggan,draf_ai_direview
+parkir motor di rs bayar berapa,luar_layanan,pelanggan,draf_ai_direview
+kak jual nasi jinggo ga,luar_layanan,pelanggan,draf_ai_direview
+ada yang jual pulsa disini,luar_layanan,pelanggan,draf_ai_direview
+besok hujan ga ya di denpasar,luar_layanan,pelanggan,draf_ai_direview
+tolong pesenin gojek ke bandara,luar_layanan,pelanggan,draf_ai_direview
+resep ayam betutu gimana,luar_layanan,pelanggan,draf_ai_direview
+menurutmu capres mana yang bagus,luar_layanan,pelanggan,draf_ai_direview
+laundry kiloan terdekat di renon dimana,luar_layanan,pelanggan,draf_ai_direview
+ada laundry yang buka 24 jam di sanur,luar_layanan,pelanggan,draf_ai_direview
+kak bisa titip motor disini sambil ke rs,luar_layanan,pelanggan,draf_ai_direview
+toilet umum dimana ya,luar_layanan,pelanggan,draf_ai_direview
+atm terdekat dimana,luar_layanan,pelanggan,draf_ai_direview
+bisa tukar uang dolar ke rupiah disini,luar_layanan,pelanggan,draf_ai_direview
+dokter anak di puri bunda praktek hari apa,luar_layanan,pelanggan,draf_ai_direview
+ceritain lelucon dong,luar_layanan,pelanggan,draf_ai_direview
+kamu robot ya namanya siapa,luar_layanan,pelanggan,draf_ai_direview
+cara daftar bpjs gimana,luar_layanan,pelanggan,draf_ai_direview
+kos kosan murah deket sini ada ga,luar_layanan,pelanggan,draf_ai_direview
+warung babi guling yang enak dimana,luar_layanan,pelanggan,draf_ai_direview
+harga bensin sekarang brp,luar_layanan,pelanggan,draf_ai_direview
+tolong bikinin caption instagram,luar_layanan,pelanggan,draf_ai_direview
+jadwal bus trans sarbagita,luar_layanan,pelanggan,draf_ai_direview
+mbok wenten dagang canang driki,luar_layanan,pelanggan,draf_ai_direview
+terjemahin ke bahasa inggris dong kalimat ini,luar_layanan,pelanggan,draf_ai_direview
+skor bola semalam brp,luar_layanan,pelanggan,draf_ai_direview
+hotel murah dekat rs puri bunda,luar_layanan,pelanggan,draf_ai_direview
+tempat cuci sepatu yang bagus di denpasar apa,luar_layanan,pelanggan,draf_ai_direview
+berapa harga mesin cuci kalau mau beli buat rumah,luar_layanan,pelanggan,draf_ai_direview
+ada lowongan kerja di rumah sakit seberang ga,luar_layanan,pelanggan,draf_ai_direview
+cara bikin sabun cuci sendiri di rumah,luar_layanan,pelanggan,draf_ai_direview
+ruang icu puri bunda di gedung mana,luar_layanan,pelanggan,draf_ai_direview
+bisa minjem charger hp ga kak,luar_layanan,pelanggan,draf_ai_direview
+gimana cara ngilangin noda tinta di baju,luar_layanan,pelanggan,draf_ai_direview
+pelanggan tanya ruang bersalin puri bunda,luar_layanan,petugas,draf_ai_direview
+cust tanya apotek terdekat,luar_layanan,petugas,draf_ai_direview
+pelanggan minta dipesankan taksi,luar_layanan,petugas,draf_ai_direview
+cust nanya jual kopi,luar_layanan,petugas,draf_ai_direview
+pelanggan tanya laundry kiloan lain yang lebih murah,luar_layanan,petugas,draf_ai_direview
+prakiraan cuaca hari ini,luar_layanan,petugas,draf_ai_direview
+pelanggan tanya tempat makan halal dekat sini,luar_layanan,petugas,draf_ai_direview
+cust tanya jadwal dokter kandungan,luar_layanan,petugas,draf_ai_direview
+pelanggan minta rekomendasi penginapan,luar_layanan,petugas,draf_ai_direview
+cust tanya tarif parkir mobil di rs,luar_layanan,petugas,draf_ai_direview
+pelanggan tanya cara klaim asuransi rumah sakit,luar_layanan,petugas,draf_ai_direview
+turis tanya pantai terdekat,luar_layanan,petugas,draf_ai_direview
+cust tanya jual masker dan tisu,luar_layanan,petugas,draf_ai_direview
+pelanggan tanya bengkel motor terdekat,luar_layanan,petugas,draf_ai_direview
+cust minta dibuatkan surat izin kerja,luar_layanan,petugas,draf_ai_direview
+pelanggan tanya hasil pilkada,luar_layanan,petugas,draf_ai_direview
+cust tanya tempat fotokopi,luar_layanan,petugas,draf_ai_direview
+buatkan pantun untuk pelanggan,luar_layanan,petugas,draf_ai_direview
+pelanggan tanya laundry antar jemput di ubud,luar_layanan,petugas,draf_ai_direview
+cust tanya cara menghilangkan jamur di baju,luar_layanan,petugas,draf_ai_direview
+pelanggan tanya tempat beli canang,luar_layanan,petugas,draf_ai_direview
+cust tanya nomor ambulans,luar_layanan,petugas,draf_ai_direview
+pelanggan tanya harga mesin cuci baru untuk rumah,luar_layanan,petugas,draf_ai_direview
