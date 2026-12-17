@@ -68,7 +68,7 @@ export const api = {
     const suffix = qs.toString() ? `?${qs.toString()}` : '';
     return request(`/reports/export${suffix}`);
   },
-  getSettings: () => request('/settings'),
+  getSettings: (options) => request('/settings', options),
   createStaff: (body) => request('/settings/staff', { method: 'POST', body: JSON.stringify(body) }),
   deleteStaff: (id, pin) =>
     request(`/settings/staff/${encodeURIComponent(id)}`, { method: 'DELETE', body: JSON.stringify({ pin }) }),

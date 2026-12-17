@@ -100,6 +100,10 @@ select:disabled {
   z-index: 1020;
 }
 
+.widi-navbar--staff-picker {
+  z-index: 1060;
+}
+
 .widi-nav-link {
   min-height: 44px;
   padding: 0.5rem 1rem;
@@ -1355,13 +1359,24 @@ select:disabled {
     display: none !important;
   }
 
+  html:has(body.print-receipt),
+  body.print-receipt {
+    width: 58mm !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
   body.print-receipt .print-only-receipt {
     display: block !important;
     width: 58mm;
+    max-width: 58mm;
+    box-sizing: border-box;
     margin: 0;
-    padding: 2mm 1.5mm;
+    padding: 2mm 4mm;
     border: none !important;
     color: #000000;
+    overflow-wrap: break-word;
+    word-break: break-word;
   }
 
   body.print-invoice .widi-invoice-screen {
