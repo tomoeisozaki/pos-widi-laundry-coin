@@ -1572,11 +1572,17 @@ select:disabled {
   color: var(--text-muted);
   font-size: 1.05rem;
   line-height: 1;
+  padding: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease, transform 0.15s ease;
+}
+
+.widi-ai-icon-btn svg {
+  display: block;
+  flex-shrink: 0;
 }
 
 .widi-ai-icon-btn:hover {
@@ -2030,6 +2036,19 @@ select:disabled {
 
   .widi-ai-topbar-id {
     display: none;
+  }
+
+  .widi-ai-topbar.is-chatting {
+    justify-content: space-between;
+    padding: 12px 14px;
+    border-bottom: 1px solid rgba(15, 76, 92, 0.1);
+    background: rgba(255, 255, 255, 0.5);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+  }
+
+  .widi-ai-topbar.is-chatting .widi-ai-topbar-id {
+    display: flex;
   }
 
   .widi-ai-welcome {

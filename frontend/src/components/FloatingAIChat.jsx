@@ -1,14 +1,32 @@
 import { useEffect, useRef, useState } from 'react';
 import { Alert, Form } from 'react-bootstrap';
 import { api } from '../api/client';
-import { ChartBarIcon, ClockIcon, CoinIcon, RobotChatIcon, WasherIcon } from './Icons';
+import { ChartBarIcon, ClockIcon, CoinIcon, ReceiptIcon, RobotChatIcon, WasherIcon } from './Icons';
 
 const QUICK_PROMPTS = [
   { label: 'Tarif Cuci & Kering', query: 'Berapa tarif cuci dan kering per mesin?', icon: CoinIcon },
   { label: 'Jam Operasional', query: 'Jam buka dan tutup toko?', icon: ClockIcon },
-  { label: 'Kapasitas Mesin', query: 'Berapa kapasitas maksimal per mesin?', icon: WasherIcon },
-  { label: 'Cek Omzet & Laporan', query: 'Berapa omzet dan jumlah pelanggan hari ini?', icon: ChartBarIcon, ownerOnly: true }
+  { label: 'Kapasitas Mesin', query: 'Berapa kapasitas maksimal per mesin?', icon: WasherIcon }
 ];
+
+// Kartu ke-4 menyesuaikan role agar grid 2x2 selalu penuh (4 kartu).
+const ROLE_PROMPT = {
+  owner: { label: 'Cek Omzet & Laporan', query: 'Berapa omzet dan jumlah pelanggan hari ini?', icon: ChartBarIcon },
+  kasir: { label: 'Cara Lacak Nota', query: 'Bagaimana cara lacak nota dan cek status cucian?', icon: ReceiptIcon }
+};
+
+function clearChatStorage() {
+  if (typeof window === 'undefined') return;
+  for (const storage of [window.localStorage, window.sessionStorage]) {
+    try {
+      Object.keys(storage)
+        .filter((key) => key.startsWith('widi-ai-'))
+        .forEach((key) => storage.removeItem(key));
+    } catch {
+      // storage bisa diblokir di mode privat
+    }
+  }
+}
 
 // Gemini kadang membalas dengan **tebal**; render jadi <strong> agar tidak tampil mentah.
 function renderText(text) {
@@ -38,9 +56,29 @@ export default function FloatingAIChat({ open: controlledOpen, onOpenChange, use
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
   const [copiedIdx, setCopiedIdx] = useState(null);
+  const copiedIdxTimeout = useRef(null);
   const messagesEndRef = useRef(null);
+  const sessionRef = useRef(0);
   const hasConversation = messages.length > 0;
   const greetingName = user?.name || (user?.role === 'owner' ? 'Owner' : 'Kasir');
+  const quickPrompts = [...QUICK_PROMPTS, user?.canReadReports ? ROLE_PROMPT.owner : ROLE_PROMPT.kasir];
+
+  function resetChat() {
+    sessionRef.current += 1;
+    setMessages([]);
+    setInput('');
+    setError('');
+    setCopiedIdx(null);
+    setSending(false);
+    clearTimeout(copiedIdxTimeout.current);
+    clearChatStorage();
+  }
+
+  useEffect(() => {
+    if (!open) resetChat();
+    // resetChat hanya dipanggil saat status buka/tutup berubah
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
 
   useEffect(() => {
     if (open) {
@@ -61,12 +99,14 @@ export default function FloatingAIChat({ open: controlledOpen, onOpenChange, use
     const text = questionText.trim();
     if (!text || sending) return;
 
+    const sessionId = sessionRef.current;
     setError('');
     setMessages((prev) => [...prev, { role: 'user', text, meta: '', time: formatTimeNow() }]);
     setInput('');
     setSending(true);
     try {
       const res = await api.askAssistant(text);
+      if (sessionId !== sessionRef.current) return;
       const data = res.data;
       setMessages((prev) => [
         ...prev,
@@ -83,23 +123,25 @@ export default function FloatingAIChat({ open: controlledOpen, onOpenChange, use
         }
       ]);
     } catch (err) {
+      if (sessionId !== sessionRef.current) return;
       setError(err.message || 'Gagal menghubungi asisten.');
     } finally {
-      setSending(false);
+      if (sessionId === sessionRef.current) setSending(false);
     }
   }
 
   function handleCopy(text, idx) {
     navigator.clipboard?.writeText(text);
     setCopiedIdx(idx);
-    setTimeout(() => setCopiedIdx(null), 1500);
+    clearTimeout(copiedIdxTimeout.current);
+    copiedIdxTimeout.current = setTimeout(() => setCopiedIdx(null), 1500);
   }
 
   return (
     <div className={`widi-ai-widget no-print${open ? ' is-open' : ''}`}>
       {open && (
         <section className="widi-ai-panel" role="dialog" aria-label="Asisten Widi Laundry">
-          <header className="widi-ai-topbar">
+          <header className={`widi-ai-topbar${hasConversation ? ' is-chatting' : ''}`}>
             <div className="widi-ai-topbar-id">
               <span className="widi-ai-avatar">
                 <RobotChatIcon size={20} />
@@ -120,7 +162,14 @@ export default function FloatingAIChat({ open: controlledOpen, onOpenChange, use
                 title="Tutup"
                 onClick={() => setOpen(false)}
               >
-                ×
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path
+                    d="M6 6L18 18M18 6L6 18"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                  />
+                </svg>
               </button>
             </div>
           </header>
@@ -197,7 +246,7 @@ export default function FloatingAIChat({ open: controlledOpen, onOpenChange, use
 
           <div className="widi-ai-composer">
             <div className="widi-ai-chips" aria-label="Pertanyaan cepat">
-              {QUICK_PROMPTS.filter((q) => !q.ownerOnly || user?.canReadReports).map((q) => {
+              {quickPrompts.map((q) => {
                 const Icon = q.icon;
                 return (
                   <button
