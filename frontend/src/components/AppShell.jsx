@@ -20,6 +20,7 @@ const NAV_BY_ROLE = {
 
 export default function AppShell({ user, onLogout, staff, children }) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [aiOpen, setAiOpen] = useState(false);
   const triggerRef = useRef(null);
   const popoverRef = useRef(null);
   const location = useLocation();
@@ -62,7 +63,7 @@ export default function AppShell({ user, onLogout, staff, children }) {
   }
 
   return (
-    <div className="min-vh-100 d-flex flex-column">
+    <div className={`min-vh-100 d-flex flex-column widi-app-shell${aiOpen ? ' is-ai-open' : ''}`}>
       <header className={`widi-navbar no-print${staff?.open ? ' widi-navbar--staff-picker' : ''}`}>
         <Container fluid="xl" className="py-2 px-3 px-md-4 position-relative">
           <div className="d-flex align-items-center justify-content-between gap-3">
@@ -165,7 +166,7 @@ export default function AppShell({ user, onLogout, staff, children }) {
           {children}
         </Container>
       </main>
-      <FloatingAIChat />
+      <FloatingAIChat open={aiOpen} onOpenChange={setAiOpen} />
 
       <footer className="py-3 px-3 px-md-4 no-print" style={{ color: 'var(--text-muted)', fontSize: '0.82rem' }}>
         <Container fluid="xl">

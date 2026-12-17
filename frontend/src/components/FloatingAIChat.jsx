@@ -32,8 +32,14 @@ function formatTimeNow() {
   return new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
 }
 
-export default function FloatingAIChat() {
-  const [open, setOpen] = useState(false);
+export default function FloatingAIChat({ open: controlledOpen, onOpenChange } = {}) {
+  const [internalOpen, setInternalOpen] = useState(false);
+  const open = controlledOpen !== undefined ? controlledOpen : internalOpen;
+  const setOpen = (next) => {
+    const value = typeof next === 'function' ? next(open) : next;
+    if (onOpenChange) onOpenChange(value);
+    else setInternalOpen(value);
+  };
   const [messages, setMessages] = useState([INITIAL_MESSAGE]);
   const [input, setInput] = useState('');
   const [sending, setSending] = useState(false);

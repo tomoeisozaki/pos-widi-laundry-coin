@@ -1974,3 +1974,31 @@ select:disabled {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+
+/* Push Layout & 350px Side-Panel Overrides */
+@media (min-width: 768px) {
+  .widi-app-shell {
+    transition: margin-right 0.25s ease;
+  }
+
+  .widi-app-shell.is-ai-open {
+    margin-right: 350px;
+  }
+
+  .widi-ai-panel {
+    width: 350px;
+    max-width: 90vw;
+  }
+
+  .widi-ai-main {
+    padding: 14px 16px;
+  }
+}
+
+@media print {
+  .widi-app-shell,
+  .widi-app-shell.is-ai-open {
+    margin-right: 0 !important;
+  }
+}
