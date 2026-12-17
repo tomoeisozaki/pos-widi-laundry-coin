@@ -166,7 +166,7 @@ export default function AppShell({ user, onLogout, staff, children }) {
           {children}
         </Container>
       </main>
-      <FloatingAIChat open={aiOpen} onOpenChange={setAiOpen} />
+      <FloatingAIChat open={aiOpen} onOpenChange={setAiOpen} user={user} />
 
       <footer className="py-3 px-3 px-md-4 no-print" style={{ color: 'var(--text-muted)', fontSize: '0.82rem' }}>
         <Container fluid="xl">

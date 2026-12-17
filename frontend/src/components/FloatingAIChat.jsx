@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import { Alert, Form, Spinner } from 'react-bootstrap';
+import { Alert, Form } from 'react-bootstrap';
 import { api } from '../api/client';
-import { RobotChatIcon } from './Icons';
+import { ChartBarIcon, ClockIcon, CoinIcon, RobotChatIcon, WasherIcon } from './Icons';
 
 const QUICK_PROMPTS = [
-  { label: 'Tarif Cuci & Kering', query: 'Berapa tarif cuci dan kering per mesin?' },
-  { label: 'Jam Operasional', query: 'Jam buka dan tutup toko?' },
-  { label: 'Kapasitas Mesin', query: 'Berapa kapasitas maksimal per mesin?' },
-  { label: 'Cek Omzet & Laporan', query: 'Berapa omzet dan jumlah pelanggan hari ini?' }
+  { label: 'Tarif Cuci & Kering', query: 'Berapa tarif cuci dan kering per mesin?', icon: CoinIcon },
+  { label: 'Jam Operasional', query: 'Jam buka dan tutup toko?', icon: ClockIcon },
+  { label: 'Kapasitas Mesin', query: 'Berapa kapasitas maksimal per mesin?', icon: WasherIcon },
+  { label: 'Cek Omzet & Laporan', query: 'Berapa omzet dan jumlah pelanggan hari ini?', icon: ChartBarIcon }
 ];
 
 // Gemini kadang membalas dengan **tebal**; render jadi <strong> agar tidak tampil mentah.
@@ -21,18 +21,11 @@ function renderText(text) {
   );
 }
 
-const INITIAL_MESSAGE = {
-  role: 'assistant',
-  text: 'Halo! Tanyakan informasi seputar tarif koin, jam operasional, kapasitas mesin, atau omzet Widi Laundry Coin.',
-  meta: '',
-  time: ''
-};
-
 function formatTimeNow() {
   return new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
 }
 
-export default function FloatingAIChat({ open: controlledOpen, onOpenChange } = {}) {
+export default function FloatingAIChat({ open: controlledOpen, onOpenChange, user } = {}) {
   const [internalOpen, setInternalOpen] = useState(false);
   const open = controlledOpen !== undefined ? controlledOpen : internalOpen;
   const setOpen = (next) => {
@@ -40,12 +33,14 @@ export default function FloatingAIChat({ open: controlledOpen, onOpenChange } = 
     if (onOpenChange) onOpenChange(value);
     else setInternalOpen(value);
   };
-  const [messages, setMessages] = useState([INITIAL_MESSAGE]);
+  const [messages, setMessages] = useState([]);
   const [input, setInput] = useState('');
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
   const [copiedIdx, setCopiedIdx] = useState(null);
   const messagesEndRef = useRef(null);
+  const hasConversation = messages.length > 0;
+  const greetingName = user?.name || (user?.role === 'owner' ? 'Owner' : 'Kasir');
 
   useEffect(() => {
     if (open) {
@@ -94,12 +89,6 @@ export default function FloatingAIChat({ open: controlledOpen, onOpenChange } = 
     }
   }
 
-  function handleReset() {
-    setMessages([INITIAL_MESSAGE]);
-    setError('');
-    setCopiedIdx(null);
-  }
-
   function handleCopy(text, idx) {
     navigator.clipboard?.writeText(text);
     setCopiedIdx(idx);
@@ -109,83 +98,51 @@ export default function FloatingAIChat({ open: controlledOpen, onOpenChange } = 
   return (
     <div className={`widi-ai-widget no-print${open ? ' is-open' : ''}`}>
       {open && (
-        <section
-          className="widi-ai-panel"
-          role="dialog"
-          aria-label="Asisten Widi Laundry"
-        >
-          <header className="widi-ai-header widi-ai-header--mobile">
-            <div className="d-flex align-items-center gap-2">
+        <section className="widi-ai-panel" role="dialog" aria-label="Asisten Widi Laundry">
+          <header className="widi-ai-topbar">
+            <div className="widi-ai-topbar-id">
               <span className="widi-ai-avatar">
                 <RobotChatIcon size={20} />
               </span>
               <div>
-                <div className="fw-bold small lh-sm">Asisten Widi Laundry</div>
+                <div className="widi-ai-topbar-title">Asisten Widi Laundry</div>
                 <div className="widi-ai-status">
                   <span className="widi-ai-dot" aria-hidden="true" />
-                  <span>Online • Siap membantu</span>
+                  <span>Online</span>
                 </div>
               </div>
             </div>
-            <button
-              type="button"
-              className="widi-ai-close"
-              aria-label="Tutup asisten AI"
-              onClick={() => setOpen(false)}
-            >
-              ×
-            </button>
+            <div className="widi-ai-topbar-actions">
+              <button
+                type="button"
+                className="widi-ai-icon-btn"
+                aria-label="Tutup asisten AI"
+                title="Tutup"
+                onClick={() => setOpen(false)}
+              >
+                ×
+              </button>
+            </div>
           </header>
 
-          <div className="widi-ai-body">
-            <div className="widi-ai-main">
-              <header className="widi-ai-main-header">
-                <div className="d-flex align-items-center gap-2">
-                  <span className="widi-ai-main-icon">
-                    <RobotChatIcon size={18} />
-                  </span>
-                  <div>
-                    <div className="fw-bold small lh-sm" style={{ color: 'var(--text-primary)' }}>
-                      Asisten Widi Laundry
-                    </div>
-                    <div className="widi-ai-status" style={{ color: 'var(--text-muted)' }}>
-                      <span className="widi-ai-dot" aria-hidden="true" />
-                      <span>Online • Siap membantu</span>
-                    </div>
-                  </div>
-                </div>
-                <div className="d-flex align-items-center gap-1">
-                  <button
-                    type="button"
-                    className="widi-ai-main-action"
-                    aria-label="Reset riwayat chat"
-                    title="Reset chat"
-                    onClick={handleReset}
-                  >
-                    ↺
-                  </button>
-                  <button
-                    type="button"
-                    className="widi-ai-main-close"
-                    aria-label="Tutup asisten AI"
-                    onClick={() => setOpen(false)}
-                  >
-                    ×
-                  </button>
-                </div>
-              </header>
+          {error && (
+            <Alert
+              variant="danger"
+              dismissible
+              onClose={() => setError('')}
+              className="widi-ai-alert py-2 px-3 small"
+            >
+              {error}
+            </Alert>
+          )}
 
-              {error && (
-                <Alert variant="danger" dismissible onClose={() => setError('')} className="py-2 px-3 small mb-2">
-                  {error}
-                </Alert>
-              )}
-
+          <div className="widi-ai-content">
+            {hasConversation ? (
               <div className="widi-ai-messages">
                 {messages.map((m, idx) => (
                   <div
                     key={idx}
-                    className={`d-flex flex-column ${m.role === 'user' ? 'align-items-end' : 'align-items-start'}`}
+                    className={`widi-ai-msg d-flex flex-column ${m.role === 'user' ? 'align-items-end' : 'align-items-start'}`}
                   >
                     <div className={`widi-ai-bubble ${m.role === 'user' ? 'is-user' : 'is-assistant'}`}>
                       <div style={{ whiteSpace: 'pre-wrap' }}>{renderText(m.text)}</div>
@@ -211,16 +168,38 @@ export default function FloatingAIChat({ open: controlledOpen, onOpenChange } = 
                 ))}
 
                 {sending && (
-                  <div className="d-flex align-items-center gap-2 small" style={{ color: 'var(--text-muted)' }}>
-                    <Spinner animation="border" size="sm" />
-                    <span>Menganalisis data...</span>
+                  <div className="widi-ai-msg widi-ai-msg--typing d-flex justify-content-start">
+                    <div className="widi-ai-bubble is-assistant widi-ai-typing" role="status" aria-live="polite">
+                      <span className="widi-ai-typing-dots" aria-hidden="true">
+                        <span />
+                        <span />
+                        <span />
+                      </span>
+                      <span className="widi-ai-typing-label">Menganalisis data...</span>
+                    </div>
                   </div>
                 )}
                 <div ref={messagesEndRef} />
               </div>
+            ) : (
+              <div className="widi-ai-welcome">
+                <span className="widi-ai-welcome-logo">
+                  <RobotChatIcon size={42} />
+                </span>
+                <div className="widi-ai-welcome-greeting">Halo {greetingName},</div>
+                <h2 className="widi-ai-welcome-title">Selamat datang! Ada yang bisa dibantu?</h2>
+                <p className="widi-ai-welcome-text">
+                  Silakan pilih pertanyaan cepat di bawah atau ketik pertanyaan seputar Widi Laundry.
+                </p>
+              </div>
+            )}
+          </div>
 
-              <div className="widi-ai-chips" aria-label="Pertanyaan cepat">
-                {QUICK_PROMPTS.map((q) => (
+          <div className="widi-ai-composer">
+            <div className="widi-ai-chips" aria-label="Pertanyaan cepat">
+              {QUICK_PROMPTS.map((q) => {
+                const Icon = q.icon;
+                return (
                   <button
                     key={q.label}
                     type="button"
@@ -228,43 +207,47 @@ export default function FloatingAIChat({ open: controlledOpen, onOpenChange } = 
                     onClick={() => sendQuestion(q.query)}
                     className="widi-ai-chip"
                   >
-                    {q.label}
+                    <span className="widi-ai-chip-icon" aria-hidden="true">
+                      <Icon size={15} />
+                    </span>
+                    <span>{q.label}</span>
                   </button>
-                ))}
-              </div>
-
-              <Form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  sendQuestion(input);
-                }}
-                className="widi-ai-input-card"
-              >
-                <Form.Control
-                  as="textarea"
-                  rows={2}
-                  className="widi-ai-textarea"
-                  placeholder="Tulis pertanyaan... (Enter kirim, Shift+Enter baris baru)"
-                  value={input}
-                  onChange={(e) => setInput(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' && !e.shiftKey) {
-                      e.preventDefault();
-                      sendQuestion(input);
-                    }
-                  }}
-                  disabled={sending}
-                />
-                <button
-                  type="submit"
-                  disabled={sending || !input.trim()}
-                  className="widi-ai-send"
-                  aria-label="Kirim pertanyaan"
-                >
-                  ↑
-                </button>
-              </Form>
+                );
+              })}
             </div>
+
+            <Form
+              onSubmit={(e) => {
+                e.preventDefault();
+                sendQuestion(input);
+              }}
+              className="widi-ai-input-card"
+            >
+              <Form.Control
+                as="textarea"
+                rows={2}
+                className="widi-ai-textarea"
+                aria-label="Tulis pertanyaan"
+                placeholder="Tulis pertanyaan... (Enter kirim, Shift+Enter baris baru)"
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    sendQuestion(input);
+                  }
+                }}
+                disabled={sending}
+              />
+              <button
+                type="submit"
+                disabled={sending || !input.trim()}
+                className="widi-ai-send"
+                aria-label="Kirim pertanyaan"
+              >
+                ↑
+              </button>
+            </Form>
           </div>
         </section>
       )}
@@ -276,7 +259,7 @@ export default function FloatingAIChat({ open: controlledOpen, onOpenChange } = 
         aria-expanded={open}
         onClick={() => setOpen((prev) => !prev)}
       >
-        <RobotChatIcon size={26} />
+        <RobotChatIcon size={28} />
       </button>
     </div>
   );
