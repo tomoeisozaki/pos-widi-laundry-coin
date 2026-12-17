@@ -60,7 +60,7 @@ Pertanyaan di luar topik mengembalikan `in_domain: false`, `intent: "out_of_doma
 
 ## Domain gate
 
-1. **Sapaan** — "halo", "hai", "selamat pagi", "assalamualaikum" diterima dan dijawab ramah tanpa memanggil Gemini (hemat kuota).
+1. **Sapaan dan tanggapan singkat.** Pesan seperti “halo”, “oke”, “mantap”, dan “terima kasih” mendapat balasan lokal seputar Widi Laundry Coin Gatsu. Pesan yang juga berisi pertanyaan tetap diperiksa oleh domain gate.
 2. **Analitik** — pertanyaan tentang metrik toko memakai ringkasan `store_context`. Frasa waktu seperti “hari ini” perlu disertai topik analitik.
 3. **Konteks layanan** — pertanyaan tarif, lokasi, dan durasi perlu merujuk pada layanan. Pertanyaan langsung tentang jam, hari, atau tanggal dijawab memakai waktu WITA.
 4. **Model intent** — prediksi `luar_layanan` ditolak dan dikirim sebagai `out_of_domain` melalui API. Pertanyaan layanan umumnya memerlukan keyakinan minimal `0.28`. Pertanyaan eksplisit tentang metode pembayaran tetap bisa dijawab jika model mengenali intent tersebut.

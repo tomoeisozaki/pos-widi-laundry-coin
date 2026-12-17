@@ -146,6 +146,7 @@ GREETING_PATTERN = re.compile(
     r"(?:[\s,]+(?:selamat\s+)?(?:pagi|siang|sore|malam))?",
     re.IGNORECASE,
 )
+ACKNOWLEDGMENTS = {"ok", "oke", "mantap", "sip", "siap", "makasih", "terima kasih"}
 
 STORE_CONTEXT = "\n".join(
     [
@@ -173,6 +174,7 @@ GREETING_ANSWER = (
     "metode bayar, cara lacak nota, dan SOP kasir. Untuk owner, saya juga bisa menjawab jumlah pelanggan, "
     "omzet hari ini/minggu ini/bulan ini, transaksi, layanan terlaris, order aktif, dan menyusun ringkasan laporan."
 )
+ACKNOWLEDGMENT_ANSWER = "Siap! Ada lagi yang bisa saya bantu seputar layanan Widi Laundry Coin Gatsu?"
 NO_DATA_ANSWER = (
     "Data transaksi toko belum tersedia untuk sesi ini, jadi saya belum bisa memberi angka omzet atau jumlah pelanggan. "
     "Silakan buka kembali halaman Asisten dari aplikasi kasir agar data terbaru ikut terkirim, atau cek halaman Laporan."
@@ -367,15 +369,17 @@ def classify(question: str, store_context: dict | None = None) -> dict:
             "answer": format_store_context(store_context) if store_context else NO_DATA_ANSWER,
         }
 
-    # Sapaan ramah diterima, tapi tidak boleh menelan pertanyaan layanan ("halo berapa tarif cuci").
-    if GREETING_PATTERN.fullmatch(q.rstrip(" ?!.,")):
+    # Periksa seluruh pesan agar sapaan atau konfirmasi di awal tidak melewati domain gate.
+    short_message = q.rstrip(" ?!.,")
+    is_acknowledgment = short_message in ACKNOWLEDGMENTS
+    if is_acknowledgment or GREETING_PATTERN.fullmatch(short_message):
         return {
             "available": True,
             "in_domain": True,
-            "intent": "sapaan",
+            "intent": "tanggapan" if is_acknowledgment else "sapaan",
             "confidence": 1.0,
             "perlu_konfirmasi": False,
-            "answer": GREETING_ANSWER,
+            "answer": ACKNOWLEDGMENT_ANSWER if is_acknowledgment else GREETING_ANSWER,
         }
 
     # Lapis 1 domain gate: kata kunci domain laundry
@@ -488,8 +492,7 @@ def ask_assistant(req: AskRequest):
     if not result["in_domain"]:
         return result
 
-    # Sapaan dijawab lokal supaya kuota Gemini tidak terpakai untuk "halo".
-    if result["intent"] == "sapaan":
+    if result["intent"] in {"sapaan", "tanggapan"}:
         result["source"] = "lokal"
         return result
 

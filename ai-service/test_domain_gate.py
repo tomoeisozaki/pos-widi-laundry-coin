@@ -6,6 +6,7 @@ Jalankan: python test_domain_gate.py
 import csv
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 BASE_DIR = Path(__file__).resolve().parent
 HAS_MODEL = (BASE_DIR / "intent_model.joblib").exists()
@@ -148,6 +149,30 @@ class DomainGateTest(unittest.TestCase):
         result = classify("halo, berapa tarif cuci per mesin?")
         self.assertTrue(result["in_domain"])
         self.assertIn(result["intent"], KNOWLEDGE_BASE)
+
+    def test_acknowledgments_reply_locally_in_laundry_context(self):
+        from fastapi.testclient import TestClient
+
+        with TestClient(ai_main.app) as client, patch.object(ai_main, "ask_gemini") as gemini:
+            for question in ("oke", "Mantap!", "terima kasih."):
+                with self.subTest(question=question):
+                    response = client.post(
+                        "/ask",
+                        json={"question": question},
+                        headers={"X-Internal-Key": ai_main.INTERNAL_AI_KEY},
+                    )
+                    self.assertEqual(response.status_code, 200)
+                    result = response.json()
+                    self.assertEqual(result["intent"], "tanggapan")
+                    self.assertEqual(result["source"], "lokal")
+                    self.assertIn("Widi Laundry Coin Gatsu", result["answer"])
+            gemini.assert_not_called()
+
+    def test_acknowledgment_prefix_does_not_bypass_domain_gate(self):
+        for question in ("oke, siapa presiden Indonesia pertama?", "mantap, prediksi harga saham besok"):
+            with self.subTest(question=question):
+                self.assertEqual(classify(question)["intent"], "out_of_domain")
+        self.assertEqual(classify("oke, berapa tarif cuci per mesin?")["intent"], "harga_layanan")
 
     def test_analytics_uses_store_context_numbers(self):
         for question in ANALYTICS_QUESTIONS:
