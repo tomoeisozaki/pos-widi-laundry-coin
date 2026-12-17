@@ -1,13 +1,12 @@
 import { QRCodeSVG } from 'qrcode.react';
 import { BrandShirtIcon } from './Icons';
 import OrderBarcode from './OrderBarcode';
-import { formatDateIndo, formatRupiah, formatTimeIndo } from '../utils/format';
+import { addonQuantity, formatDateIndo, formatRupiah, formatTimeIndo, publicInvoiceUrl } from '../utils/format';
 
 export default function FormalInvoiceCard({ invoice, store = null, staff = null, className = '' }) {
   if (!invoice) return null;
 
-  const token = invoice.invoice_token || invoice.public_token || invoice.token || '';
-  const publicUrl = `${window.location.origin}/invoice/${token}`;
+  const publicUrl = publicInvoiceUrl(invoice);
   const kasirName = invoice.kasir_name || staff?.name || 'Kasir';
   const kasirCode = invoice.staff_code || (invoice.kasir_name ? '' : staff?.code) || '';
   const kasirDisplay = `${kasirName}${kasirCode ? ` (${kasirCode})` : ''}`;
@@ -23,26 +22,18 @@ export default function FormalInvoiceCard({ invoice, store = null, staff = null,
       subtotal: formatRupiah(invoice.biaya_layanan)
     }
   ];
-  if (invoice.sabun) {
+  for (const [addon, title] of [['sabun', 'Sabun cuci'], ['pelembut', 'Pelembut pakaian']]) {
+    const quantity = addonQuantity(invoice, addon);
+    if (quantity <= 0) continue;
+    const subtotal = invoice[`biaya_${addon}`];
     notaItems.push({
-      key: 'sabun',
+      key: addon,
       no: notaItems.length + 1,
-      title: 'Sabun cuci',
+      title,
       mode: 'Tambahan',
-      qty: `${invoice.jumlah_mesin} mesin`,
-      unit: `${formatRupiah(invoice.biaya_sabun / invoice.jumlah_mesin)} / mesin`,
-      subtotal: formatRupiah(invoice.biaya_sabun)
-    });
-  }
-  if (invoice.pelembut) {
-    notaItems.push({
-      key: 'pelembut',
-      no: notaItems.length + 1,
-      title: 'Pelembut pakaian',
-      mode: 'Tambahan',
-      qty: `${invoice.jumlah_mesin} mesin`,
-      unit: `${formatRupiah(invoice.biaya_pelembut / invoice.jumlah_mesin)} / mesin`,
-      subtotal: formatRupiah(invoice.biaya_pelembut)
+      qty: `${quantity} sachet`,
+      unit: `${formatRupiah(subtotal / quantity)} / sachet`,
+      subtotal: formatRupiah(subtotal)
     });
   }
   const emptyNotaRows = Math.max(0, 5 - notaItems.length);

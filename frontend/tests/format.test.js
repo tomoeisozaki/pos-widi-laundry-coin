@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildWhatsappMessage } from '../src/utils/format.js';
+import { buildWhatsappInvoiceMessage, buildWhatsappMessage } from '../src/utils/format.js';
 
 test('whatsapp message keeps core fields and includes the tokenized invoice link', () => {
   const message = buildWhatsappMessage(
@@ -44,4 +44,24 @@ test('whatsapp message prefers public_token or token when present', () => {
     payment_status: 'Lunas'
   });
   assert.match(message, /\/invoice\/pub999\n/);
+});
+
+test('electronic invoice draft uses actual sachet count and includes a tracking link', () => {
+  const message = buildWhatsappInvoiceMessage({
+    no_order: 'WLG-TEST-001', invoice_token: 'nota-1', customer_name: 'Pelanggan Demo',
+    customer_phone: '080000000000', created_at: '2026-12-17T10:00:00Z',
+    estimated_ready_at: '2026-12-17T12:00:00Z', status: 'Diterima',
+    layanan: 'Kering + Turunin', jumlah_mesin: 2, jumlah_koin: 2,
+    harga_per_mesin: 15000, biaya_layanan: 30000,
+    sabun_qty: 3, biaya_sabun: 6000, pelembut_qty: 0,
+    total: 36000, metode_bayar: 'QRIS', payment_status: 'Lunas'
+  }, { name: 'Widi Laundry Coin Gatsu', terms: 'Bawa nota saat mengambil cucian.' });
+  assert.match(message, /NOTA ELEKTRONIK/);
+  assert.match(message, /Kering \+ Turunin · 2 mesin · 2 koin/);
+  assert.match(message, /Sabun · 3 sachet\n  @ Rp 2\.000\/sachet · Rp 6\.000/);
+  assert.doesNotMatch(message, /Pelembut|080000000000/);
+  assert.match(message, /Total tagihan: Rp 36\.000/);
+  assert.match(message, /Sisa tagihan: Rp 0/);
+  assert.match(message, /Syarat dan ketentuan/);
+  assert.match(message, /\/invoice\/nota-1/);
 });

@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { QRCodeCanvas } from 'qrcode.react';
 import { Alert, Col, Container, Form, Row, Spinner } from 'react-bootstrap';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { api } from '../api/client';
@@ -6,11 +7,13 @@ import FormalInvoiceCard from '../components/FormalInvoiceCard';
 import { PrinterIcon, WhatsAppIcon } from '../components/Icons';
 import { filterInvoices } from '../utils/invoiceSearch';
 import {
-  buildWhatsappMessage,
+  addonQuantity,
+  buildWhatsappInvoiceMessage,
   formatDateIndo,
   formatRupiah,
   formatTimeIndo,
-  normalizeWaPhone
+  normalizeWaPhone,
+  publicInvoiceUrl
 } from '../utils/format';
 
 const PRINT_BODY_CLASSES = ['print-receipt', 'print-invoice'];
@@ -80,6 +83,7 @@ export default function InvoicePage({ isPublicView = false, staff = null }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [paying, setPaying] = useState(false);
+  const qrCanvas = useRef(null);
 
   useEffect(() => {
     let active = true;
@@ -291,8 +295,11 @@ export default function InvoicePage({ isPublicView = false, staff = null }) {
     }
 
     const waPhone = !isPublicView ? normalizeWaPhone(invoice.customer_phone) : '';
-    const waMessage = buildWhatsappMessage(invoice, store?.shortName || 'Widi Laundry Coin');
+    const waMessage = buildWhatsappInvoiceMessage(invoice, store);
     const waHref = waPhone ? `https://wa.me/${waPhone}?text=${encodeURIComponent(waMessage)}` : '';
+    const qrUrl = publicInvoiceUrl(invoice);
+    const sabunQty = addonQuantity(invoice, 'sabun');
+    const pelembutQty = addonQuantity(invoice, 'pelembut');
     const kasirName = invoice.kasir_name || staff?.name || 'Kasir';
     const kasirCode = invoice.staff_code || (invoice.kasir_name ? '' : staff?.code) || '';
 
@@ -348,6 +355,25 @@ export default function InvoicePage({ isPublicView = false, staff = null }) {
                         <WhatsAppIcon size={18} />
                         <span>No. WA tidak disimpan (tanpa persetujuan)</span>
                       </button>
+                    )}
+
+                    {qrUrl && (
+                      <>
+                        <QRCodeCanvas ref={qrCanvas} value={qrUrl} size={256} marginSize={4} level="M" hidden />
+                        <button
+                          type="button"
+                          className="btn-widi-outline w-100"
+                          onClick={() => {
+                            if (!qrCanvas.current) return;
+                            const download = document.createElement('a');
+                            download.href = qrCanvas.current.toDataURL('image/png');
+                            download.download = `QR-${invoice.no_order}.png`;
+                            download.click();
+                          }}
+                        >
+                          Unduh QR Lacak (PNG)
+                        </button>
+                      </>
                     )}
 
                     <button
@@ -434,15 +460,15 @@ export default function InvoicePage({ isPublicView = false, staff = null }) {
                       {invoice.berat_kg}kg / {invoice.jumlah_mesin} mesin / {invoice.jumlah_koin} koin
                     </div>
                     <div>Menuju mesin #{(invoice.machine_numbers || [1]).join(', #')}</div>
-                    {invoice.sabun && (
+                    {sabunQty > 0 && (
                       <div className="d-flex justify-content-between">
-                        <span>Sabun</span>
+                        <span>Sabun ({sabunQty} sachet)</span>
                         <span>{formatRupiah(invoice.biaya_sabun)}</span>
                       </div>
                     )}
-                    {invoice.pelembut && (
+                    {pelembutQty > 0 && (
                       <div className="d-flex justify-content-between">
-                        <span>Pelembut</span>
+                        <span>Pelembut ({pelembutQty} sachet)</span>
                         <span>{formatRupiah(invoice.biaya_pelembut)}</span>
                       </div>
                     )}
@@ -486,15 +512,15 @@ export default function InvoicePage({ isPublicView = false, staff = null }) {
             <span>Layanan</span>
             <span>{formatRupiah(invoice.biaya_layanan)}</span>
           </div>
-          {invoice.sabun && (
+          {sabunQty > 0 && (
             <div className="d-flex justify-content-between">
-              <span>Sabun</span>
+              <span>Sabun ({sabunQty} sachet)</span>
               <span>{formatRupiah(invoice.biaya_sabun)}</span>
             </div>
           )}
-          {invoice.pelembut && (
+          {pelembutQty > 0 && (
             <div className="d-flex justify-content-between">
-              <span>Pelembut</span>
+              <span>Pelembut ({pelembutQty} sachet)</span>
               <span>{formatRupiah(invoice.biaya_pelembut)}</span>
             </div>
           )}

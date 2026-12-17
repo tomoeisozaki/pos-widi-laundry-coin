@@ -146,6 +146,9 @@ def buat_markdown(data: dict) -> str:
              f"Dibuat otomatis dari spreadsheet oleh `konversi_intent.py` pada {data['_meta']['dibuat']}. "
              "Jangan diedit langsung: ubah spreadsheet, lalu jalankan ulang skripnya.", "",
              f"Sumber utama: [Daftar Intent Asisten Widi Laundry Coin Gatsu (Google Sheets)]({LINK_SPREADSHEET})", "",
+             "Aturan kasir terkini untuk tarif, pilihan jasa Turunin, dan bahan tambahan dicatat di "
+             "[Panduan Petugas](PANDUAN_PETUGAS.md#3-pilih-layanan-bahan-tambahan-dan-mode-pengerjaan). "
+             "AI service memakai aturan ini melalui `ai-service/dataset_intent.json` saat menjawab tiga topik tersebut.", "",
              f"Total {data['_meta']['jumlah_intent']} intent. Status `asumsi_tim` = jawaban belum dikonfirmasi PIC.", "",
              "**Aturan untuk AI Service:** intent dengan `perlu_konfirmasi = ya` tidak boleh dijawab sebagai "
              "kepastian ke pelanggan. Tambahkan kalimat seperti \"mohon dipastikan ke petugas\", atau alihkan "

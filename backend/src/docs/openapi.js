@@ -116,7 +116,7 @@ export const openapiSpec = {
           customer_segment: {
             type: 'string',
             enum: ['Keluarga pasien', 'Ibu rumah tangga', 'Anak kos'],
-            default: 'Keluarga pasien'
+            description: 'Opsional. Jika kosong, gunakan segmen pelanggan yang sudah tersimpan.'
           },
           consent: { type: 'boolean', default: false },
           berat_kg: { type: 'number', exclusiveMinimum: 0, maximum: 100, example: 9 },
@@ -124,6 +124,9 @@ export const openapiSpec = {
           layanan: { type: 'string', example: 'Cuci + Kering + Turunin' },
           sabun: { type: 'boolean', default: false },
           pelembut: { type: 'boolean', default: false },
+          sabun_qty: { type: 'integer', minimum: 0, description: 'Jumlah sachet sabun. Jika dikirim, menggantikan `sabun`.' },
+          pelembut_qty: { type: 'integer', minimum: 0, description: 'Jumlah sachet pelembut. Jika dikirim, menggantikan `pelembut`.' },
+          jasa_turunin: { type: 'boolean', default: false, description: 'Tambahkan jasa Turunin untuk `cuci` atau `kering`.' },
           metode_bayar: { type: 'string', enum: ['Tunai', 'QRIS', 'Bayar nanti'], default: 'Tunai' },
           sterile_confirmed: { type: 'boolean', default: true },
           kasir_name: { type: 'string', maxLength: 40, default: 'Dewi' },
@@ -146,6 +149,8 @@ export const openapiSpec = {
           layanan: { type: 'string', example: 'Cuci + Kering + Turunin' },
           jumlah_mesin: { type: 'integer', example: 2 },
           jumlah_koin: { type: 'integer', example: 4 },
+          sabun_qty: { type: 'integer', nullable: true, example: 2 },
+          pelembut_qty: { type: 'integer', nullable: true, example: 0 },
           total: { type: 'integer', example: 50000 },
           metode_bayar: { type: 'string', enum: ['Tunai', 'QRIS', 'Bayar nanti'] },
           payment_status: { type: 'string', enum: ['Lunas', 'Belum bayar'] },
@@ -410,6 +415,7 @@ export const openapiSpec = {
                   capacityKg: { type: 'integer', example: 8 },
                   coinValue: { type: 'integer', example: 10000 },
                   addons: { type: 'object' },
+                  turuninFee: { type: 'integer', description: 'Biaya tambahan jasa Turunin per mesin.', example: 5000 },
                   hours: { type: 'object' },
                   machines: { type: 'object' },
                   storageLimitDays: { type: 'integer' },

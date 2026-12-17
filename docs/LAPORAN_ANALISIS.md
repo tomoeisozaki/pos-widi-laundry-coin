@@ -118,7 +118,7 @@ Dataset yang direview di PR #9 berisi 1.060 kalimat sintetis dan 21 intent. Bagi
 
 Logistic Regression dipilih berdasarkan cross-validation pada bagian latih. Artefak `ai-service/intent_model.joblib` dibuat dari bagian latih dan menyimpan nilai macro-F1 uji yang ditampilkan di `GET /health`.
 
-`test_domain_gate.py` lulus 14 tes. Seluruh 12 pertanyaan di `ai-service/data/luar_topik_uji.csv` ditolak pada pengujian domain gate. Set itu disimpan terpisah dari data pelatihan. Karena 204 dari 213 contoh test intent berasal dari draf AI, skor di atas mengukur performa pada data sintetis dan dapat berbeda saat asisten dipakai petugas.
+Pada pengujian ulang 17 Desember 2026, `test_domain_gate.py` lulus 16 tes. Seluruh 12 pertanyaan di `ai-service/data/luar_topik_uji.csv` ditolak pada pengujian domain gate. Set itu disimpan terpisah dari data pelatihan. Karena 204 dari 213 contoh test intent berasal dari draf AI, skor di atas mengukur performa pada data sintetis dan dapat berbeda saat asisten dipakai petugas.
 
 ## 4. Evaluasi forecast jumlah order 7 hari
 

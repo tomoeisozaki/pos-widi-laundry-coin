@@ -182,6 +182,46 @@ describe('Widi Laundry POS API (T01-T08)', () => {
     assert.ok(csvText.includes(createdOrder.no_order));
   });
 
+  it('keeps sachet counts independent of machine count on a Kering + Turunin order', async () => {
+    const postOrder = (body) => fetch(`${baseUrl}/orders`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    const dryOrder = { service_id: 'kering', berat_kg: 8.01, jasa_turunin: true, sabun_qty: 3, pelembut_qty: 1 };
+    assert.equal((await postOrder({ ...dryOrder, sabun_qty: 1.5 })).status, 400);
+    const response = await postOrder(dryOrder);
+    assert.equal(response.status, 201);
+    const { data: order } = await response.json();
+    assert.equal(order.layanan, 'Kering + Turunin');
+    assert.equal(order.customer_segment, null);
+    assert.equal(order.jumlah_mesin, 2);
+    assert.equal(order.jumlah_koin, 2);
+    assert.equal(order.biaya_sabun, 6000);
+    assert.equal(order.biaya_pelembut, 2000);
+    assert.equal(order.total, 38000);
+    assert.deepEqual(order.status_pipeline, ['Diterima', 'Dikeringkan', 'Siap diambil', 'Sudah diambil']);
+    const next = await fetch(`${baseUrl}/orders/${order.id}/status`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status: 'Dikeringkan' })
+    });
+    assert.equal(next.status, 200);
+    const invoice = await fetch(`${baseUrl}/invoices/${order.invoice_token}`);
+    assert.equal(invoice.status, 200);
+    const { data } = await invoice.json();
+    assert.equal(data.invoice.sabun_qty, 3);
+    assert.equal(data.invoice.pelembut_qty, 1);
+
+    const washOrder = await postOrder({ service_id: 'cuci', berat_kg: 8, jasa_turunin: true, sabun: true });
+    assert.equal(washOrder.status, 201);
+    const { data: wash } = await washOrder.json();
+    assert.equal(wash.jumlah_mesin, 1);
+    assert.equal(wash.jumlah_koin, 1);
+    assert.equal(wash.total, 17000);
+    assert.deepEqual(wash.status_pipeline, ['Diterima', 'Dicuci', 'Siap diambil', 'Sudah diambil']);
+  });
+
   it('T07: rejects wrong owner PIN, updates service price and adds staff with valid PIN', async () => {
     const badPin = await fetch(`${baseUrl}/settings/services`, {
       method: 'PUT',
@@ -630,6 +670,18 @@ describe('Widi Laundry POS API (T01-T08)', () => {
       // Dev: localhost boleh, domain publik asing tidak mendapat header CORS.
       assert.equal((await preflight('http://localhost:5173')).headers.get('access-control-allow-origin'), 'http://localhost:5173');
       assert.equal((await preflight('https://jahat.example')).headers.get('access-control-allow-origin'), null);
+
+      const statusPreflight = await fetch(`${limitBase}/orders/order-uji/status`, {
+        method: 'OPTIONS',
+        headers: {
+          Origin: 'http://localhost:5173',
+          'Access-Control-Request-Method': 'PATCH',
+          'Access-Control-Request-Headers': 'authorization,content-type'
+        }
+      });
+      assert.equal(statusPreflight.status, 204);
+      assert.ok(statusPreflight.headers.get('access-control-allow-methods').split(',').includes('PATCH'));
+      assert.match(statusPreflight.headers.get('access-control-allow-headers'), /authorization/i);
 
       // Preflight juga memakan kuota, jadi cari 429 dengan beberapa request tambahan.
       let blocked = null;

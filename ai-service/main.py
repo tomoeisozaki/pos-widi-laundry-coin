@@ -82,7 +82,11 @@ INTENTS = INTENTS_DATA["intents"]
 with open(BASE_DIR / "dataset_intent.json", "r", encoding="utf-8") as f:
     _DATASET_KB = json.load(f)["knowledge_base"]
 
-# Jawaban utama dari data/intents.json; lacak nota & SOP kasir tetap dari basis pengetahuan lama.
+# Aturan transaksi terkini berlaku juga saat Gemini menyusun jawaban baku.
+INTENTS["harga_layanan"]["jawaban"] = _DATASET_KB["tarif"]
+INTENTS["jenis_layanan"]["jawaban"] = _DATASET_KB["jenis_layanan"]
+INTENTS["bahan_tambahan"]["jawaban"] = _DATASET_KB["bahan_tambahan"]
+
 KNOWLEDGE_BASE = {name: item["jawaban"] for name, item in INTENTS.items()}
 KNOWLEDGE_BASE.update({
     "lacak_nota": _DATASET_KB["lacak_nota"],

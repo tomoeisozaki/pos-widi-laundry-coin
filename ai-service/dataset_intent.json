@@ -1,6 +1,8 @@
 {
   "knowledge_base": {
-    "tarif": "Tarif Widi Laundry Coin Gatsu (per mesin, maksimal 8 kg): Cuci Rp10.000, Kering Rp10.000, Cuci + Kering Rp20.000. Jasa petugas: +Rp5.000/mesin untuk turunin dan +Rp10.000/mesin untuk lipat. Sabun atau pelembut Rp2.000/mesin.",
+    "tarif": "Tarif bawaan Widi Laundry Coin Gatsu per mesin (maksimal 8 kg): Cuci Rp10.000, Kering Rp10.000, Cuci + Kering Rp20.000. Jasa Turunin tersedia pada ketiga layanan, tambah Rp5.000 per mesin. Jasa Lipat untuk Cuci + Kering tambah Rp10.000 per mesin.",
+    "jenis_layanan": "Self-service berarti pelanggan menjalankan mesin sendiri. Jasa petugas tersedia untuk Cuci, Kering, dan Cuci + Kering dengan pilihan Turunin. Jasa Lipat tersedia untuk Cuci + Kering.",
+    "bahan_tambahan": "Tarif bawaan sabun dan pelembut masing-masing Rp2.000 per sachet. Tagihan mengikuti jumlah sachet yang dibeli. Pelanggan boleh membawa sendiri.",
     "jam_buka": "Widi Laundry Coin Gatsu buka setiap hari pukul 07.00 - 21.00 WITA. Lokasi: Jl. Gatot Subroto, Denpasar (depan RS Puri Bunda).",
     "kapasitas_mesin": "Kapasitas maksimal adalah 8 kg per mesin. Jika berat cucian 9 kg, sistem otomatis menghitung 2 mesin.",
     "estimasi_waktu": "Proses cuci membutuhkan waktu sekitar 35-45 menit dan pengeringan sekitar 40-45 menit. Layanan jasa petugas sekitar 2 jam. Anda akan menerima pesan WhatsApp saat status 'Siap diambil'.",

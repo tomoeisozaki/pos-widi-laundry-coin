@@ -556,7 +556,7 @@ export default function PengaturanPage() {
                 ))}
                 <Col sm={6}>
                   <Form.Group controlId="price-sabun">
-                    <Form.Label className="small fw-semibold">Sabun (per mesin)</Form.Label>
+                    <Form.Label className="small fw-semibold">Sabun (per sachet)</Form.Label>
                     <Form.Control
                       type="number"
                       min="0"
@@ -569,7 +569,7 @@ export default function PengaturanPage() {
                 </Col>
                 <Col sm={6}>
                   <Form.Group controlId="price-pelembut">
-                    <Form.Label className="small fw-semibold">Pelembut (per mesin)</Form.Label>
+                    <Form.Label className="small fw-semibold">Pelembut (per sachet)</Form.Label>
                     <Form.Control
                       type="number"
                       min="0"
