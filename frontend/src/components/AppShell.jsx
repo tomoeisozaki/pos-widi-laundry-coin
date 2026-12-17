@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Container, Modal } from 'react-bootstrap';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { BrandShirtIcon, ChartBarIcon, MenuIcon, ReceiptIcon, WasherIcon } from './Icons';
+import FloatingAIChat from './FloatingAIChat';
 import { homeForRole } from '../lib/authRole';
 
 const NAV_BY_ROLE = {
@@ -13,7 +14,6 @@ const NAV_BY_ROLE = {
   owner: [
     { to: '/laporan', label: 'Laporan', icon: ChartBarIcon },
     { to: '/pelanggan', label: 'Pelanggan' },
-    { to: '/asisten', label: 'Asisten AI' },
     { to: '/pengaturan', label: 'Pengaturan' }
   ]
 };
@@ -165,6 +165,7 @@ export default function AppShell({ user, onLogout, staff, children }) {
           {children}
         </Container>
       </main>
+      <FloatingAIChat />
 
       <footer className="py-3 px-3 px-md-4 no-print" style={{ color: 'var(--text-muted)', fontSize: '0.82rem' }}>
         <Container fluid="xl">

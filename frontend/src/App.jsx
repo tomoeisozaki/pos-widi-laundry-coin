@@ -6,7 +6,6 @@ import { homeForRole, resolveRole } from './lib/authRole';
 import { clearActiveStaff, readActiveStaff, saveActiveStaff } from './lib/activeStaff';
 import AppShell from './components/AppShell';
 import ProtectedRoute from './components/ProtectedRoute';
-import AsistenAIPage from './pages/AsistenAIPage';
 import InvoicePage from './pages/InvoicePage';
 import KasirPage from './pages/KasirPage';
 import LaporanPage from './pages/LaporanPage';
@@ -227,15 +226,8 @@ export default function App() {
             </ProtectedRoute>
           }
         />
-        <Route
-          path="/asisten"
-          element={
-            <ProtectedRoute session={session} authLoading={authLoading} onLogout={handleLogout} staff={staff} allow={OWNER_ONLY}>
-              <AsistenAIPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route path="/asisten-ai" element={<Navigate to="/asisten" replace />} />
+        <Route path="/asisten" element={<Navigate to={home} replace />} />
+        <Route path="/asisten-ai" element={<Navigate to={home} replace />} />
 
         <Route path="*" element={<Navigate to={session?.user ? home : '/login'} replace />} />
       </Routes>

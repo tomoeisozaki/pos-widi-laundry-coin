@@ -185,3 +185,20 @@ export function MenuIcon({ size = 20 }) {
     </svg>
   );
 }
+
+export function RobotChatIcon({ size = 26 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M12 3C7.03 3 3 6.58 3 11C3 13.08 3.9 14.97 5.38 16.38L4.5 20.5L8.77 18.88C9.8 19.22 10.88 19.4 12 19.4C16.97 19.4 21 15.82 21 11.4C21 6.98 16.97 3 12 3Z"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinejoin="round"
+      />
+      <rect x="8.2" y="8.2" width="7.6" height="5.6" rx="1.6" stroke="currentColor" strokeWidth="1.5" />
+      <circle cx="10.4" cy="11" r="0.85" fill="currentColor" />
+      <circle cx="13.6" cy="11" r="0.85" fill="currentColor" />
+      <line x1="12" y1="6.3" x2="12" y2="8.2" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+    </svg>
+  );
+}
