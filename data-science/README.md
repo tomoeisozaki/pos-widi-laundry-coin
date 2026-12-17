@@ -1,6 +1,6 @@
 # Data Science — DS
 
-Generator data transaksi sintetis (120 hari, seed terdokumentasi), EDA, dashboard Streamlit, dan forecast jumlah order 7 hari (Linear Regression vs baseline rata-rata 7 hari, metrik MAE).
+Generator data transaksi sintetis (120 hari, seed terdokumentasi), EDA, kamus data (`KAMUS_DATA.md`), dashboard Streamlit, dan forecast jumlah order 7 hari (Linear Regression dengan vs tanpa fitur hari dalam seminggu vs baseline rata-rata 7 hari, metrik MAE).
 
 ```bash
 python -m venv .venv
@@ -21,7 +21,8 @@ Buka `http://localhost:8501`. Semua data di folder ini **sintetis** dan dashboar
 - Filter rentang tanggal dan filter jenis layanan di sidebar, plus validasi bila tanggal awal melebihi tanggal akhir.
 - KPI total order, pendapatan, dan pemakaian mesin — semua diberi label sintetis.
 - Tren order harian dan tabel layanan terlaris.
-- **Forecast 7 hari.** Dashboard memakai `forecast/forecast_order.py` untuk membandingkan Linear Regression (tren dan hari dalam seminggu) dengan baseline rata-rata 7 hari. MAE dihitung dari blok uji berjalan. Hasil prediksi ditampilkan dalam tabel dan grafik.
+- **Forecast 7 hari.** Dashboard memakai `forecast/forecast_order.py` untuk membandingkan Linear Regression (dengan vs tanpa fitur hari dalam seminggu pada split waktu yang sama) serta baseline rata-rata 7 hari. MAE dihitung dari blok uji berjalan, beserta selisih MAE pengaruh fitur hari. Hasil prediksi ditampilkan dalam tabel dan grafik.
+- **Kamus data (`KAMUS_DATA.md`).** Dokumentasi lengkap 23 kolom transaksi sintetis, dataset intent (`ai-service/data/`), dan file keluaran forecast (`forecast/`).
 
 ## Embed di frontend (iframe)
 

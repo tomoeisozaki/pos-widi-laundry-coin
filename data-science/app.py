@@ -136,17 +136,20 @@ else:
     hari_latih = min(HARI_LATIH, len(harian) - HORIZON)
     hasil_uji = evaluasi(harian, hari_latih)
     mae_lr = mean_absolute_error(hasil_uji["aktual"], hasil_uji["linear_regression"])
+    mae_lr_tanpa_hari = mean_absolute_error(hasil_uji["aktual"], hasil_uji["linear_regression_tanpa_hari"])
     mae_base = mean_absolute_error(hasil_uji["aktual"], hasil_uji["baseline_7hari"])
 
-    m1, m2, m3 = st.columns(3)
-    m1.metric("MAE Linear Regression", f"{mae_lr:.2f} order/hari")
-    m2.metric("MAE Baseline Rata-Rata 7 Hari", f"{mae_base:.2f} order/hari")
-    selisih = mae_base - mae_lr
-    m3.metric("Selisih MAE (Baseline - LR)", f"{selisih:+.2f}")
+    m1, m2, m3, m4 = st.columns(4)
+    m1.metric("MAE Linear Regression (+ Hari)", f"{mae_lr:.2f} order/hari")
+    m2.metric("MAE Linear Regression (Tanpa Hari)", f"{mae_lr_tanpa_hari:.2f} order/hari")
+    m3.metric("MAE Baseline Rata-Rata 7 Hari", f"{mae_base:.2f} order/hari")
+    pengaruh_hari = mae_lr_tanpa_hari - mae_lr
+    m4.metric("Pengaruh Fitur Hari (Penurunan MAE)", f"{pengaruh_hari:+.2f} order/hari")
     st.caption(
         "MAE = rata-rata selisih absolut antara prediksi dan aktual (order/hari); semakin kecil semakin baik. "
-        f"Evaluasi dimulai setelah {hari_latih} hari latih dan berjalan per blok {HORIZON} hari. "
-        "Setiap blok memakai data sebelum tanggal prediksi."
+        "Pengaruh fitur hari mengukur selisih MAE tanpa fitur hari dikurangi MAE dengan fitur hari pada split waktu yang sama "
+        f"(positif berarti fitur hari memperbaiki prediksi). Evaluasi dimulai setelah {hari_latih} hari latih "
+        f"dan berjalan per blok {HORIZON} hari; setiap blok hanya memakai data sebelum tanggal prediksi."
     )
 
     depan = forecast_ke_depan(harian)

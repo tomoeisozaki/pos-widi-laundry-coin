@@ -10,6 +10,8 @@ from pathlib import Path
 import pandas as pd
 from streamlit.testing.v1 import AppTest
 
+from forecast.forecast_order import evaluasi, order_harian
+
 BASE_DIR = Path(__file__).resolve().parent
 APP_PATH = BASE_DIR / "app.py"
 CSV_PATH = BASE_DIR / "data" / "transaksi_sintetis.csv"
@@ -25,8 +27,14 @@ def main():
     assert "DATA SINTETIS" in warnings, warnings
 
     labels = [m.label for m in app.metric]
-    assert any("MAE Linear Regression" in label for label in labels), labels
+    assert any("MAE Linear Regression (+ Hari)" in label for label in labels), labels
+    assert any("MAE Linear Regression (Tanpa Hari)" in label for label in labels), labels
     assert any("MAE Baseline" in label for label in labels), labels
+    assert any("Pengaruh Fitur Hari" in label for label in labels), labels
+
+    uji = evaluasi(order_harian())
+    assert {"tanggal", "aktual", "baseline_7hari", "linear_regression_tanpa_hari", "linear_regression"} <= set(uji.columns)
+    assert len(uji) == 30 and not uji["linear_regression_tanpa_hari"].equals(uji["linear_regression"])
     print("OK: dashboard berjalan tanpa exception/error.")
 
     # Simulasi CSV tanpa kolom wajib -> harus muncul pesan kolom yang kurang

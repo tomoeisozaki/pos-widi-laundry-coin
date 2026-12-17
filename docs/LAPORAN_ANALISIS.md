@@ -16,7 +16,7 @@
 | Validasi data | **15/15 aturan bisnis LULUS** |
 | Model intent terpilih | Logistic Regression, **macro-F1 uji sintetis 0,6302** (ComplementNB 0,6111) |
 | Domain gate | **12/12 pertanyaan luar topik pada set review ditolak** |
-| Forecast order | MAE Linear Regression **4,33** dan baseline rata-rata 7 hari **4,10** order/hari |
+| Forecast order | MAE Linear Regression (+ hari) **4,33**, LR tanpa hari **4,56**, baseline rata-rata 7 hari **4,10** order/hari (fitur hari menurunkan MAE **0,23**) |
 
 Kesimpulan singkat: data sintetis konsisten dan siap dipakai untuk demonstrasi. Model intent layak dipakai dengan gate dua lapis. Untuk forecast 7 hari, baseline rata-rata 7 hari lebih akurat daripada Linear Regression pada data ini karena pola order mingguan yang kuat; angka ini ditampilkan apa adanya di dashboard.
 
@@ -122,14 +122,15 @@ Logistic Regression dipilih berdasarkan cross-validation pada bagian latih. Arte
 
 ## 4. Evaluasi forecast jumlah order 7 hari
 
-Jumlah order harian dihitung dari 120 hari data transaksi sintetis. Evaluasi dimulai setelah 90 hari latih, berjalan per blok 7 hari, dan hanya memakai data sebelum blok yang diprediksi. Linear Regression memakai tren dan hari dalam seminggu. Baseline memakai rata-rata order 7 hari terakhir. Dashboard menggunakan fungsi evaluasi yang sama.
+Jumlah order harian dihitung dari 120 hari data transaksi sintetis. Evaluasi dimulai setelah 90 hari latih, berjalan per blok 7 hari, dan hanya memakai data sebelum blok yang diprediksi. Untuk mengukur pengaruh fitur hari dalam seminggu pada split waktu yang sama, Linear Regression diuji dalam dua varian (dengan dan tanpa fitur hari) dan dibandingkan dengan baseline rata-rata order 7 hari terakhir. Dashboard menggunakan fungsi evaluasi yang sama.
 
 | Model | MAE (order/hari) |
 |---|---:|
-| Linear Regression | 4,33 |
+| Linear Regression (tanpa hari, hanya tren) | 4,56 |
+| Linear Regression (tren + hari dalam seminggu) | 4,33 |
 | Baseline rata-rata 7 hari | **4,10** |
 
-Baseline memiliki MAE yang lebih rendah pada data sintetis ini. Prediksi tujuh hari dari Linear Regression tersedia bersama [grafik forecast](../data-science/forecast/grafik_forecast.png) dan [tabel hasil evaluasi](../data-science/forecast/hasil_evaluasi.csv).
+Penambahan fitur hari dalam seminggu menurunkan MAE Linear Regression sebesar **0,23 order/hari** (dari 4,56 menjadi 4,33) pada split waktu yang sama. Namun, baseline rata-rata 7 hari tetap memiliki MAE terendah (4,10) pada data sintetis ini. Prediksi tujuh hari dari Linear Regression tersedia bersama [grafik forecast](../data-science/forecast/grafik_forecast.png) dan [tabel hasil evaluasi](../data-science/forecast/hasil_evaluasi.csv).
 
 ## 5. Keterbatasan umum
 
