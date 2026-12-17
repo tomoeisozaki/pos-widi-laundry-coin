@@ -39,6 +39,11 @@
 
 ## Contoh: `POST /orders`
 
+- Kirim `sabun_qty` dan `pelembut_qty` sebagai jumlah sachet bilangan bulat. `0` berarti pelanggan membawa sendiri. Klien lama yang hanya mengirim `sabun` atau `pelembut` sebagai boolean tetap memakai perhitungan per mesin.
+- Untuk jasa Turunin pada layanan tunggal, kirim `service_id` bernilai `cuci` atau `kering` dan `jasa_turunin: true`. Untuk Cuci + Kering + Turunin, gunakan `service_id: "cuci-kering-turunin"`. Biaya jasanya mengikuti selisih harga kedua paket gabungan di katalog (`turuninFee` di `GET /services`).
+- Jika `customer_segment` dihilangkan, order memakai segmen pelanggan terdaftar bila tersedia. Pelanggan tanpa segmen dapat menyimpan order dengan `customer_segment: null`.
+- Form Kasir menampilkan Tunai dan QRIS. API masih menerima `Bayar nanti` untuk klien lama. Nota lama dapat dilunasi lewat endpoint pembayaran.
+
 Request:
 
 ```json
@@ -50,8 +55,8 @@ Request:
   "consent": true,
   "berat_kg": 9,
   "service_id": "cuci-kering-turunin",
-  "sabun": false,
-  "pelembut": false,
+  "sabun_qty": 0,
+  "pelembut_qty": 0,
   "metode_bayar": "QRIS",
   "sterile_confirmed": true,
   "kasir_name": "Dewi",
@@ -82,6 +87,8 @@ Response (`201 Created`):
     "service_id": "cuci-kering-turunin",
     "sabun": false,
     "pelembut": false,
+    "sabun_qty": 0,
+    "pelembut_qty": 0,
     "jumlah_mesin": 2,
     "jumlah_koin": 4,
     "harga_per_mesin": 25000,

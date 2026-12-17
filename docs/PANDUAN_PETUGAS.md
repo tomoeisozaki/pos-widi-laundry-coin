@@ -25,14 +25,15 @@ Buka menu **Kasir** (`/kasir`, judul “Order Baru”). Form dibagi menjadi enam
 
 ### 1. Data pelanggan
 
-- Untuk pelanggan lama, ketik nama atau nomor WhatsApp di **Cari pelanggan lama**; data nama, nomor, dan segmen terisi otomatis.
-- Untuk pelanggan baru, isi **No. WhatsApp**, **Nama pelanggan**, dan **Segmen** (Keluarga pasien / Ibu rumah tangga / Anak kos).
+- Untuk pelanggan lama, ketik nama atau nomor WhatsApp di **Cari pelanggan lama**. Nama dan nomor terisi otomatis.
+- Untuk pelanggan baru, isi nama dan nomor WhatsApp sesuai kebutuhan. Owner dapat mengelola segmen untuk keperluan analisis di menu **Pelanggan**.
 - Centang **persetujuan penyimpanan nomor HP** hanya jika pelanggan setuju. Tanpa centang, nomor tidak disimpan dan tombol kirim WhatsApp tidak tersedia. Ini aturan privasi, bukan pilihan opsional.
 
 ### 2. Timbang cucian
 
 - Masukkan berat di kolom **Berat cucian (kg)**, atau pakai tombol **− / +** (kelipatan 0,5 kg).
 - Sistem otomatis menghitung jumlah mesin dengan aturan **maksimal 8 kg per mesin**.
+- Sebelum memilih layanan, kotak timbang menampilkan perkiraan koin untuk setiap pilihan. Tepat 8 kg memakai satu mesin. Berat di atas 8 kg sampai 16 kg memakai dua mesin.
 - Berat kosong, nol, atau negatif ditolak.
 - Ringkasan di kanan menampilkan berat, jumlah mesin, jumlah koin, dan total.
 
@@ -40,9 +41,9 @@ Contoh pembagian mesin:
 
 | Berat cucian | Jumlah mesin | Koin Cuci + Kering (2 koin/mesin) |
 |---|---|---|
-| 1–8 kg | 1 mesin | 2 koin |
-| 9–16 kg | 2 mesin | 4 koin |
-| 17–24 kg | 3 mesin | 6 koin |
+| Lebih dari 0 sampai 8 kg | 1 mesin | 2 koin |
+| Lebih dari 8 sampai 16 kg | 2 mesin | 4 koin |
+| Lebih dari 16 sampai 24 kg | 3 mesin | 6 koin |
 
 Berat 9 kg selalu dihitung **2 mesin**, bukan 1 mesin.
 
@@ -51,9 +52,9 @@ Berat 9 kg selalu dihitung **2 mesin**, bukan 1 mesin.
 - **Layanan koin**: Cuci, Cuci + Kering, atau Kering.
 - **Mode pengerjaan**:
   - **Self service** — pelanggan mengerjakan sendiri di mesin, tanpa biaya jasa.
-  - **Jasa + Turunin** — petugas memindahkan cucian, tambah **Rp5.000/mesin**.
+  - **Jasa + Turunin** — petugas menangani cucian sesuai layanan yang dipilih. Tersedia untuk Cuci, Kering, atau Cuci + Kering dengan biaya bawaan **Rp5.000/mesin**.
   - **Jasa + Lipat** — petugas mencuci, mengeringkan, dan melipat, tambah **Rp10.000/mesin**.
-- **Sabun / pelembut**: klik untuk membeli (+Rp2.000/mesin) atau biarkan “Bawa sendiri” (Rp0).
+- Pilih **Beli** pada sabun atau pelembut untuk mulai dari satu sachet. Ubah jumlahnya sesuai kebutuhan dengan harga bawaan **Rp2.000 per sachet**. Pilih **Bawa sendiri** untuk Rp0.
 
 Tarif default yang dipakai aplikasi:
 
@@ -62,15 +63,16 @@ Tarif default yang dipakai aplikasi:
 | Cuci | Rp10.000 |
 | Kering | Rp10.000 |
 | Cuci + Kering | Rp20.000 |
+| Cuci + Turunin | Rp15.000 |
+| Kering + Turunin | Rp15.000 |
 | Cuci + Kering + Turunin | Rp25.000 |
 | Cuci + Kering + Lipat | Rp30.000 |
-| Sabun / pelembut | Rp2.000 per mesin |
 
 Contoh: 9 kg, Cuci + Kering + Turunin, tanpa sabun/pelembut → 2 mesin × Rp25.000 = **Rp50.000**.
 
 ### 4. Pilih metode bayar
 
-Pilih **Tunai**, **QRIS**, atau **Bayar nanti**. Jika “Bayar nanti” dipilih, status pembayaran menjadi **Belum bayar** dan harus dilunasi sebelum cucian diambil.
+Pilih **Tunai** atau **QRIS** setelah menerima pembayaran. Nota lama berstatus **Belum bayar** tetap dapat dilunasi melalui menu Status atau Invoice.
 
 ### 5. Simpan order
 
@@ -83,7 +85,8 @@ Setelah tersimpan, aplikasi membuka halaman nota (`/invoice/<token>`). Nomor ord
 
 Di halaman nota:
 
-- **Kirim ke WhatsApp** membuka WhatsApp dengan pesan berisi nomor order, status, dan rincian. Tombol ini hanya aktif jika pelanggan menyetujui penyimpanan nomor.
+- **Kirim ke WhatsApp** membuka draf nota elektronik berisi rincian pesanan, biaya, pembayaran, dan tautan lacak. Tombol ini hanya aktif jika pelanggan menyetujui penyimpanan nomor.
+- **Unduh QR Lacak (PNG)** menyimpan gambar QR yang membuka nota publik. Kasir dapat melampirkannya ke draf nota di WhatsApp sebelum mengirim.
 - **Cetak struk 58 mm** atau **Unduh PDF / Simpan Cetak** memakai dialog cetak browser.
 - **QR lacak & Barcode** bisa dipindai pelanggan untuk membuka nota publik. Nota publik **tidak menampilkan nomor HP** pelanggan.
 - Token nota bersifat rahasia; jangan membagikan tautan nota ke orang lain.
@@ -104,7 +107,9 @@ Alur status mengikuti jenis layanan:
 - Self service Cuci: `Diterima → Dicuci → Sudah diambil`
 - Self service Kering: `Diterima → Dikeringkan → Sudah diambil`
 - Self service Cuci + Kering: `Diterima → Dicuci → Dikeringkan → Sudah diambil`
-- Jasa Turunin: `Diterima → Dicuci → Dikeringkan → Siap diambil → Sudah diambil`
+- Cuci + Turunin mengikuti `Diterima → Dicuci → Siap diambil → Sudah diambil`.
+- Kering + Turunin mengikuti `Diterima → Dikeringkan → Siap diambil → Sudah diambil`.
+- Cuci + Kering + Turunin mengikuti `Diterima → Dicuci → Dikeringkan → Siap diambil → Sudah diambil`.
 - Jasa Lipat: `Diterima → Dicuci → Dikeringkan → Dilipat → Siap diambil → Sudah diambil`
 
 Order yang melewati estimasi selesai diberi label **Lewat estimasi** dan masuk tab **Perlu perhatian**. Segera cek dan hubungi pelanggan.
@@ -128,7 +133,7 @@ Klik **ikon robot di kanan bawah** untuk membuka Asisten Widi Laundry. Akses per
 - Klik salah satu pertanyaan cepat: tarif, jam buka, kapasitas mesin, atau metode pembayaran.
 - Atau ketik pertanyaan sendiri, misalnya “Kalau cucian 9 kg kena berapa mesin?”.
 - Asisten hanya menjawab topik laundry (tarif, jam operasional, kapasitas, estimasi waktu, lokasi, metode bayar). Pertanyaan di luar topik akan ditolak dengan sopan.
-- Label di bawah jawaban menunjukkan sumber: **AI Service** jika layanan AI hidup, atau **Basis pengetahuan lokal** jika AI mati. Saat AI mati, kasir tetap bisa membuat order seperti biasa.
+- Label **Gemini** menandakan jawaban generatif. **Basis pengetahuan lokal** menandakan jawaban dari AI service, misalnya untuk pesan singkat, penolakan di luar topik, atau saat jawaban Gemini tidak tersedia. **Fallback lokal** menandakan backend kasir menjawab karena tidak mendapat jawaban dari AI service. Kasir tetap bisa membuat order.
 - Jawaban tarif mengikuti teks basis pengetahuan AI. Jika owner mengubah harga di Pengaturan, minta tim AI memperbarui `ai-service/dataset_intent.json` agar jawaban tidak berbeda dari katalog.
 
 ## E. Pengaturan (khusus owner)
@@ -154,7 +159,7 @@ Catatan:
 |---|---|
 | Halaman login gagal | Koneksi internet, `VITE_SUPABASE_URL`/`VITE_SUPABASE_ANON_KEY` di `frontend/.env`, dan user Supabase sudah dibuat |
 | Data order tidak muncul | Backend hidup di `:3000`, `VITE_API_URL` benar, cek `GET /api/v1/health` |
-| Asisten menjawab “Basis pengetahuan lokal” | AI service mati; jalankan `uvicorn main:app --port 8000` di folder `ai-service` |
+| Asisten selalu menampilkan “Fallback lokal” | Cek `/health` milik AI service dan pastikan backend memakai `AI_SERVICE_URL` dan `INTERNAL_AI_KEY` yang sesuai. |
 | Dashboard di Laporan kosong | Streamlit hidup di `:8501`, jalankan dengan `--server.enableCORS false --server.enableXsrfProtection false` |
 | Nota publik tidak bisa dibuka | Token salah/kedaluwarsa; buka ulang dari halaman Status atau nota kasir |
 | Order ditolak saat disimpan | Berat kosong/0, atau nomor diisi tanpa persetujuan |

@@ -3,7 +3,7 @@ import express from 'express';
 import Joi from 'joi';
 import { createClient } from '@supabase/supabase-js';
 import { BUSINESS_DEFAULTS, defaultOwnerPin } from '../config/defaults.js';
-import { calculateOrderTotals, getStatusPipeline, sanitizePublicInvoice } from '../services/orderCalc.js';
+import { calculateOrderTotals, getStatusPipeline, getTuruninFee, sanitizePublicInvoice } from '../services/orderCalc.js';
 import { buildStoreContext } from '../services/storeContext.js';
 
 function fail(res, statusCode, message) {
@@ -59,19 +59,26 @@ function nextOrderNumber(orders, now = new Date()) {
   return `${prefix}${String(todayCount + 1).padStart(3, '0')}`;
 }
 
-function assignMachineNumbers(orders, jumlahMesin, washerCount) {
-  const busyWashers = new Set(
+function occupiedMachineType(order) {
+  if (order.status === 'Dikeringkan') return 'dryer';
+  if (order.status === 'Diterima' && order.service_id === 'kering') return 'dryer';
+  if (['Diterima', 'Dicuci'].includes(order.status)) return 'washer';
+  return null;
+}
+
+function assignMachineNumbers(orders, jumlahMesin, machineCount, machineType) {
+  const busy = new Set(
     orders
-      .filter((o) => ['Diterima', 'Dicuci'].includes(o.status))
+      .filter((order) => occupiedMachineType(order) === machineType)
       .flatMap((o) => o.machine_numbers || [])
   );
   const picked = [];
-  for (let i = 1; i <= washerCount && picked.length < jumlahMesin; i += 1) {
-    if (!busyWashers.has(i)) picked.push(i);
+  for (let i = 1; i <= machineCount && picked.length < jumlahMesin; i += 1) {
+    if (!busy.has(i)) picked.push(i);
   }
   let fallback = 1;
   while (picked.length < jumlahMesin) {
-    picked.push(((fallback - 1) % washerCount) + 1);
+    picked.push(((fallback - 1) % machineCount) + 1);
     fallback += 1;
   }
   return picked;
@@ -380,6 +387,7 @@ export function createApiRouter(store) {
         capacityKg: settings.capacityKg,
         coinValue: settings.coinValue,
         addons: settings.addons,
+        turuninFee: getTuruninFee(settings.services),
         hours: settings.hours,
         machines: settings.machines,
         storageLimitDays: settings.storageLimitDays,
@@ -427,10 +435,10 @@ export function createApiRouter(store) {
     }
 
     const activeWashers = db.orders
-      .filter((o) => ['Diterima', 'Dicuci'].includes(o.status))
+      .filter((o) => occupiedMachineType(o) === 'washer')
       .reduce((acc, o) => acc + (o.jumlah_mesin || 0), 0);
     const activeDryers = db.orders
-      .filter((o) => o.status === 'Dikeringkan')
+      .filter((o) => occupiedMachineType(o) === 'dryer')
       .reduce((acc, o) => acc + (o.jumlah_mesin || 0), 0);
 
     return res.json({
@@ -453,7 +461,7 @@ export function createApiRouter(store) {
       customer_id: Joi.string().trim().allow('', null).optional(),
       customer_name: Joi.string().trim().allow('').max(80).default('Pelanggan Walk-in'),
       customer_phone: Joi.string().trim().allow('', null).max(25).optional(),
-      customer_segment: Joi.string().valid(...BUSINESS_DEFAULTS.segments).default('Keluarga pasien'),
+      customer_segment: Joi.string().valid(...BUSINESS_DEFAULTS.segments).optional(),
       consent: Joi.boolean().default(false),
       berat_kg: Joi.number().greater(0).max(100).required().messages({
         'any.required': 'Berat wajib diisi dan lebih dari 0',
@@ -465,6 +473,9 @@ export function createApiRouter(store) {
       layanan: Joi.string().trim().optional(),
       sabun: Joi.boolean().default(false),
       pelembut: Joi.boolean().default(false),
+      sabun_qty: Joi.number().integer().min(0).max(2_147_483_647),
+      pelembut_qty: Joi.number().integer().min(0).max(2_147_483_647),
+      jasa_turunin: Joi.boolean().default(false),
       metode_bayar: Joi.string().valid('Tunai', 'QRIS', 'Bayar nanti').default('Tunai'),
       sterile_confirmed: Joi.boolean().default(true),
       kasir_name: Joi.string().trim().max(40).default('Dewi'),
@@ -479,20 +490,32 @@ export function createApiRouter(store) {
     if (error) return fail(res, 400, error);
 
     const dbSnapshot = await store.read();
-    const service = dbSnapshot.settings.services.find(
+    const baseService = dbSnapshot.settings.services.find(
       (s) => s.id === value.service_id || s.name === value.layanan
     );
-    if (!service) {
+    if (!baseService) {
       return fail(res, 400, 'Layanan tidak ditemukan di katalog');
     }
+    if (value.jasa_turunin && !['cuci', 'kering'].includes(baseService.id)) {
+      return fail(res, 400, 'Pilih Cuci atau Kering untuk jasa tambahan Turunin.');
+    }
+    const service = value.jasa_turunin ? {
+      ...baseService,
+      name: `${baseService.name} + Turunin`,
+      mode: 'jasa_petugas',
+      price: baseService.price + getTuruninFee(dbSnapshot.settings.services)
+    } : baseService;
 
     const calc = calculateOrderTotals({
       service,
       beratKg: Number(value.berat_kg),
       sabun: Boolean(value.sabun),
       pelembut: Boolean(value.pelembut),
+      sabunQty: value.sabun_qty,
+      pelembutQty: value.pelembut_qty,
       settings: dbSnapshot.settings
     });
+    if (calc.total > 2_147_483_647) return fail(res, 400, 'Total tagihan melebihi batas penyimpanan.');
 
     const now = new Date();
     const nowIso = now.toISOString();
@@ -505,6 +528,7 @@ export function createApiRouter(store) {
       let linkedCustomerId = value.customer_id || null;
       const cleanName = value.customer_name?.trim() || 'Pelanggan Walk-in';
       const cleanPhone = value.customer_phone?.trim() || '';
+      let customerSegment = value.customer_segment ?? db.customers.find((c) => c.id === linkedCustomerId)?.segment ?? null;
 
       // Phone number is persisted ONLY when explicit consent is granted
       if (value.consent === true && cleanPhone) {
@@ -514,24 +538,27 @@ export function createApiRouter(store) {
             id: nextCustomerId(db.customers),
             name: cleanName,
             phone: cleanPhone,
-            segment: value.customer_segment,
+            segment: customerSegment,
             consent: true,
             created_at: nowIso
           };
           db.customers.unshift(existing);
         } else {
           existing.name = cleanName;
-          existing.segment = value.customer_segment;
+          customerSegment = value.customer_segment ?? existing.segment ?? null;
+          existing.segment = customerSegment;
           existing.consent = true;
         }
         linkedCustomerId = existing.id;
       }
 
       const noOrder = nextOrderNumber(db.orders, now);
+      const dryOnly = service.id === 'kering';
       const machineNumbers = assignMachineNumbers(
         db.orders,
         calc.jumlah_mesin,
-        db.settings.machines.washerCount
+        dryOnly ? db.settings.machines.dryerCount : db.settings.machines.washerCount,
+        dryOnly ? 'dryer' : 'washer'
       );
 
       createdOrder = {
@@ -543,13 +570,13 @@ export function createApiRouter(store) {
         customer_id: linkedCustomerId,
         customer_name: cleanName,
         customer_phone: value.consent === true && cleanPhone ? cleanPhone : null,
-        customer_segment: value.customer_segment,
+        customer_segment: customerSegment,
         consent: Boolean(value.consent && cleanPhone),
         berat_kg: Number(value.berat_kg),
         layanan: service.name,
         service_id: service.id,
-        sabun: Boolean(value.sabun),
-        pelembut: Boolean(value.pelembut),
+        sabun: calc.sabun_qty > 0,
+        pelembut: calc.pelembut_qty > 0,
         ...calc,
         metode_bayar: value.metode_bayar,
         payment_status: isPaid ? 'Lunas' : 'Belum bayar',
@@ -1042,7 +1069,7 @@ export function createApiRouter(store) {
     } else if (/tarif|harga|biaya|koin|berapa/.test(text)) {
       intent = 'harga_layanan';
       const list = settings.services.map((s) => `${s.name}: Rp${s.price.toLocaleString('id-ID')}/mesin (${s.coins_per_machine} koin)`).join('; ');
-      reply = `Daftar tarif Widi Laundry Coin (maks ${settings.capacityKg} kg/mesin): ${list}. Sabun Rp${settings.addons.sabun.toLocaleString('id-ID')}/mesin, Pelembut Rp${settings.addons.pelembut.toLocaleString('id-ID')}/mesin.`;
+      reply = `Daftar tarif Widi Laundry Coin (maks ${settings.capacityKg} kg/mesin): ${list}. Sabun Rp${settings.addons.sabun.toLocaleString('id-ID')}/sachet, Pelembut Rp${settings.addons.pelembut.toLocaleString('id-ID')}/sachet.`;
     } else if (/jam|buka|tutup|operasional|hari/.test(text)) {
       intent = 'jam_operasional';
       reply = `Jam operasional Widi Laundry Coin Gatsu: pukul ${String(settings.hours.open).padStart(2, '0')}.00 - ${String(settings.hours.close).padStart(2, '0')}.00 WITA setiap hari (tutup pada tanggal libur khusus seperti Hari Raya Nyepi).`;

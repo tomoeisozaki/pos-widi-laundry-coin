@@ -1,6 +1,10 @@
 # AI Service — Asisten Widi Laundry Coin
 
-FastAPI + scikit-learn: klasifikasi intent berbasis TF-IDF dari `data/intents.json` (21 intent resmi tim), domain gate dua lapis agar pertanyaan di luar topik laundry ditolak sopan, lalu jawaban diluweskan oleh Google Gemini (`gemini-2.5-flash`) bila `GEMINI_API_KEY` tersedia. Jawaban baku dan status `perlu_konfirmasi` tiap intent diambil dari `data/intents.json`; intent dengan `perlu_konfirmasi: true` selalu diberi catatan asumsi tim. Backend mengirim `store_context` (omzet, transaksi, pelanggan, order aktif) sehingga asisten bisa menjawab pertanyaan analitik dan menyusun laporan dengan angka asli. Tanpa API key, internet, atau saat kuota habis, layanan otomatis memakai basis pengetahuan lokal.
+## Masalah dan pengguna sasaran
+
+Asisten Widi Laundry Coin Gatsu membantu petugas dan kasir menjawab pertanyaan berulang tentang tarif, kapasitas mesin, jam buka, dan ketentuan layanan. Sebelum ada asisten, pelanggan bertanya langsung ke petugas, lalu petugas menjawab secara manual sesuai informasi toko. Di aplikasi kasir, petugas bisa mengetik pertanyaan pelanggan dan mendapat jawaban baku. Owner juga dapat meminta ringkasan transaksi dan operasional dari data toko.
+
+Model TF-IDF mengklasifikasikan pertanyaan ke 21 intent yang disusun bersama tim DS. Domain gate menolak topik di luar cakupan. Fitur generatif Gemini menyusun ulang jawaban baku supaya lebih alami dan membantu owner merangkum angka yang dikirim backend. Jawaban dengan `perlu_konfirmasi: true` tetap disertai catatan untuk memastikan informasi ke petugas. Jika Gemini gagal atau key kosong, asisten memakai jawaban dari basis pengetahuan lokal.
 
 | File | Isi |
 |---|---|
@@ -65,7 +69,7 @@ Pertanyaan di luar topik mengembalikan `in_domain: false`, `intent: "out_of_doma
 3. **Konteks layanan** — pertanyaan tarif, lokasi, dan durasi perlu merujuk pada layanan. Pertanyaan langsung tentang jam, hari, atau tanggal dijawab memakai waktu WITA.
 4. **Model intent** — prediksi `luar_layanan` ditolak dan dikirim sebagai `out_of_domain` melalui API. Pertanyaan layanan umumnya memerlukan keyakinan minimal `0.28`. Pertanyaan eksplisit tentang metode pembayaran tetap bisa dijawab jika model mengenali intent tersebut.
 
-Lacak nota dan SOP kasir ditangani sebelum klasifikasi. Pengujian mencakup 12 pertanyaan luar topik dari `data/luar_topik_uji.csv`, sapaan, pertanyaan layanan, dan penggunaan angka dari `store_context`.
+Lacak nota dan SOP kasir ditangani sebelum klasifikasi. Suite otomatis lulus **16/16 tes** pada 17 Desember 2026. Domain gate menolak **12/12 pertanyaan luar topik** dari [`data/luar_topik_uji.csv`](data/luar_topik_uji.csv), yang disimpan terpisah dari data latih dan data uji model. Tes juga mencakup sapaan, tanggapan singkat, pertanyaan layanan, dan penggunaan angka dari `store_context`.
 
 ```bash
 python test_domain_gate.py
@@ -73,19 +77,42 @@ python test_domain_gate.py
 
 ## Gemini (opsional)
 
-Setelah lolos domain gate, `POST /ask` mengirim pertanyaan + konteks data toko ke `gemini-2.5-flash` lewat REST API. `systemInstruction` memuat waktu aktual WITA, jawaban baku resmi dari intent yang cocok di `data/intents.json` beserta status `perlu_konfirmasi`-nya, dan — bila body berisi `store_context` — ringkasan angka aktual (pelanggan terdaftar, omzet/transaksi/status bayar/metode bayar hari ini, 7 hari, bulan ini, layanan terlaris, order aktif, jumlah karyawan). Bila `perlu_konfirmasi: true`, jawaban Gemini tetap diberi catatan untuk memastikan ke petugas/kasir.
+Setelah lolos domain gate, `POST /ask` dapat mengirim pertanyaan dan konteks data toko ke model yang ditetapkan oleh `GEMINI_MODEL` lewat REST API. `systemInstruction` memuat waktu aktual WITA, jawaban baku resmi dari intent yang cocok di `data/intents.json` beserta status `perlu_konfirmasi`-nya, dan — bila body berisi `store_context` — ringkasan angka aktual (pelanggan terdaftar, omzet/transaksi/status bayar/metode bayar hari ini, 7 hari, bulan ini, layanan terlaris, order aktif, jumlah karyawan). Bila `perlu_konfirmasi: true`, jawaban Gemini tetap diberi catatan untuk memastikan ke petugas/kasir.
 
 Pertanyaan di luar topik ditolak sebelum API dipanggil. Gemini menerima angka agregat dari konteks backend. Daftar nama pelanggan hanya tersedia untuk jawaban lokal. Jika key kosong atau permintaan ke Gemini gagal, layanan memakai ringkasan lokal untuk analitik dan jawaban baku `data/intents.json` beserta catatan konfirmasi untuk pertanyaan layanan.
 
 ## Evaluasi model
 
-`train_and_eval.py` membandingkan kedua model memakai lima fold di `data/train.csv`. Pembagian fold mempertahankan kelompok parafrase. Model dengan macro-F1 cross-validation tertinggi dilatih pada seluruh bagian latih dan disimpan bersama macro-F1 dari `data/test.csv`. `GET /health` menampilkan model pilihan dan skor uji sintetisnya. `data/luar_topik_uji.csv` dikhususkan untuk pengujian domain gate.
+Kedua model menggunakan pipeline yang mengubah teks ke huruf kecil, memecahnya menjadi token, dan membuat fitur TF-IDF dari satu kata dan pasangan kata (unigram dan bigram). `train_and_eval.py` memasang vectorizer pada bagian latih setiap fold. Lima fold di `data/train.csv` menjaga agar setiap kelompok parafrase berada di sisi yang sama.
+
+| Model | Macro-F1 cross-validation | Macro-F1 uji sintetis |
+|---|---:|---:|
+| Logistic Regression (`C=10`) | **0,6452** | **0,6302** |
+| ComplementNB | 0,5976 | 0,6111 |
+
+Tim memilih Logistic Regression karena macro-F1 cross-validation pada bagian latih lebih tinggi. Macro-F1 memberi bobot yang sama pada setiap intent. Model pilihan dilatih pada seluruh bagian latih dan disimpan bersama skor uji dari `data/test.csv`. `GET /health` menampilkan keduanya. [Rincian evaluasi dan keterbatasan](../docs/LAPORAN_ANALISIS.md#3-evaluasi-model-klasifikasi-intent-asisten-ai)
+
+Pada lima fold latih yang sama, menaikkan `C` dari `1` ke `10` meningkatkan macro-F1 cross-validation dari **0,6161** menjadi **0,6452**. Pengukuran dampak `C` memakai `data/train.csv`.
 
 ## Integrasi dengan backend
 
 Backend kasir memanggil `POST {AI_SERVICE_URL}/ask` dengan body `{ "question": "...", "store_context": { ... } }` (default `http://localhost:8000`). `store_context` dihitung backend dari store aktif (Supabase atau `db.json`) lewat `backend/src/services/storeContext.js`. Backend menunggu maksimal 8 detik; bila layanan ini mati atau lambat, backend otomatis memakai jawaban basis pengetahuan lokal (termasuk rekap omzet/pelanggan dari `store_context`) sehingga transaksi kasir tidak terganggu.
 
-> Catatan: jawaban tarif pada `knowledge_base` mengikuti tarif bawaan aplikasi. Perbarui teksnya bila owner mengubah harga di menu Pengaturan.
+Pada 17 Desember 2026, endpoint [health check Render](https://pos-widi-laundry-coin-rggf.onrender.com/health) mengembalikan `status: ok`, `selected_model: LogisticRegression`, `eval_macro_f1: 0.6302`, dan `gemini_configured: true` dengan model `gemini-3.5-flash-lite`. Untuk menguji integrasi online, kirim pertanyaan tarif dari web kasir dan periksa respons `POST /api/v1/assistant`. Nilai `data.ai_online: true` menunjukkan backend menerima jawaban dari FastAPI. Nilai `data.source: gemini` menunjukkan Gemini menghasilkan jawaban.
+
+Bukti pengujian deployment dicatat di [rencana dan hasil uji](../docs/TEST_PLAN.md#uji-deployment-asisten-17-desember-2026).
+
+> Jawaban tarif, jenis layanan, serta sabun dan pelembut memakai aturan kasir terkini di `dataset_intent.json`. Panduan petugas mencatat cara transaksi baru. Tarif di asisten mengikuti tarif bawaan aplikasi dan perlu diperbarui bila Owner mengubah harga.
+
+## Rujukan API dan library
+
+| Kebutuhan | Rujukan |
+|---|---|
+| Fitur generatif | [Google Gemini API](https://ai.google.dev/gemini-api/docs) |
+| REST API, server, dan validasi payload | [FastAPI](https://fastapi.tiangolo.com/), [Uvicorn](https://pypi.org/project/uvicorn/), [Pydantic](https://docs.pydantic.dev/latest/) |
+| Preprocessing, pelatihan, evaluasi, dan artefak model | [scikit-learn](https://scikit-learn.org/stable/), [Joblib](https://joblib.readthedocs.io/en/latest/) |
+| Permintaan HTTP dan konfigurasi lokal | [HTTPX](https://www.python-httpx.org/), [python-dotenv](https://bbc2.github.io/python-dotenv/) |
+| Pengolahan CSV dan konversi spreadsheet sumber | [pandas](https://pandas.pydata.org/docs/), [openpyxl](https://openpyxl.readthedocs.io/en/stable/) |
 
 ## Dataset intent
 
@@ -131,7 +158,7 @@ Detail per intent, per suara, dan per penulis ada di [`reports/distribusi_kelas.
 - 1.060 baris: 20 intent × 50 + `luar_layanan` 60. Rasio kelas terbesar:terkecil **1,20**.
 - Aturan: rasio ≤ 1,5 dianggap seimbang; kalau lebih, kelas kecil ditambah **contoh asli** (bukan oversampling/duplikasi, karena duplikat hanya membuat model menghafal kalimat yang sama). Suara pelanggan/petugas < 30% dalam satu intent juga dianggap timpang.
 - Hasil: **tidak perlu penanganan.** Rasio 1,20 dan proporsi suara tepat 60:40 di setiap intent sejak awal, karena jumlah per kelas ditetapkan sebelum data ditulis.
-- Untuk pelatihan (#22): metrik utama **macro-F1** karena memperlakukan semua intent setara, dan `class_weight="balanced"` tetap dicoba sebagai pembanding karena `luar_layanan` sedikit lebih besar.
+- Evaluasi model memakai **macro-F1** agar setiap intent mendapat bobot yang sama meski jumlah contoh sedikit berbeda.
 
 ### Pembagian train/test
 

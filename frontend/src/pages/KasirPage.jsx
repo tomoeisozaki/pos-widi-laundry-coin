@@ -25,15 +25,14 @@ export default function KasirPage({ user, staff }) {
   const [selectedCustomerId, setSelectedCustomerId] = useState(null);
   const [customerPhone, setCustomerPhone] = useState('');
   const [customerName, setCustomerName] = useState('');
-  const [customerSegment, setCustomerSegment] = useState('Keluarga pasien');
   const [consent, setConsent] = useState(false);
 
   // Step 2-5: Weight, Service, Addons, Mode
   const [beratKg, setBeratKg] = useState('0');
   const [baseServiceId, setBaseServiceId] = useState(null);
   const [executionMode, setExecutionMode] = useState(null); // 'self_service' | 'turunin' | 'lipat'
-  const [sabun, setSabun] = useState(false);
-  const [pelembut, setPelembut] = useState(false);
+  const [sabunQty, setSabunQty] = useState(0);
+  const [pelembutQty, setPelembutQty] = useState(0);
 
   // Step 6: Payment
   const [metodeBayar, setMetodeBayar] = useState('QRIS');
@@ -86,9 +85,17 @@ export default function KasirPage({ user, staff }) {
   const selectedService = useMemo(() => {
     if (!catalog?.services || !baseServiceId) return null;
     let targetId = baseServiceId;
-    if (executionMode === 'turunin') targetId = 'cuci-kering-turunin';
+    if (executionMode === 'turunin' && baseServiceId === 'cuci-kering') targetId = 'cuci-kering-turunin';
     if (executionMode === 'lipat') targetId = 'cuci-kering-lipat';
-    return catalog.services.find((s) => s.id === targetId) || null;
+    const service = catalog.services.find((s) => s.id === targetId);
+    if (service && executionMode === 'turunin' && targetId !== 'cuci-kering-turunin') {
+      return {
+        ...service,
+        name: `${service.name} + Turunin`,
+        price: service.price + (catalog.turuninFee ?? 5000)
+      };
+    }
+    return service || null;
   }, [catalog, baseServiceId, executionMode]);
 
   const summary = useMemo(() => {
@@ -102,8 +109,8 @@ export default function KasirPage({ user, staff }) {
     const biayaLayanan = jumlahMesin * servicePrice;
     const hargaSabun = catalog?.addons?.sabun ?? 2000;
     const hargaPelembut = catalog?.addons?.pelembut ?? 2000;
-    const biayaSabun = sabun ? jumlahMesin * hargaSabun : 0;
-    const biayaPelembut = pelembut ? jumlahMesin * hargaPelembut : 0;
+    const biayaSabun = Number(sabunQty) * hargaSabun;
+    const biayaPelembut = Number(pelembutQty) * hargaPelembut;
     const total = biayaLayanan + biayaSabun + biayaPelembut;
     const isSelfService = executionMode
       ? executionMode === 'self_service'
@@ -127,18 +134,18 @@ export default function KasirPage({ user, staff }) {
       isSelfService,
       estimasiDate
     };
-  }, [beratKg, catalog, selectedService, executionMode, sabun, pelembut]);
+  }, [beratKg, catalog, selectedService, executionMode, sabunQty, pelembutQty]);
 
   function handleSelectBaseService(id) {
     setBaseServiceId(id);
-    if (id !== 'cuci-kering' && (executionMode === 'turunin' || executionMode === 'lipat')) {
+    if (id !== 'cuci-kering' && executionMode === 'lipat') {
       setExecutionMode(null);
     }
   }
 
   function handleSelectMode(mode) {
     setExecutionMode(mode);
-    if ((mode === 'turunin' || mode === 'lipat') && baseServiceId !== 'cuci-kering') {
+    if (mode === 'lipat' && baseServiceId !== 'cuci-kering') {
       setBaseServiceId('cuci-kering');
     }
   }
@@ -147,7 +154,6 @@ export default function KasirPage({ user, staff }) {
     setSelectedCustomerId(cust.id);
     setCustomerName(cust.name);
     setCustomerPhone(cust.phone || '');
-    setCustomerSegment(cust.segment || 'Keluarga pasien');
     setConsent(Boolean(cust.consent && cust.phone));
     setCustomerSearch('');
     setCustomerResults([]);
@@ -165,13 +171,12 @@ export default function KasirPage({ user, staff }) {
     setSelectedCustomerId(null);
     setCustomerPhone('');
     setCustomerName('');
-    setCustomerSegment('Keluarga pasien');
     setConsent(false);
     setBeratKg('0');
     setBaseServiceId(null);
     setExecutionMode(null);
-    setSabun(false);
-    setPelembut(false);
+    setSabunQty(0);
+    setPelembutQty(0);
     setMetodeBayar('QRIS');
     setSubmitError('');
   }
@@ -194,6 +199,10 @@ export default function KasirPage({ user, staff }) {
       setSubmitError('Isi nomor WhatsApp pelanggan jika persetujuan kontak dicentang.');
       return;
     }
+    if (sabunQty === '' || pelembutQty === '') {
+      setSubmitError('Isi jumlah sachet untuk bahan tambahan yang dibeli.');
+      return;
+    }
 
     setSubmitting(true);
     try {
@@ -201,12 +210,12 @@ export default function KasirPage({ user, staff }) {
         customer_id: selectedCustomerId,
         customer_name: customerName.trim() || 'Pelanggan Walk-in',
         customer_phone: consent ? customerPhone.trim() : '',
-        customer_segment: customerSegment,
         consent,
         berat_kg: summary.weight,
         service_id: selectedService.id,
-        sabun,
-        pelembut,
+        sabun_qty: sabunQty,
+        pelembut_qty: pelembutQty,
+        jasa_turunin: executionMode === 'turunin' && baseServiceId !== 'cuci-kering',
         metode_bayar: metodeBayar,
         staff_id: staff?.id,
         staff_name: staff?.name,
@@ -321,7 +330,7 @@ export default function KasirPage({ user, staff }) {
                     >
                       <span className="fw-semibold small">{cust.name}</span>
                       <span className="small" style={{ color: 'var(--text-muted)' }}>
-                        {cust.phone || 'Tanpa nomor'} &middot; {cust.segment}
+                        {cust.phone || 'Tanpa nomor'}
                       </span>
                     </button>
                   ))}
@@ -330,7 +339,7 @@ export default function KasirPage({ user, staff }) {
             </Form.Group>
 
             <Row className="g-3">
-              <Col md={4}>
+              <Col md={6}>
                 <Form.Group controlId="kasir-phone">
                   <Form.Label className="small fw-semibold">No. WhatsApp</Form.Label>
                   <Form.Control
@@ -345,7 +354,7 @@ export default function KasirPage({ user, staff }) {
                   />
                 </Form.Group>
               </Col>
-              <Col md={4}>
+              <Col md={6}>
                 <Form.Group controlId="kasir-name">
                   <Form.Label className="small fw-semibold">Nama pelanggan</Form.Label>
                   <Form.Control
@@ -358,22 +367,6 @@ export default function KasirPage({ user, staff }) {
                       setSelectedCustomerId(null);
                     }}
                   />
-                </Form.Group>
-              </Col>
-              <Col md={4}>
-                <Form.Group controlId="kasir-segment">
-                  <Form.Label className="small fw-semibold">Segmen</Form.Label>
-                  <Form.Select
-                    className="widi-input"
-                    value={customerSegment}
-                    onChange={(e) => setCustomerSegment(e.target.value)}
-                  >
-                    {(catalog?.segments || ['Keluarga pasien', 'Ibu rumah tangga', 'Anak kos']).map((seg) => (
-                      <option key={seg} value={seg}>
-                        {seg}
-                      </option>
-                    ))}
-                  </Form.Select>
                 </Form.Group>
               </Col>
             </Row>
@@ -448,8 +441,17 @@ export default function KasirPage({ user, staff }) {
                     Kalkulasi mesin otomatis
                   </div>
                   <div className="fw-bold fs-5">
-                    {summary.jumlahMesin} mesin ({summary.jumlahKoin} koin)
+                    {summary.jumlahMesin} mesin{selectedService && ` (${summary.jumlahKoin} koin)`}
                   </div>
+                  {!selectedService && summary.validWeight && (
+                    <ul className="small list-unstyled mb-0 mt-1">
+                      {BASE_SERVICES.map((service) => {
+                        const entry = catalog?.services?.find((item) => item.id === service.id);
+                        const coins = entry?.coins_per_machine ?? service.coins;
+                        return <li key={service.id}>{service.name} · {summary.jumlahMesin * coins} koin</li>;
+                      })}
+                    </ul>
+                  )}
                 </div>
               </Col>
             </Row>
@@ -516,7 +518,7 @@ export default function KasirPage({ user, staff }) {
                 >
                   <div className="fw-bold">Jasa + Turunin</div>
                   <div className="small" style={{ color: 'var(--text-muted)' }}>
-                    +Rp 5.000/mesin (Cuci+Kering)
+                    +{formatRupiah(catalog?.turuninFee ?? 5000)}/mesin
                   </div>
                 </button>
               </Col>
@@ -537,36 +539,48 @@ export default function KasirPage({ user, staff }) {
 
             <div className="small fw-semibold mb-2">Sabun dan pelembut (beli di toko atau bawa sendiri)</div>
             <Row className="g-2">
-              <Col sm={6}>
-                <button
-                  type="button"
-                  onClick={() => setSabun((prev) => !prev)}
-                  className={`widi-service-card${sabun ? ' is-selected' : ''}`}
-                  aria-pressed={sabun}
-                >
-                  <div className="d-flex justify-content-between align-items-center">
-                    <span className="fw-bold">Sabun</span>
-                    <span className="small fw-semibold" style={{ color: 'var(--ocean-primary)' }}>
-                      {sabun ? `Beli (+${formatRupiah(summary.hargaSabun)}/mesin)` : 'Bawa sendiri (Rp 0)'}
-                    </span>
-                  </div>
-                </button>
-              </Col>
-              <Col sm={6}>
-                <button
-                  type="button"
-                  onClick={() => setPelembut((prev) => !prev)}
-                  className={`widi-service-card${pelembut ? ' is-selected' : ''}`}
-                  aria-pressed={pelembut}
-                >
-                  <div className="d-flex justify-content-between align-items-center">
-                    <span className="fw-bold">Pelembut</span>
-                    <span className="small fw-semibold" style={{ color: 'var(--ocean-primary)' }}>
-                      {pelembut ? `Beli (+${formatRupiah(summary.hargaPelembut)}/mesin)` : 'Bawa sendiri (Rp 0)'}
-                    </span>
-                  </div>
-                </button>
-              </Col>
+              {[
+                { name: 'Sabun', quantity: sabunQty, setQuantity: setSabunQty, price: summary.hargaSabun },
+                { name: 'Pelembut', quantity: pelembutQty, setQuantity: setPelembutQty, price: summary.hargaPelembut }
+              ].map(({ name, quantity, setQuantity, price }) => {
+                const buying = quantity !== 0;
+                return (
+                  <Col sm={6} key={name}>
+                    <button
+                      type="button"
+                      onClick={() => setQuantity(buying ? 0 : 1)}
+                      className={`widi-service-card${buying ? ' is-selected' : ''}`}
+                      aria-pressed={buying}
+                    >
+                      <div className="d-flex justify-content-between align-items-center gap-2">
+                        <span className="fw-bold">{name}</span>
+                        <span className="small fw-semibold" style={{ color: 'var(--ocean-primary)' }}>
+                          {buying ? `Beli (${formatRupiah(price)}/sachet)` : 'Bawa sendiri (Rp 0)'}
+                        </span>
+                      </div>
+                    </button>
+                    {buying && (
+                      <Form.Group className="mt-2" controlId={`kasir-qty-${name.toLowerCase()}`}>
+                        <Form.Label className="small fw-semibold">Jumlah sachet {name.toLowerCase()}</Form.Label>
+                        <Form.Control
+                          type="number"
+                          inputMode="numeric"
+                          min="1"
+                          max="2147483647"
+                          step="1"
+                          className="widi-input"
+                          value={quantity}
+                          onChange={(event) => {
+                            const { value, valueAsNumber: next } = event.target;
+                            if (value === '') setQuantity('');
+                            else if (Number.isInteger(next) && next > 0 && next <= 2_147_483_647) setQuantity(next);
+                          }}
+                        />
+                      </Form.Group>
+                    )}
+                  </Col>
+                );
+              })}
             </Row>
           </section>
         </Col>
@@ -584,24 +598,26 @@ export default function KasirPage({ user, staff }) {
             <div className="d-flex flex-column gap-2 pb-3 border-bottom" style={{ borderColor: 'var(--border-subtle)' }}>
               <div className="d-flex justify-content-between align-items-start gap-2">
                 <div>
-                  <div className="fw-semibold small">{selectedService?.name || '-'}</div>
-                  <div className="small" style={{ color: 'var(--text-muted)' }}>
-                    {summary.jumlahMesin} mesin &times; {formatRupiah(summary.servicePrice)} ({summary.jumlahKoin} koin)
-                  </div>
+                  <div className="fw-semibold small">{selectedService?.name || 'Pilih layanan koin'}</div>
+                  {selectedService && (
+                    <div className="small" style={{ color: 'var(--text-muted)' }}>
+                      {summary.jumlahMesin} mesin &times; {formatRupiah(summary.servicePrice)} ({summary.jumlahKoin} koin)
+                    </div>
+                  )}
                 </div>
                 <span className="fw-semibold small">{formatRupiah(summary.biayaLayanan)}</span>
               </div>
 
-              {sabun && (
+              {sabunQty > 0 && (
                 <div className="d-flex justify-content-between align-items-center small">
-                  <span>Sabun ({summary.jumlahMesin} mesin)</span>
+                  <span>Sabun ({sabunQty} sachet)</span>
                   <span className="fw-semibold">{formatRupiah(summary.biayaSabun)}</span>
                 </div>
               )}
 
-              {pelembut && (
+              {pelembutQty > 0 && (
                 <div className="d-flex justify-content-between align-items-center small">
-                  <span>Pelembut ({summary.jumlahMesin} mesin)</span>
+                  <span>Pelembut ({pelembutQty} sachet)</span>
                   <span className="fw-semibold">{formatRupiah(summary.biayaPelembut)}</span>
                 </div>
               )}
@@ -639,8 +655,8 @@ export default function KasirPage({ user, staff }) {
             <div className="mb-3">
               <div className="small fw-semibold mb-2">Metode bayar</div>
               <Row className="g-2">
-                {['Tunai', 'QRIS', 'Bayar nanti'].map((method) => (
-                  <Col xs={method === 'Bayar nanti' ? 12 : 6} key={method}>
+                {(catalog?.paymentMethods || ['Tunai', 'QRIS']).map((method) => (
+                  <Col xs={6} key={method}>
                     <button
                       type="button"
                       onClick={() => setMetodeBayar(method)}

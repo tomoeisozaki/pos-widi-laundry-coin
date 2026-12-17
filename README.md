@@ -130,6 +130,8 @@ Buka `http://localhost:5173`, lalu login.
 
 Tambahkan URL produksi frontend ke **Supabase → Authentication → URL Configuration → Redirect URLs** (`https://<frontend>.vercel.app/login`) agar tautan reset kata sandi berfungsi.
 
+Untuk deploy versi kasir dengan jumlah sachet, terapkan [migrasi kuantitas bahan tambahan](supabase/migrations/005_order_addon_quantities.sql) di Supabase terlebih dahulu, lalu deploy backend dan frontend. Kolom baru menyimpan jumlah pada transaksi baru. Aplikasi membaca kembali nota lama dengan jumlah bahan tambahan sesuai perhitungan lama.
+
 ## Pengujian
 
 Jalankan dari root repo:
@@ -141,7 +143,7 @@ cd backend; npm test
 # Frontend: utilitas + prioritas role (10 tes)
 cd ..\frontend; npm test
 
-# AI service: 14 tes domain gate + kunci internal
+# AI service: domain gate + kunci internal
 cd ..\ai-service; .\.venv\Scripts\python.exe test_domain_gate.py
 
 # Dashboard: smoke test + validasi CSV kurang kolom
@@ -154,7 +156,7 @@ Hasil pengujian integrasi (16 Desember 2026):
 |---|---|
 | Backend (`npm test`) | **30/30 lulus** |
 | Frontend (`npm test`, `npm run build`) | **10/10 lulus**, build berhasil |
-| AI service (`unittest`) | **14/14 lulus**, termasuk penolakan 12 pertanyaan luar topik |
+| AI service (`unittest`, 17 Desember 2026) | **16/16 lulus**, termasuk **12/12 pertanyaan luar topik ditolak** |
 | Data science (`test_app.py`) | **2/2 pemeriksaan lulus** |
 | Validasi data sintetis | **15/15 aturan LULUS** |
 | AI macro-F1 uji sintetis | Logistic Regression **0,6302**, ComplementNB **0,6111** |
@@ -176,7 +178,7 @@ Rincian hasil dan interpretasi ada di [`docs/LAPORAN_ANALISIS.md`](docs/LAPORAN_
 |---|---|
 | Login gagal | `VITE_SUPABASE_URL`/`VITE_SUPABASE_ANON_KEY` salah, atau user belum dibuat di Supabase |
 | Data order tidak muncul | Backend mati atau `VITE_API_URL` salah; cek `:3000/api/v1/health` |
-| Asisten memakai “Basis pengetahuan lokal” | AI service mati; jalankan `uvicorn main:app --port 8000` |
+| Asisten selalu menampilkan “Fallback lokal” | Cek `/health` milik AI service dan konfigurasi `AI_SERVICE_URL` serta `INTERNAL_AI_KEY` di backend. |
 | Dashboard di Laporan kosong | Streamlit mati atau URL embed salah; cek `:8501` |
 | Port sudah dipakai | Hentikan proses lama atau ubah `PORT`/port uvicorn/streamlit |
 

@@ -44,7 +44,7 @@ function getNextStageLabel(nextStatus) {
     case 'Dicuci':
       return 'Mulai cuci';
     case 'Dikeringkan':
-      return 'Lanjut keringkan';
+      return 'Mulai pengeringan';
     case 'Dilipat':
       return 'Lanjut lipat';
     case 'Siap diambil':
@@ -165,7 +165,9 @@ export default function StatusPage() {
       const res = await api.updateOrderStatus(order.id, { status: nextStatus });
       setOrders((prev) => prev.map((item) => (item.id === order.id ? res.data : item)));
     } catch (err) {
-      setActionError(err.message || 'Gagal memperbarui status cucian.');
+      setActionError(err instanceof TypeError
+        ? 'Status cucian belum bisa dikonfirmasi. Muat ulang daftar lalu cek status sebelum mencoba lagi.'
+        : err.message || 'Gagal memperbarui status cucian.');
     } finally {
       setBusyId('');
     }

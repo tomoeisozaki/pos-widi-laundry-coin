@@ -20,11 +20,30 @@
 | `cd backend && npm test` | 30 tes lulus |
 | `cd frontend && npm test` | 10 tes lulus |
 | `cd frontend && npm run build` | Build berhasil |
-| `cd ai-service && python test_domain_gate.py` | 14 tes lulus, termasuk 12 pertanyaan luar topik ditolak |
+| `cd ai-service && python test_domain_gate.py` | 16 tes lulus pada 17 Desember 2026, termasuk 12/12 pertanyaan luar topik ditolak |
 | `cd data-science && python test_app.py` | 2 pemeriksaan lulus (dashboard tanpa error, CSV kurang kolom ditolak) |
 | `cd data-science && python validasi_data.py` | 15/15 aturan LULUS |
 | `cd ai-service && python scripts/validasi_dataset.py` | 14 aturan lulus |
 | `cd ai-service && python train_and_eval.py` | Macro-F1 test sintetis 0,6302 untuk Logistic Regression dan 0,6111 untuk ComplementNB |
+
+## Uji deployment asisten (17 Desember 2026)
+
+| Skenario | Hasil | Bukti |
+|---|---|---|
+| Buka web kasir | HTTP `200`. Frontend memakai backend Render pada konfigurasi produksi. | [Web kasir di Vercel](https://widi-laundry-coin.vercel.app/) |
+| Cek kesehatan backend dan AI service | Keduanya mengembalikan `status: ok`. AI service memuat Logistic Regression dengan macro-F1 uji sintetis `0.6302`. | [Backend](https://pos-widi-laundry-coin.onrender.com/api/v1/health) · [AI service](https://pos-widi-laundry-coin-rggf.onrender.com/health) |
+| Panggil asisten tanpa sesi login | HTTP `401`, sesuai autentikasi Supabase pada backend online. | `POST /api/v1/assistant` |
+| Tanya tarif dari sesi yang sudah login | Lulus berdasarkan uji pengguna. Label **Gemini** muncul pada sebagian percobaan dan **Basis pengetahuan lokal** pada percobaan lain. Kedua label menunjukkan backend menerima jawaban dari AI service. | Label jawaban pada [web kasir](https://widi-laundry-coin.vercel.app/) |
+
+## Uji perubahan kasir dan nota (17 Desember 2026)
+
+| Skenario | Hasil | Bukti |
+|---|---|---|
+| Cuci + Turunin 8 kg dan Kering + Turunin 8,01 kg | Satu dan dua mesin. Masing-masing satu koin per mesin dan status mengikuti layanan yang dipilih. | `backend/tests/api.test.js` |
+| Kering + Turunin dengan 3 sachet sabun dan 1 sachet pelembut | Tambahan Rp8.000 untuk dua mesin. Total Rp38.000. Jumlah sachet tampil di respons nota, dan jumlah pecahan ditolak. | `backend/tests/api.test.js` |
+| Susun nota elektronik untuk WhatsApp | Pesan mencantumkan jumlah sachet, biaya, status pembayaran, dan tautan nota. | `frontend/tests/format.test.js` |
+| Periksa izin CORS ubah status di Render | Preflight `OPTIONS` merespons `204` dan mengizinkan `PATCH` dari origin Vercel. | `OPTIONS /api/v1/orders/:id/status` |
+| Coba ubah status dan lampirkan QR PNG melalui web kasir | Perlu diuji lewat sesi kasir setelah perubahan dipasang. | Halaman Status dan Invoice |
 
 Uji manual yang masih perlu dilakukan bersama PIC: klik tombol WA di browser (T05), uji pengguna alur order → WA (T10), dan pengecekan tampilan di perangkat toko.
 

@@ -1,6 +1,12 @@
 import { BUSINESS_DEFAULTS } from '../config/defaults.js';
 
-export function calculateOrderTotals({ service, beratKg, sabun = false, pelembut = false, settings }) {
+export function getTuruninFee(services) {
+  const combined = services.find((service) => service.id === 'cuci-kering-turunin');
+  const base = services.find((service) => service.id === 'cuci-kering');
+  return combined && base ? Math.max(0, combined.price - base.price) : 5000;
+}
+
+export function calculateOrderTotals({ service, beratKg, sabun = false, pelembut = false, sabunQty, pelembutQty, settings }) {
   const capacityKg = settings?.capacityKg || BUSINESS_DEFAULTS.capacityKg;
   const addonRates = settings?.addons || BUSINESS_DEFAULTS.addons;
 
@@ -8,8 +14,11 @@ export function calculateOrderTotals({ service, beratKg, sabun = false, pelembut
   const jumlahKoin = service.coins_per_machine * jumlahMesin;
   const hargaPerMesin = Number(service.price);
   const biayaLayanan = hargaPerMesin * jumlahMesin;
-  const biayaSabun = sabun ? Number(addonRates.sabun) * jumlahMesin : 0;
-  const biayaPelembut = pelembut ? Number(addonRates.pelembut) * jumlahMesin : 0;
+  // Klien lama mengirim boolean. Saat jumlah dikirim, harga mengikuti jumlah sachet.
+  const jumlahSabun = sabunQty ?? (sabun ? jumlahMesin : 0);
+  const jumlahPelembut = pelembutQty ?? (pelembut ? jumlahMesin : 0);
+  const biayaSabun = Number(addonRates.sabun) * jumlahSabun;
+  const biayaPelembut = Number(addonRates.pelembut) * jumlahPelembut;
   const biayaTambahan = biayaSabun + biayaPelembut;
   const total = biayaLayanan + biayaTambahan;
 
@@ -17,6 +26,8 @@ export function calculateOrderTotals({ service, beratKg, sabun = false, pelembut
     jumlah_mesin: jumlahMesin,
     jumlah_koin: jumlahKoin,
     harga_per_mesin: hargaPerMesin,
+    sabun_qty: jumlahSabun,
+    pelembut_qty: jumlahPelembut,
     biaya_layanan: biayaLayanan,
     biaya_sabun: biayaSabun,
     biaya_pelembut: biayaPelembut,
@@ -35,6 +46,8 @@ export function getStatusPipeline(serviceName, mode) {
   if (serviceName === 'Cuci + Kering + Lipat') {
     return ['Diterima', 'Dicuci', 'Dikeringkan', 'Dilipat', 'Siap diambil', 'Sudah diambil'];
   }
+  if (serviceName === 'Cuci + Turunin') return ['Diterima', 'Dicuci', 'Siap diambil', 'Sudah diambil'];
+  if (serviceName === 'Kering + Turunin') return ['Diterima', 'Dikeringkan', 'Siap diambil', 'Sudah diambil'];
   return ['Diterima', 'Dicuci', 'Dikeringkan', 'Siap diambil', 'Sudah diambil'];
 }
 
@@ -57,6 +70,8 @@ export function sanitizePublicInvoice(order) {
     harga_per_mesin: order.harga_per_mesin,
     sabun: order.sabun,
     pelembut: order.pelembut,
+    sabun_qty: order.sabun_qty ?? (order.sabun ? order.jumlah_mesin : 0),
+    pelembut_qty: order.pelembut_qty ?? (order.pelembut ? order.jumlah_mesin : 0),
     biaya_layanan: order.biaya_layanan,
     biaya_sabun: order.biaya_sabun,
     biaya_pelembut: order.biaya_pelembut,
@@ -81,7 +96,7 @@ export function sanitizePublicInvoice(order) {
       : [
           'Serahkan cucian ke petugas (cucian boleh ditinggal)',
           'Estimasi pengerjaan sekitar 2 jam sesuai antrean mesin',
-          'Petugas mencuci, mengeringkan, dan memproses hingga selesai',
+          'Petugas memproses cucian sesuai layanan pada nota',
           'Ambil cucian dengan menunjukkan nota ini atau tunggu kabar petugas'
         ]
   };
