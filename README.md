@@ -59,7 +59,7 @@ Cek: `http://localhost:8000/health` (menampilkan `gemini_configured`) dan dokume
 
 Jika `intent_model.joblib` belum ada, server gagal memuat model. Jalankan `python train_and_eval.py` lebih dulu.
 
-Asisten bisa menjawab pertanyaan analitik (jumlah pelanggan, omzet hari ini/7 hari/bulan ini, layanan terlaris, order aktif) karena backend menyuntikkan `store_context` berisi ringkasan data aktual ke setiap permintaan; tanpa Gemini, jawabannya diambil dari ringkasan yang sama.
+Owner bisa meminta analitik lewat asisten, termasuk jumlah pelanggan, omzet, layanan terlaris, dan order aktif. Backend mengirim ringkasan `store_context` dari akun dengan `app_metadata.role=owner` saat memakai Supabase. Kasir bisa bertanya tentang layanan dari ikon robot yang sama.
 
 ### Terminal 3 — Dashboard Streamlit (`:8501`)
 

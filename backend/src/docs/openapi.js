@@ -897,7 +897,7 @@ export const openapiSpec = {
         tags: ['Assistant'],
         summary: 'Tanya asisten AI',
         description:
-          'Backend meneruskan pertanyaan + ringkasan data toko ke ai-service. Jika AI mati, jawaban diambil dari basis pengetahuan lokal.',
+          'Backend meneruskan pertanyaan ke ai-service. Ringkasan data toko tersedia untuk Owner. Jika AI mati, backend memakai jawaban lokal.',
         requestBody: {
           required: true,
           content: json({ $ref: '#/components/schemas/AssistantInput' }, { message: 'Berapa tarif cuci dan jam buka?' })
@@ -921,7 +921,8 @@ export const openapiSpec = {
             }
           }),
           400: { $ref: '#/components/responses/BadRequest' },
-          401: { $ref: '#/components/responses/Unauthorized' }
+          401: { $ref: '#/components/responses/Unauthorized' },
+          403: { $ref: '#/components/responses/Forbidden' }
         }
       }
     },
@@ -937,7 +938,8 @@ export const openapiSpec = {
         responses: {
           200: { description: 'Sama dengan POST /assistant' },
           400: { $ref: '#/components/responses/BadRequest' },
-          401: { $ref: '#/components/responses/Unauthorized' }
+          401: { $ref: '#/components/responses/Unauthorized' },
+          403: { $ref: '#/components/responses/Forbidden' }
         }
       }
     }

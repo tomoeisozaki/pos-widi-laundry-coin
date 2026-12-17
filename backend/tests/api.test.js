@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import http from 'node:http';
 import { createApp } from '../src/app.js';
+import { BUSINESS_DEFAULTS } from '../src/config/defaults.js';
 
 describe('Widi Laundry POS API (T01-T08)', () => {
   let server;
@@ -442,6 +443,56 @@ describe('Widi Laundry POS API (T01-T08)', () => {
     assert.equal(body.data.intent, 'rekap_data');
     assert.match(body.data.reply, /omzet Rp/);
     assert.match(body.data.reply, /Pelanggan terdaftar \d+/);
+  });
+
+  it('T08d: chatbot Kasir tetap menjawab layanan tanpa menerima konteks laporan', async () => {
+    const inputs = [];
+    const ai = http.createServer((req, res) => {
+      let body = '';
+      req.on('data', (chunk) => (body += chunk));
+      req.on('end', () => {
+        inputs.push(JSON.parse(body));
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ answer: 'Jawaban layanan', intent: 'harga_layanan' }));
+      });
+    });
+    const db = { settings: BUSINESS_DEFAULTS, customers: [], orders: [] };
+    const app = http.createServer(createApp({
+      store: {
+        read: async () => db,
+        verifyToken: async (token) => ({
+          app_metadata: token === 'owner-uji' ? { role: 'owner' } : {},
+          user_metadata: { role: 'owner' }
+        })
+      }
+    }));
+    await new Promise((resolve) => ai.listen(0, '127.0.0.1', resolve));
+    await new Promise((resolve) => app.listen(0, '127.0.0.1', resolve));
+    const previousUrl = process.env.AI_SERVICE_URL;
+    process.env.AI_SERVICE_URL = `http://127.0.0.1:${ai.address().port}`;
+    const ask = (token, message) => fetch(`http://127.0.0.1:${app.address().port}/api/v1/assistant`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message })
+    });
+    try {
+      const service = await ask('kasir-uji', 'Pelanggan tanya tarif cuci per mesin');
+      assert.equal(service.status, 200);
+      assert.equal((await service.json()).data.ai_online, true);
+      assert.equal(inputs[0].store_context, null);
+
+      const forbidden = await ask('kasir-uji', 'Berapa omzet hari ini?');
+      assert.equal(forbidden.status, 403);
+      assert.equal(inputs.length, 1);
+
+      const owner = await ask('owner-uji', 'Berapa omzet hari ini?');
+      assert.equal(owner.status, 200);
+      assert.equal(typeof inputs[1].store_context.revenue.today.revenue, 'number');
+    } finally {
+      if (previousUrl === undefined) delete process.env.AI_SERVICE_URL;
+      else process.env.AI_SERVICE_URL = previousUrl;
+      await Promise.all([ai, app].map((server) => new Promise((resolve) => server.close(resolve))));
+    }
   });
 
   it('T09: reset-pin hanya menerima PIN 6 digit dan butuh verifikasi kata sandi', async () => {

@@ -30,7 +30,8 @@ function mapSupabaseUser(sbUser) {
     id: sbUser.id,
     email: sbUser.email,
     name: sbUser.user_metadata?.name || sbUser.email?.split('@')[0] || 'Kasir',
-    role: resolveRole(sbUser)
+    role: resolveRole(sbUser),
+    canReadReports: String(sbUser.app_metadata?.role || '').toLowerCase() === 'owner'
   };
 }
 

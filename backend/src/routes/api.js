@@ -981,9 +981,14 @@ export function createApiRouter(store) {
     const { error, value } = validate(schema, req.body || {});
     if (error) return fail(res, 400, error);
 
+    // Mode JSON untuk demo lokal tetap bisa memakai data contoh.
+    const canReadReports = !req.user || String(req.user.app_metadata?.role || '').toLowerCase() === 'owner';
+    const reportDenied = 'Hanya akun Owner yang dapat mengakses laporan melalui asisten.';
+    const asksForReport = /\b(omzet|pendapatan|pemasukan|penjualan|rekap|laporan|keuangan|(data|nama|daftar|total|jumlah) pelanggan)\b/i.test(value.message);
+    if (!canReadReports && asksForReport) return fail(res, 403, reportDenied);
+
     const db = await store.read();
-    // Angka aktual ikut dikirim agar Gemini menjawab omzet/pelanggan tanpa mengarang.
-    const storeContext = buildStoreContext(db);
+    const storeContext = canReadReports ? buildStoreContext(db) : null;
 
     // AI_SERVICE_URL is the FastAPI base URL; its endpoint is POST /ask with { question, store_context }.
     const aiUrl = (process.env.AI_SERVICE_URL || 'http://127.0.0.1:8000').replace(/\/+$/, '');
@@ -1003,6 +1008,7 @@ export function createApiRouter(store) {
 
       if (upstream.ok) {
         const data = await upstream.json();
+        if (!canReadReports && data.intent === 'laporan_analitik') return fail(res, 403, reportDenied);
         if (data.answer) {
           return res.json({
             status: 'success',
@@ -1028,7 +1034,7 @@ export function createApiRouter(store) {
     let reply = '';
     let intent = 'fallback_info';
 
-    if (/omzet|pendapatan|pemasukan|penjualan|transaksi|rekap|laporan|pelanggan|keuangan|karyawan/.test(text)) {
+    if (storeContext && /omzet|pendapatan|pemasukan|penjualan|transaksi|rekap|laporan|pelanggan|keuangan|karyawan/.test(text)) {
       intent = 'rekap_data';
       const period = (label, s) =>
         `${label} ${s.orders} transaksi, omzet Rp${s.revenue.toLocaleString('id-ID')} (${s.paid_orders} lunas, ${s.unpaid_orders} belum bayar)`;

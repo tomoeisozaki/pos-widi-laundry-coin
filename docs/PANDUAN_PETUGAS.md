@@ -16,8 +16,8 @@ Panduan ini dipakai kasir/petugas dan owner Widi Laundry Coin Gatsu untuk menjal
 
 | Peran | Boleh melakukan |
 |---|---|
-| Kasir | Membuat order, mencetak/mengirim nota, mengubah status cucian, mengonfirmasi pembayaran; menu Kasir, Status, Invoice |
-| Owner | Melihat laporan, data pelanggan, Asisten AI, dan mengubah tarif/profil toko/menambah karyawan; menu Laporan, Pelanggan, Asisten AI, Pengaturan |
+| Kasir | Membuat order, mencetak atau mengirim nota, mengubah status cucian, mengonfirmasi pembayaran, dan bertanya tentang layanan lewat ikon Asisten AI. Menu Kasir, Status, dan Invoice. |
+| Owner | Melihat laporan dan data pelanggan, mengelola tarif dan karyawan, serta membuka Asisten AI dari ikon robot. Menu Laporan, Pelanggan, dan Pengaturan. |
 
 ## A. Alur kasir: mencatat order baru
 
@@ -123,7 +123,7 @@ Di dashboard Streamlit tersedia filter tanggal/layanan, tren order, layanan terl
 
 ## D. Asisten AI
 
-Buka menu **Asisten** (judul “Asisten Informasi Laundry”).
+Klik **ikon robot di kanan bawah** untuk membuka Asisten Widi Laundry. Akses pertanyaan laporan di chat memerlukan role `owner` di `app_metadata` akun Supabase.
 
 - Klik salah satu pertanyaan cepat: tarif, jam buka, kapasitas mesin, atau metode pembayaran.
 - Atau ketik pertanyaan sendiri, misalnya “Kalau cucian 9 kg kena berapa mesin?”.
@@ -145,7 +145,7 @@ Menu **Pengaturan** hanya muncul untuk akun owner. Akun kasir tidak melihat menu
 Catatan:
 
 - Perubahan tarif langsung dipakai untuk order berikutnya.
-- Hak akses ditentukan saat login: kasir hanya melihat Kasir, Status, Invoice; owner hanya melihat Laporan, Pelanggan, Asisten AI, Pengaturan.
+- Setelah login, menu Kasir berisi Kasir, Status, dan Invoice. Menu Owner berisi Laporan, Pelanggan, dan Pengaturan. Ikon robot tersedia untuk keduanya.
 - Ganti PIN lewat endpoint `PUT /api/v1/settings/pin` atau `OWNER_PIN` di backend sebelum dipakai di toko sungguhan, dan jangan bagikan PIN.
 
 ## F. Jika ada masalah

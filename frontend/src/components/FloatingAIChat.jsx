@@ -7,7 +7,7 @@ const QUICK_PROMPTS = [
   { label: 'Tarif Cuci & Kering', query: 'Berapa tarif cuci dan kering per mesin?', icon: CoinIcon },
   { label: 'Jam Operasional', query: 'Jam buka dan tutup toko?', icon: ClockIcon },
   { label: 'Kapasitas Mesin', query: 'Berapa kapasitas maksimal per mesin?', icon: WasherIcon },
-  { label: 'Cek Omzet & Laporan', query: 'Berapa omzet dan jumlah pelanggan hari ini?', icon: ChartBarIcon }
+  { label: 'Cek Omzet & Laporan', query: 'Berapa omzet dan jumlah pelanggan hari ini?', icon: ChartBarIcon, ownerOnly: true }
 ];
 
 // Gemini kadang membalas dengan **tebal**; render jadi <strong> agar tidak tampil mentah.
@@ -197,7 +197,7 @@ export default function FloatingAIChat({ open: controlledOpen, onOpenChange, use
 
           <div className="widi-ai-composer">
             <div className="widi-ai-chips" aria-label="Pertanyaan cepat">
-              {QUICK_PROMPTS.map((q) => {
+              {QUICK_PROMPTS.filter((q) => !q.ownerOnly || user?.canReadReports).map((q) => {
                 const Icon = q.icon;
                 return (
                   <button

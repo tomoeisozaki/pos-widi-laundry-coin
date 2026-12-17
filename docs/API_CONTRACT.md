@@ -29,7 +29,7 @@
 | PUT | `/settings/pin` | Ganti PIN Owner (`{ oldPin, newPin }`, `newPin` 6 digit angka); PIN lama salah -> `401` | implemented |
 | POST | `/settings/verify-pin` | Verifikasi PIN Owner aktif (`{ pin }`) sebelum membuat PIN baru; salah -> `403` | implemented |
 | POST | `/settings/reset-pin` | Setel ulang PIN Owner dengan kata sandi akun Owner (`{ email, password, newPin }`); hanya akun Owner yang login | implemented |
-| POST | `/assistant` (alias `/assistant/ask`) | Proxy ke `ai-service` dengan `store_context` (omzet, pelanggan, order aktif); fallback rekap lokal jika AI mati | implemented |
+| POST | `/assistant` (alias `/assistant/ask`) | Pertanyaan layanan untuk Kasir dan Owner. Ringkasan data toko dan fallback laporan tersedia untuk akun dengan `app_metadata.role=owner` pada mode Supabase. Permintaan laporan tanpa role Owner mendapat `403`. | implemented |
 
 ## Format error
 
