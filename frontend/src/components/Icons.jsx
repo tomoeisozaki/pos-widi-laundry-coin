@@ -185,3 +185,33 @@ export function MenuIcon({ size = 20 }) {
     </svg>
   );
 }
+
+export function ClockIcon({ size = 16 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <circle cx="12" cy="12" r="8.5" stroke="currentColor" strokeWidth="1.8" />
+      <path d="M12 7.5V12L15.2 13.8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+export function RobotChatIcon({ size = 26 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      {/* dua telinga bulat kecil di kiri-kanan */}
+      <circle cx="2.5" cy="11" r="1.6" fill="currentColor" />
+      <circle cx="21.5" cy="11" r="1.6" fill="currentColor" />
+      {/* balon chat dengan ekor lancip di kiri bawah */}
+      <path
+        d="M7.5 4.5H16.5A4 4 0 0 1 20.5 8.5V13.5A4 4 0 0 1 16.5 17.5H10.2L4.8 21.5L7.5 17.5A4 4 0 0 1 3.5 13.5V8.5A4 4 0 0 1 7.5 4.5Z"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinejoin="round"
+      />
+      {/* wajah robot: dua mata bulat + mulut kecil */}
+      <circle cx="9.4" cy="11" r="1.45" fill="currentColor" />
+      <circle cx="14.6" cy="11" r="1.45" fill="currentColor" />
+      <path d="M10.4 14.1H13.6" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+    </svg>
+  );
+}

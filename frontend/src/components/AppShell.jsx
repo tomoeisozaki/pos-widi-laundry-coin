@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Container, Modal } from 'react-bootstrap';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { BrandShirtIcon, ChartBarIcon, MenuIcon, ReceiptIcon, WasherIcon } from './Icons';
+import FloatingAIChat from './FloatingAIChat';
 import { homeForRole } from '../lib/authRole';
 
 const NAV_BY_ROLE = {
@@ -13,13 +14,13 @@ const NAV_BY_ROLE = {
   owner: [
     { to: '/laporan', label: 'Laporan', icon: ChartBarIcon },
     { to: '/pelanggan', label: 'Pelanggan' },
-    { to: '/asisten', label: 'Asisten AI' },
     { to: '/pengaturan', label: 'Pengaturan' }
   ]
 };
 
 export default function AppShell({ user, onLogout, staff, children }) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [aiOpen, setAiOpen] = useState(false);
   const triggerRef = useRef(null);
   const popoverRef = useRef(null);
   const location = useLocation();
@@ -62,8 +63,8 @@ export default function AppShell({ user, onLogout, staff, children }) {
   }
 
   return (
-    <div className="min-vh-100 d-flex flex-column">
-      <header className="widi-navbar no-print">
+    <div className={`min-vh-100 d-flex flex-column widi-app-shell${aiOpen ? ' is-ai-open' : ''}`}>
+      <header className={`widi-navbar no-print${staff?.open ? ' widi-navbar--staff-picker' : ''}`}>
         <Container fluid="xl" className="py-2 px-3 px-md-4 position-relative">
           <div className="d-flex align-items-center justify-content-between gap-3">
             <Link to={homeForRole(user?.role)} className="d-flex align-items-center gap-2 text-decoration-none">
@@ -165,6 +166,7 @@ export default function AppShell({ user, onLogout, staff, children }) {
           {children}
         </Container>
       </main>
+      <FloatingAIChat open={aiOpen} onOpenChange={setAiOpen} user={user} />
 
       <footer className="py-3 px-3 px-md-4 no-print" style={{ color: 'var(--text-muted)', fontSize: '0.82rem' }}>
         <Container fluid="xl">
@@ -187,33 +189,63 @@ export default function AppShell({ user, onLogout, staff, children }) {
             </Modal.Title>
           </Modal.Header>
           <Modal.Body>
-            <p className="small mb-3" style={{ color: 'var(--text-muted)' }}>
-              Identitas ini dicatat pada setiap nota dan struk 58 mm. Pilih sekali per login; untuk
-              ganti petugas, klik <strong>Keluar</strong> lalu login kembali.
-            </p>
-            <div className="d-flex flex-column gap-2">
-              {(staff?.list || []).map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => staff.select(item)}
-                  className="btn-widi-outline justify-content-between"
-                >
-                  <span>
-                    {item.name} ({item.id})
-                  </span>
-                  <span className="small" style={{ color: 'var(--text-muted)' }}>
-                    {item.role}
-                  </span>
-                </button>
-              ))}
-              {!staff?.list?.length && (
-                <div className="small" style={{ color: 'var(--text-muted)' }}>
-                  Belum ada karyawan terdaftar. Minta owner menambahkannya di Pengaturan, lalu klik
-                  Keluar dan login kembali.
+            {staff?.loading ? (
+              <div className="small" style={{ color: 'var(--text-muted)' }}>Memuat daftar karyawan...</div>
+            ) : staff?.error ? (
+              <div className="d-flex flex-column gap-3">
+                <p className="small mb-0" role="alert" style={{ color: 'var(--text-muted)' }}>
+                  {staff.error === 'connection'
+                    ? 'Gagal terhubung ke server. Server mungkin sedang memulai ulang (tunggu ±30 detik).'
+                    : 'Gagal memuat daftar karyawan. Silakan coba lagi.'}
+                </p>
+                <div className="d-flex flex-column gap-2">
+                  <button type="button" onClick={staff.reload} className="btn-widi-primary">
+                    Coba Muat Ulang
+                  </button>
+                  <button type="button" onClick={handleLogoutClick} className="btn btn-outline-danger">
+                    Keluar
+                  </button>
                 </div>
-              )}
-            </div>
+              </div>
+            ) : staff?.list?.length ? (
+              <>
+                <p className="small mb-3" style={{ color: 'var(--text-muted)' }}>
+                  Identitas ini dicatat pada setiap nota dan struk 58 mm. Pilih sekali per login; untuk
+                  ganti petugas, klik <strong>Keluar</strong> lalu login kembali.
+                </p>
+                <div className="d-flex flex-column gap-2">
+                  {staff.list.map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => staff.select(item)}
+                      className="btn-widi-outline justify-content-between"
+                    >
+                      <span>
+                        {item.name} ({item.id})
+                      </span>
+                      <span className="small" style={{ color: 'var(--text-muted)' }}>
+                        {item.role}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </>
+            ) : (
+              <div className="d-flex flex-column gap-3">
+                <div className="small" style={{ color: 'var(--text-muted)' }}>
+                  Belum ada karyawan terdaftar. Minta owner menambahkannya di Pengaturan.
+                </div>
+                <div className="d-flex flex-column gap-2">
+                  <button type="button" onClick={staff.reload} className="btn-widi-primary">
+                    Muat Ulang
+                  </button>
+                  <button type="button" onClick={handleLogoutClick} className="btn btn-outline-danger">
+                    Keluar
+                  </button>
+                </div>
+              </div>
+            )}
           </Modal.Body>
         </Modal>
       )}

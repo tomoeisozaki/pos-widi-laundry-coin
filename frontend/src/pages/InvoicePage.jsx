@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Alert, Col, Container, Row, Spinner } from 'react-bootstrap';
-import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { Alert, Col, Container, Form, Row, Spinner } from 'react-bootstrap';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import { api } from '../api/client';
 import FormalInvoiceCard from '../components/FormalInvoiceCard';
 import { PrinterIcon, WhatsAppIcon } from '../components/Icons';
+import { filterInvoices } from '../utils/invoiceSearch';
 import {
   buildWhatsappMessage,
   formatDateIndo,
@@ -13,28 +14,48 @@ import {
 } from '../utils/format';
 
 const PRINT_BODY_CLASSES = ['print-receipt', 'print-invoice'];
+const THERMAL_PAGE_STYLE_ID = 'widi-thermal-page-style';
 
 function clearPrintMode() {
   document.body.classList.remove(...PRINT_BODY_CLASSES);
+  document.getElementById(THERMAL_PAGE_STYLE_ID)?.remove();
+}
+
+function measureReceiptHeightMm() {
+  const el = document.querySelector('.print-only-receipt');
+  if (!el) return 140;
+  const prev = el.getAttribute('style') || '';
+  el.style.display = 'block';
+  el.style.visibility = 'hidden';
+  el.style.position = 'absolute';
+  el.style.width = '58mm';
+  el.style.padding = '2mm 4mm';
+  el.style.boxSizing = 'border-box';
+  const heightPx = el.getBoundingClientRect().height;
+  if (prev) el.setAttribute('style', prev);
+  else el.removeAttribute('style');
+  return heightPx > 0 ? Math.ceil((heightPx * 25.4) / 96) + 8 : 140;
 }
 
 function printDocument(mode) {
   clearPrintMode();
-  document.body.classList.add(mode === 'invoice' ? 'print-invoice' : 'print-receipt');
+  const isReceipt = mode !== 'invoice';
+  document.body.classList.add(isReceipt ? 'print-receipt' : 'print-invoice');
+  if (isReceipt) {
+    const heightMm = measureReceiptHeightMm();
+    const style = document.createElement('style');
+    style.id = THERMAL_PAGE_STYLE_ID;
+    style.textContent = `@page { size: 58mm ${heightMm}mm; margin: 0; }`;
+    document.head.appendChild(style);
+  }
   const cleanup = () => {
     clearPrintMode();
     window.removeEventListener('afterprint', cleanup);
   };
   window.addEventListener('afterprint', cleanup);
   window.print();
-}
-
-const LATEST_LIMIT = 8;
-
-function localDateKey(value) {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return '';
-  return `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;
+  // Fallback cleanup for browsers where afterprint is skipped on cancel.
+  setTimeout(cleanup, 500);
 }
 
 function getPaymentBadgeClass(status) {
@@ -51,15 +72,14 @@ function getLaundryBadgeClass(status) {
 export default function InvoicePage({ isPublicView = false, staff = null }) {
   const { token } = useParams();
   const location = useLocation();
-  const navigate = useNavigate();
 
   const [invoice, setInvoice] = useState(location.state?.order || null);
   const [store, setStore] = useState(null);
-  const [recentOrders, setRecentOrders] = useState([]);
+  const [orders, setOrders] = useState([]);
+  const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [paying, setPaying] = useState(false);
-  const [todayKey, setTodayKey] = useState(() => localDateKey(new Date()));
 
   useEffect(() => {
     let active = true;
@@ -80,7 +100,6 @@ export default function InvoicePage({ isPublicView = false, staff = null }) {
           if (!isPublicView) {
             const ordList = await api.getOrders();
             if (!active) return;
-            setRecentOrders(ordList.data || []);
             const fullMatch = (ordList.data || []).find((o) => o.invoice_token === token);
             if (fullMatch) {
               setInvoice({
@@ -89,13 +108,11 @@ export default function InvoicePage({ isPublicView = false, staff = null }) {
               });
             }
           }
-        } else {
-          const [ordRes, svcRes] = await Promise.all([api.getOrders(), api.getServices()]);
+        } else if (!isPublicView) {
+          // Tanpa token: halaman Invoice menampilkan riwayat semua nota.
+          const ordRes = await api.getOrders();
           if (!active) return;
-          const list = ordRes.data || [];
-          setRecentOrders(list);
-          setStore(svcRes.data.store);
-          setInvoice(list.find((o) => localDateKey(o.created_at) === localDateKey(new Date())) || null);
+          setOrders(ordRes.data || []);
         }
       } catch (err) {
         if (active) setError(err.message || 'Invoice tidak ditemukan.');
@@ -119,47 +136,8 @@ export default function InvoicePage({ isPublicView = false, staff = null }) {
 
   useEffect(() => clearPrintMode, []);
 
-  useEffect(() => {
-    let timer;
-    function scheduleMidnightRefresh() {
-      const now = new Date();
-      const nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
-      timer = window.setTimeout(() => {
-        setTodayKey(localDateKey(new Date()));
-        scheduleMidnightRefresh();
-      }, nextMidnight.getTime() - now.getTime() + 1000);
-    }
-    scheduleMidnightRefresh();
-    return () => window.clearTimeout(timer);
-  }, []);
-
-  // Halaman kasir /invoice hanya menampilkan nota hari ini; tautan bertoken tetap utuh.
-  useEffect(() => {
-    if (isPublicView || token) return;
-    setInvoice((prev) => (prev && localDateKey(prev.created_at) === todayKey ? prev : null));
-  }, [todayKey, isPublicView, token]);
-
-  const sortedOrders = useMemo(
-    () => [...recentOrders].sort((a, b) => new Date(b.created_at) - new Date(a.created_at)),
-    [recentOrders]
-  );
-
-  const dayOrders = useMemo(() => {
-    if (isPublicView) return sortedOrders;
-    const today = sortedOrders.filter((o) => localDateKey(o.created_at) === todayKey);
-    if (invoice && !today.some((o) => o.id === invoice.id)) return [invoice, ...today];
-    return today;
-  }, [sortedOrders, todayKey, isPublicView, invoice]);
-
-  const latestOrders = useMemo(
-    () => dayOrders.slice(0, LATEST_LIMIT),
-    [dayOrders]
-  );
-
-  function handleOpenOrder(order) {
-    setInvoice(order);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
+  const visibleOrders = useMemo(() => filterInvoices(orders, search), [orders, search]);
+  const showList = !token && !isPublicView;
 
   async function handleConfirmPayment(method) {
     if (!invoice) return;
@@ -180,7 +158,7 @@ export default function InvoicePage({ isPublicView = false, staff = null }) {
         <div className="widi-card widi-loading">
           <Spinner animation="border" role="status" />
           <p className="mt-3 mb-0" style={{ color: 'var(--text-muted)' }}>
-            Memuat nota transaksi...
+            Memuat data invoice...
           </p>
         </div>
       );
@@ -199,51 +177,115 @@ export default function InvoicePage({ isPublicView = false, staff = null }) {
       );
     }
 
-    if (!invoice) {
-      if (isPublicView || token) {
-        return (
-          <div className="widi-card text-center py-5">
-            <h2 className="h5 fw-bold mb-2">Belum ada nota tersimpan</h2>
-            <p className="mb-3" style={{ color: 'var(--text-muted)' }}>
-              Buat order baru di halaman Kasir untuk mencetak nota dan QR lacak.
-            </p>
-            <Link to="/kasir" className="btn-widi-primary text-decoration-none">
-              Buat Order Baru
-            </Link>
-          </div>
-        );
-      }
-
+    if (showList) {
       return (
         <div className="widi-fade-in">
-          <div className="no-print d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+          <div className="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
             <div>
               <div className="widi-breadcrumb">WIDI LAUNDRY / INVOICE</div>
-              <h1 className="widi-page-title">Nota tersimpan</h1>
-              <div className="widi-subtitle">Cetak struk atau kirim ke pelanggan lewat WhatsApp.</div>
+              <h1 className="widi-page-title">Riwayat Invoice</h1>
+              <div className="widi-subtitle">
+                Cari nota pelanggan untuk mencetak ulang atau mengirim ke WhatsApp.
+              </div>
             </div>
-            <div>
-              <label htmlFor="invoice-switcher" className="small fw-semibold d-block mb-1">
-                Pilih nota lain
-              </label>
-              <select id="invoice-switcher" className="form-select widi-input" disabled>
-                <option>Belum ada nota hari ini</option>
-              </select>
-            </div>
+            <Form.Control
+              type="search"
+              className="widi-input"
+              style={{ maxWidth: '320px' }}
+              placeholder="Cari no. nota, nama, atau no. HP..."
+              aria-label="Cari invoice"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
           </div>
 
-          <div
-            className="widi-card d-flex flex-column align-items-center justify-content-center text-center"
-            style={{ width: '100%', minHeight: 'calc(100vh - 260px)' }}
-          >
-            <h2 className="h5 fw-bold mb-2">Belum ada nota transaksi hari ini</h2>
-            <p className="mb-3" style={{ color: 'var(--text-muted)' }}>
-              Buat transaksi baru di halaman Kasir untuk mencetak atau mengirim nota.
-            </p>
-            <Link to="/kasir" className="btn-widi-primary text-decoration-none">
-              Buat Order di Kasir
-            </Link>
-          </div>
+          <section className="widi-card" aria-labelledby="invoice-list-title">
+            <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+              <h2 id="invoice-list-title" className="h6 fw-bold mb-0">
+                Daftar invoice
+              </h2>
+              <span className="widi-badge widi-badge--ocean">{visibleOrders.length} nota</span>
+            </div>
+
+            {orders.length === 0 ? (
+              <div className="text-center py-5">
+                <h2 className="h5 fw-bold mb-2">Belum ada transaksi</h2>
+                <p className="mb-3" style={{ color: 'var(--text-muted)' }}>
+                  Buat order baru di halaman Kasir untuk mencetak nota dan QR lacak.
+                </p>
+                <Link to="/kasir" className="btn-widi-primary text-decoration-none">
+                  Buat Order di Kasir
+                </Link>
+              </div>
+            ) : visibleOrders.length === 0 ? (
+              <div className="text-center py-5">
+                <p className="mb-3" style={{ color: 'var(--text-muted)' }}>
+                  Tidak ada invoice yang cocok dengan “{search.trim()}”.
+                </p>
+                <button type="button" className="btn-widi-outline" onClick={() => setSearch('')}>
+                  Hapus Pencarian
+                </button>
+              </div>
+            ) : (
+              <div className="table-responsive">
+                <table className="table align-middle mb-0">
+                  <thead>
+                    <tr className="small" style={{ color: 'var(--text-muted)' }}>
+                      <th>No. Invoice</th>
+                      <th>Tanggal</th>
+                      <th>Pelanggan</th>
+                      <th className="text-end">Total</th>
+                      <th>Status</th>
+                      <th className="text-end">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {visibleOrders.map((ord) => (
+                      <tr key={ord.id}>
+                        <td className="small fw-semibold">{ord.no_order}</td>
+                        <td className="small">{formatDateIndo(ord.created_at)}</td>
+                        <td className="small">
+                          {ord.customer_name}
+                          {ord.customer_phone ? (
+                            <div style={{ color: 'var(--text-muted)' }}>{ord.customer_phone}</div>
+                          ) : null}
+                        </td>
+                        <td className="small fw-semibold text-end">{formatRupiah(ord.total)}</td>
+                        <td>
+                          <span className={getPaymentBadgeClass(ord.payment_status)}>
+                            {ord.payment_status}
+                          </span>{' '}
+                          <span className={getLaundryBadgeClass(ord.status)}>{ord.status}</span>
+                        </td>
+                        <td className="text-end">
+                          <Link
+                            to={`/invoice/${ord.invoice_token}`}
+                            className="btn-widi-outline py-1 px-2 small text-decoration-none"
+                          >
+                            Lihat Nota
+                          </Link>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
+        </div>
+      );
+    }
+
+    if (!invoice) {
+      return (
+        <div className="widi-card text-center py-5">
+          <h2 className="h5 fw-bold mb-2">Belum ada nota tersimpan</h2>
+          <p className="mb-3" style={{ color: 'var(--text-muted)' }}>
+            Buat order baru di halaman Kasir untuk mencetak nota dan QR lacak.
+          </p>
+          <Link to="/kasir" className="btn-widi-primary text-decoration-none">
+            Buat Order Baru
+          </Link>
         </div>
       );
     }
@@ -256,6 +298,16 @@ export default function InvoicePage({ isPublicView = false, staff = null }) {
 
     return (
       <div className="widi-fade-in">
+        {!isPublicView && (
+          <Link
+            to="/invoice"
+            className="btn-widi-outline text-decoration-none d-inline-flex align-items-center gap-2 mb-3 no-print"
+          >
+            <span aria-hidden="true">←</span>
+            <span>Kembali ke Daftar Invoice</span>
+          </Link>
+        )}
+
         <div className="widi-invoice-screen">
           <div className="no-print d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
             <div>
@@ -269,26 +321,6 @@ export default function InvoicePage({ isPublicView = false, staff = null }) {
                   : 'Cetak struk atau kirim ke pelanggan lewat WhatsApp.'}
               </div>
             </div>
-
-            {!isPublicView && dayOrders.length > 1 && (
-              <div>
-                <label htmlFor="invoice-switcher" className="small fw-semibold d-block mb-1">
-                  Pilih nota lain
-                </label>
-                <select
-                  id="invoice-switcher"
-                  className="form-select widi-input"
-                  value={invoice.invoice_token}
-                  onChange={(e) => navigate(`/invoice/${e.target.value}`)}
-                >
-                  {dayOrders.map((ord) => (
-                    <option key={ord.id} value={ord.invoice_token}>
-                      {ord.no_order} - {ord.customer_name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            )}
           </div>
 
           <Row className="g-4 align-items-stretch">
@@ -427,71 +459,6 @@ export default function InvoicePage({ isPublicView = false, staff = null }) {
               </Col>
             )}
           </Row>
-
-          {!isPublicView && (
-            <section className="widi-card no-print mt-4" aria-labelledby="invoice-latest-title">
-              <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-                <div>
-                  <h2 id="invoice-latest-title" className="h6 fw-bold mb-1">
-                    Transaksi terbaru
-                  </h2>
-                  <div className="small" style={{ color: 'var(--text-muted)' }}>
-                    Nota transaksi hari ini. Pilih Lihat Nota untuk mencetak atau mengirim ulang.
-                  </div>
-                </div>
-                <span className="widi-badge widi-badge--ocean">{latestOrders.length} nota</span>
-              </div>
-
-              {latestOrders.length === 0 ? (
-                <div className="text-center py-4 small" style={{ color: 'var(--text-muted)' }}>
-                  Belum ada transaksi hari ini.
-                </div>
-              ) : (
-                <div className="table-responsive">
-                  <table className="table align-middle mb-0">
-                    <thead>
-                      <tr className="small" style={{ color: 'var(--text-muted)' }}>
-                        <th>No. Nota</th>
-                        <th>Tanggal</th>
-                        <th>Pelanggan</th>
-                        <th className="text-end">Total</th>
-                        <th>Status Bayar</th>
-                        <th>Status Cucian</th>
-                        <th className="text-end">Aksi</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {latestOrders.map((trx) => (
-                        <tr key={trx.id}>
-                          <td className="small fw-semibold">{trx.no_order}</td>
-                          <td className="small">{formatDateIndo(trx.created_at)}</td>
-                          <td className="small">{trx.customer_name}</td>
-                          <td className="small fw-semibold text-end">{formatRupiah(trx.total)}</td>
-                          <td>
-                            <span className={getPaymentBadgeClass(trx.payment_status)}>
-                              {trx.payment_status}
-                            </span>
-                          </td>
-                          <td>
-                            <span className={getLaundryBadgeClass(trx.status)}>{trx.status}</span>
-                          </td>
-                          <td className="text-end">
-                            <button
-                              type="button"
-                              onClick={() => handleOpenOrder(trx)}
-                              className="btn-widi-outline py-1 px-2 small"
-                            >
-                              Lihat Nota
-                            </button>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </section>
-          )}
         </div>
 
         <div className="print-only-receipt widi-receipt-58">

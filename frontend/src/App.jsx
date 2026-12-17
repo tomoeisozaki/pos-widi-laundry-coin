@@ -6,7 +6,6 @@ import { homeForRole, resolveRole } from './lib/authRole';
 import { clearActiveStaff, readActiveStaff, saveActiveStaff } from './lib/activeStaff';
 import AppShell from './components/AppShell';
 import ProtectedRoute from './components/ProtectedRoute';
-import AsistenAIPage from './pages/AsistenAIPage';
 import InvoicePage from './pages/InvoicePage';
 import KasirPage from './pages/KasirPage';
 import LaporanPage from './pages/LaporanPage';
@@ -17,6 +16,7 @@ import StatusPage from './pages/StatusPage';
 
 const KASIR_ONLY = ['kasir'];
 const OWNER_ONLY = ['owner'];
+const STAFF_FETCH_TIMEOUT_MS = 30_000;
 
 function isRecoveryRedirect() {
   const hash = new URLSearchParams(window.location.hash.replace(/^#/, ''));
@@ -30,7 +30,8 @@ function mapSupabaseUser(sbUser) {
     id: sbUser.id,
     email: sbUser.email,
     name: sbUser.user_metadata?.name || sbUser.email?.split('@')[0] || 'Kasir',
-    role: resolveRole(sbUser)
+    role: resolveRole(sbUser),
+    canReadReports: String(sbUser.app_metadata?.role || '').toLowerCase() === 'owner'
   };
 }
 
@@ -41,6 +42,9 @@ export default function App() {
   const [staffList, setStaffList] = useState([]);
   const [activeStaff, setActiveStaff] = useState(readActiveStaff);
   const [staffPickerOpen, setStaffPickerOpen] = useState(false);
+  const [staffLoading, setStaffLoading] = useState(false);
+  const [staffLoadError, setStaffLoadError] = useState(null);
+  const [staffReloadKey, setStaffReloadKey] = useState(0);
 
   function chooseStaff(staff) {
     const next = { id: staff.id, name: staff.name, code: staff.id };
@@ -54,10 +58,16 @@ export default function App() {
       setStaffList([]);
       setStaffPickerOpen(false);
       setActiveStaff(null);
+      setStaffLoading(false);
+      setStaffLoadError(null);
       return undefined;
     }
     let alive = true;
-    api.getSettings()
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), STAFF_FETCH_TIMEOUT_MS);
+    setStaffLoading(true);
+    setStaffLoadError(null);
+    api.getSettings({ signal: controller.signal })
       .then((res) => {
         if (!alive) return;
         const list = res.data.staff || [];
@@ -73,16 +83,22 @@ export default function App() {
           setStaffPickerOpen(true);
         }
       })
-      .catch(() => {
+      .catch((error) => {
         if (!alive) return;
         setStaffList([]);
         setActiveStaff(null);
+        setStaffLoadError(error?.status ? 'server' : 'connection');
         setStaffPickerOpen(true);
+      })
+      .finally(() => {
+        if (alive) setStaffLoading(false);
       });
     return () => {
       alive = false;
+      clearTimeout(timeoutId);
+      controller.abort();
     };
-  }, [session?.user?.role, session?.user?.id]);
+  }, [session?.user?.role, session?.user?.id, staffReloadKey]);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session: current } }) => {
@@ -131,7 +147,10 @@ export default function App() {
     list: staffList,
     active: activeStaff,
     open: staffPickerOpen,
-    select: chooseStaff
+    loading: staffLoading,
+    error: staffLoadError,
+    select: chooseStaff,
+    reload: () => setStaffReloadKey((key) => key + 1)
   };
 
   return (
@@ -208,15 +227,8 @@ export default function App() {
             </ProtectedRoute>
           }
         />
-        <Route
-          path="/asisten"
-          element={
-            <ProtectedRoute session={session} authLoading={authLoading} onLogout={handleLogout} staff={staff} allow={OWNER_ONLY}>
-              <AsistenAIPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route path="/asisten-ai" element={<Navigate to="/asisten" replace />} />
+        <Route path="/asisten" element={<Navigate to={home} replace />} />
+        <Route path="/asisten-ai" element={<Navigate to={home} replace />} />
 
         <Route path="*" element={<Navigate to={session?.user ? home : '/login'} replace />} />
       </Routes>
