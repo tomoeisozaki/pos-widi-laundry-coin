@@ -158,7 +158,7 @@ Hasil pengujian integrasi (16 Desember 2026):
 | Data science (`test_app.py`) | **2/2 pemeriksaan lulus** |
 | Validasi data sintetis | **15/15 aturan LULUS** |
 | AI macro-F1 uji sintetis | Logistic Regression **0,6302**, ComplementNB **0,6111** |
-| Forecast MAE | Linear Regression **4,33**, baseline **4,10** order/hari |
+| Forecast MAE | Linear Regression (+ hari) **4,33**, LR tanpa hari **4,56**, baseline **4,10** order/hari |
 
 Rincian hasil dan interpretasi ada di [`docs/LAPORAN_ANALISIS.md`](docs/LAPORAN_ANALISIS.md). Rencana uji manual ada di [`docs/TEST_PLAN.md`](docs/TEST_PLAN.md).
 
