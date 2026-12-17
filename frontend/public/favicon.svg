@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Widi Laundry Coin">
+  <rect width="64" height="64" rx="14" fill="#0B4F6C" />
+  <path
+    d="M8.5 4.5L5 6.5L3 10.5L6.5 12V19.5H17.5V12L21 10.5L19 6.5L15.5 4.5C14.7 5.7 13.4 6.3 12 6.3C10.6 6.3 9.3 5.7 8.5 4.5Z"
+    transform="translate(32 32) scale(2.2) translate(-12 -12)"
+    fill="#FFFFFF"
+    stroke="#FFFFFF"
+    stroke-width="1.1"
+    stroke-linejoin="round"
+  />
+</svg>
