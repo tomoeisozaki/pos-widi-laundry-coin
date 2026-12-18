@@ -22,7 +22,8 @@ function createInitialDb() {
     },
     customers: [],
     orders: [],
-    ai_inferences: []
+    ai_inferences: [],
+    reviews: []
   };
 }
 
@@ -86,5 +87,49 @@ export function createJsonStore(dbPath = process.env.DB_PATH || DEFAULT_DB_PATH)
     });
   }
 
-  return { dbPath, read, write, update, addStaff, deleteStaff, recordInference };
+  function listReviews() {
+    const db = read();
+    return [...(db.reviews || [])].sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
+  }
+
+  function getReviewByToken(token) {
+    const db = read();
+    return (db.reviews || []).find((r) => r.invoice_token === token) || null;
+  }
+
+  function createReview(entry) {
+    const created = { ...entry };
+    update((db) => {
+      (db.reviews ??= []).unshift(created);
+      return db;
+    });
+    return created;
+  }
+
+  function replyReview(id, { owner_reply, replied_at }) {
+    let updated = null;
+    update((db) => {
+      const target = (db.reviews || []).find((r) => r.id === id);
+      if (!target) return db;
+      target.owner_reply = owner_reply;
+      target.replied_at = replied_at;
+      updated = { ...target };
+      return db;
+    });
+    return updated;
+  }
+
+  return {
+    dbPath,
+    read,
+    write,
+    update,
+    addStaff,
+    deleteStaff,
+    recordInference,
+    listReviews,
+    getReviewByToken,
+    createReview,
+    replyReview
+  };
 }

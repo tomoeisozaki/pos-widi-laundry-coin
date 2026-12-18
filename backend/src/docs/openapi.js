@@ -982,6 +982,62 @@ export const openapiSpec = {
           403: { $ref: '#/components/responses/Forbidden' }
         }
       }
+    },
+
+    '/invoices/{token}/review': {
+      post: {
+        tags: ['Orders'],
+        summary: 'Kirim ulasan pelanggan dari tautan invoice publik (tanpa login)',
+        security: [],
+        parameters: [{ name: 'token', in: 'path', required: true, schema: { type: 'string' } }],
+        requestBody: {
+          required: true,
+          content: json(
+            { type: 'object', required: ['review'], properties: { review: { type: 'string', minLength: 3, maxLength: 500 } } },
+            { review: 'Cucian bersih, wangi, dan selesai tepat waktu.' }
+          )
+        },
+        responses: {
+          201: { description: 'Ulasan tersimpan dan dianalisis sentimennya bila layanan AI aktif' },
+          400: { $ref: '#/components/responses/BadRequest' },
+          404: { $ref: '#/components/responses/NotFound' },
+          409: { description: 'Ulasan untuk nota ini sudah pernah dikirim' }
+        }
+      }
+    },
+
+    '/reviews': {
+      get: {
+        tags: ['Reports'],
+        summary: 'Rangkuman dan daftar ulasan pelanggan (Owner)',
+        responses: {
+          200: { description: 'Ringkasan jumlah positif/negatif/belum dibalas beserta daftar ulasan' },
+          401: { $ref: '#/components/responses/Unauthorized' },
+          403: { $ref: '#/components/responses/Forbidden' }
+        }
+      }
+    },
+
+    '/reviews/{id}/reply': {
+      post: {
+        tags: ['Reports'],
+        summary: 'Simpan atau ubah balasan Owner untuk ulasan pelanggan',
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
+        requestBody: {
+          required: true,
+          content: json(
+            { type: 'object', required: ['reply'], properties: { reply: { type: 'string', minLength: 1, maxLength: 500 } } },
+            { reply: 'Terima kasih banyak sudah mencuci di Widi Laundry Coin!' }
+          )
+        },
+        responses: {
+          200: { description: 'Balasan tersimpan' },
+          400: { $ref: '#/components/responses/BadRequest' },
+          401: { $ref: '#/components/responses/Unauthorized' },
+          403: { $ref: '#/components/responses/Forbidden' },
+          404: { $ref: '#/components/responses/NotFound' }
+        }
+      }
     }
   }
 };

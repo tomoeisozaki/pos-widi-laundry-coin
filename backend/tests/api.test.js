@@ -801,4 +801,80 @@ describe('Widi Laundry POS API (T01-T08)', () => {
     });
     assert.ok([401, 503].includes(owner.status), `status tak terduga: ${owner.status}`);
   });
+
+  it('T16: customer submits review on public invoice, AI classifies sentiment, Owner sees summary and replies', async () => {
+    const orderRes = await fetch(`${baseUrl}/orders`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        customer_name: 'Rina Ulasan',
+        customer_phone: '081234500099',
+        consent: true,
+        berat_kg: 5,
+        service_id: 'cuci-kering',
+        metode_bayar: 'QRIS',
+        sterile_confirmed: true
+      })
+    });
+    assert.equal(orderRes.status, 201);
+    const { data: createdOrder } = await orderRes.json();
+
+    const aiStub = http.createServer((req, res) => {
+      if (req.url === '/predict-sentiment') {
+        res.setHeader('Content-Type', 'application/json');
+        return res.end(JSON.stringify({ sentiment: 'positif', confidence: 0.92 }));
+      }
+      res.writeHead(404).end();
+    });
+    await new Promise((resolve) => aiStub.listen(0, '127.0.0.1', resolve));
+    const prevAi = process.env.AI_SERVICE_URL;
+    process.env.AI_SERVICE_URL = `http://127.0.0.1:${aiStub.address().port}`;
+
+    try {
+      const reviewRes = await fetch(`${baseUrl}/invoices/${createdOrder.invoice_token}/review`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ review: 'Cucian bersih sekali dan wangi!' })
+      });
+      assert.equal(reviewRes.status, 201);
+      const { data: createdReview } = await reviewRes.json();
+      assert.equal(createdReview.review_text, 'Cucian bersih sekali dan wangi!');
+      assert.equal('sentiment' in createdReview, false);
+
+      // Duplikat ulasan untuk invoice yang sama ditolak 409.
+      const dupRes = await fetch(`${baseUrl}/invoices/${createdOrder.invoice_token}/review`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ review: 'Kirim ulang lagi' })
+      });
+      assert.equal(dupRes.status, 409);
+
+      // Owner melihat rangkuman + membalas ulasan.
+      const summaryRes = await fetch(`${baseUrl}/reviews`);
+      assert.equal(summaryRes.status, 200);
+      const summaryBody = await summaryRes.json();
+      assert.equal(summaryBody.data.summary.total, 1);
+      assert.equal(summaryBody.data.summary.positif, 1);
+      assert.equal(summaryBody.data.summary.belum_dibalas, 1);
+      assert.equal(summaryBody.data.reviews[0].sentiment, 'positif');
+
+      const replyRes = await fetch(`${baseUrl}/reviews/${createdReview.id}/reply`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ reply: 'Terima kasih Kak Rina sudah mencuci di Widi Laundry!' })
+      });
+      assert.equal(replyRes.status, 200);
+
+      // Balasan owner tampil di halaman invoice publik tanpa membocorkan nomor HP.
+      const pubRes = await fetch(`${baseUrl}/invoices/${createdOrder.invoice_token}`);
+      assert.equal(pubRes.status, 200);
+      const pubBody = await pubRes.json();
+      assert.equal(pubBody.data.invoice.customer_phone, undefined);
+      assert.equal(pubBody.data.review.owner_reply, 'Terima kasih Kak Rina sudah mencuci di Widi Laundry!');
+    } finally {
+      if (prevAi === undefined) delete process.env.AI_SERVICE_URL;
+      else process.env.AI_SERVICE_URL = prevAi;
+      await new Promise((resolve) => aiStub.close(resolve));
+    }
+  });
 });

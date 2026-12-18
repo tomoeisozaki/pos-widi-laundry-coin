@@ -128,3 +128,40 @@ test('supabase store inserts inference metadata into its own table', async () =>
   await store.recordInference(entry);
   assert.deepEqual(calls, [{ table: 'ai_inferences', payload: entry }]);
 });
+
+test('supabase store inserts and updates customer_reviews without touching orders', async () => {
+  const calls = [];
+  const sample = {
+    id: 'rev-1',
+    order_id: 'ord-1',
+    no_order: 'WLG-20261218-001',
+    invoice_token: 'tok-1',
+    customer_name: 'Sari',
+    layanan: 'Cuci + Kering',
+    review_text: 'Bersih dan rapi',
+    sentiment: 'positif',
+    confidence: 0.9,
+    owner_reply: null,
+    replied_at: null,
+    created_at: '2026-12-18T10:00:00.000Z'
+  };
+  const store = createSupabaseStore({
+    from(table) {
+      return {
+        insert(payload) {
+          calls.push({ op: 'insert', table, payload });
+          return { select: () => ({ single: async () => ({ data: payload, error: null }) }) };
+        },
+        update(payload) {
+          calls.push({ op: 'update', table, payload });
+          return { eq: () => ({ select: () => ({ maybeSingle: async () => ({ data: { ...sample, ...payload }, error: null }) }) }) };
+        }
+      };
+    }
+  });
+  const created = await store.createReview(sample);
+  assert.equal(created.id, 'rev-1');
+  const replied = await store.replyReview('rev-1', { owner_reply: 'Terima kasih!', replied_at: '2026-12-18T11:00:00.000Z' });
+  assert.equal(replied.owner_reply, 'Terima kasih!');
+  assert.deepEqual(calls.map((c) => [c.op, c.table]), [['insert', 'customer_reviews'], ['update', 'customer_reviews']]);
+});

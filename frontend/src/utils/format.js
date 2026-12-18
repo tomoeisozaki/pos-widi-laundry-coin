@@ -85,7 +85,7 @@ export function buildWhatsappInvoiceMessage(invoice, store) {
     ['*Detail pesanan*', ...details].join('\n'),
     `*Pembayaran*\nTotal tagihan: ${formatRupiah(invoice.total)}\nMetode: ${invoice.metode_bayar}\nSisa tagihan: ${formatRupiah(paid ? 0 : invoice.total)}\nStatus: ${invoice.payment_status}`,
     store?.terms ? `*Syarat dan ketentuan*\n${store.terms}` : '',
-    url ? `Lacak nota dan status cucian:\n${url}` : '',
+    url ? `Lacak nota, status cucian, & beri ulasan:\n${url}` : '',
     'Terima kasih.'
   ].filter(Boolean).join('\n\n');
 }

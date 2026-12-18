@@ -78,6 +78,11 @@ export default function InvoicePage({ isPublicView = false, staff = null }) {
 
   const [invoice, setInvoice] = useState(location.state?.order || null);
   const [store, setStore] = useState(null);
+  const [review, setReview] = useState(null);
+  const [reviewText, setReviewText] = useState('');
+  const [reviewSaving, setReviewSaving] = useState(false);
+  const [reviewError, setReviewError] = useState('');
+  const [reviewNotice, setReviewNotice] = useState('');
   const [orders, setOrders] = useState([]);
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
@@ -100,6 +105,7 @@ export default function InvoicePage({ isPublicView = false, staff = null }) {
             customer_phone: internalPhone || null
           });
           setStore(pubRes.data.store);
+          setReview(pubRes.data.review || null);
 
           if (!isPublicView) {
             const ordList = await api.getOrders();
@@ -153,6 +159,28 @@ export default function InvoicePage({ isPublicView = false, staff = null }) {
       setError(err.message || 'Gagal konfirmasi pembayaran.');
     } finally {
       setPaying(false);
+    }
+  }
+
+  async function handleReviewSubmit(event) {
+    event.preventDefault();
+    const clean = reviewText.trim();
+    if (clean.length < 3) {
+      setReviewError('Ulasan minimal 3 karakter.');
+      return;
+    }
+    setReviewSaving(true);
+    setReviewError('');
+    setReviewNotice('');
+    try {
+      const res = await api.submitInvoiceReview(token, clean);
+      setReview(res.data);
+      setReviewText('');
+      setReviewNotice('Terima kasih! Ulasan Anda sudah tersimpan.');
+    } catch (err) {
+      setReviewError(err.message || 'Gagal mengirim ulasan.');
+    } finally {
+      setReviewSaving(false);
     }
   }
 
@@ -335,6 +363,65 @@ export default function InvoicePage({ isPublicView = false, staff = null }) {
               <FormalInvoiceCard invoice={invoice} store={store} staff={staff} className="h-100" />
             </Col>
 
+            {isPublicView && (
+              <Col lg={12} className="no-print">
+                <section className="widi-card" aria-labelledby="public-review-title">
+                  <h2 id="public-review-title" className="h6 fw-bold mb-1">Ulasan Pelanggan</h2>
+                  <p className="small mb-3" style={{ color: 'var(--text-muted)' }}>
+                    Bagaimana layanan kami pada nota {invoice.no_order}? Masukan Anda membantu kami meningkatkan kualitas layanan.
+                  </p>
+                  {reviewNotice && <Alert variant="success" className="py-2 small">{reviewNotice}</Alert>}
+                  {reviewError && <Alert variant="warning" className="py-2 small">{reviewError}</Alert>}
+
+                  {review ? (
+                    <div className="widi-subtle-box">
+                      <div className="d-flex flex-wrap justify-content-between gap-2 mb-1">
+                        <span className="small fw-semibold">{review.customer_name}</span>
+                        <span className="small" style={{ color: 'var(--text-muted)' }}>
+                          {formatDateIndo(review.created_at)}
+                        </span>
+                      </div>
+                      <p className="mb-0 small">{review.review_text}</p>
+                      {review.owner_reply ? (
+                        <div className="mt-3 pt-2 border-top" style={{ borderColor: 'var(--border-subtle)' }}>
+                          <div className="small fw-semibold" style={{ color: 'var(--ocean-700, #0d6efd)' }}>
+                            Balasan {store?.shortName || 'Widi Laundry Coin'}
+                          </div>
+                          <p className="mb-0 small mt-1">{review.owner_reply}</p>
+                        </div>
+                      ) : (
+                        <div className="small mt-2" style={{ color: 'var(--text-muted)' }}>
+                          Terima kasih, ulasan Anda sudah diterima toko.
+                        </div>
+                      )}
+                    </div>
+                  ) : (
+                    <Form onSubmit={handleReviewSubmit}>
+                      <Form.Group controlId="public-invoice-review" className="mb-2">
+                        <Form.Control
+                          as="textarea"
+                          rows={3}
+                          maxLength={500}
+                          required
+                          value={reviewText}
+                          disabled={reviewSaving}
+                          placeholder="Tulis pengalaman Anda (mis. cucian bersih, wangi, pelayanan ramah)..."
+                          onChange={(e) => { setReviewText(e.target.value); setReviewError(''); }}
+                        />
+                      </Form.Group>
+                      <button
+                        type="submit"
+                        className="btn-widi-primary"
+                        disabled={reviewSaving || reviewText.trim().length < 3}
+                      >
+                        {reviewSaving ? 'Mengirim...' : 'Kirim Ulasan'}
+                      </button>
+                    </Form>
+                  )}
+                </section>
+              </Col>
+            )}
+
             {!isPublicView && (
               <Col lg={4} className="no-print d-flex flex-column gap-3">
                 <section className="widi-card">
@@ -482,6 +569,16 @@ export default function InvoicePage({ isPublicView = false, staff = null }) {
                     </div>
                   </div>
                 </section>
+
+                {review && (
+                  <section className="widi-card">
+                    <h2 className="h6 fw-bold mb-2">Ulasan pelanggan</h2>
+                    <p className="small mb-2">{review.review_text}</p>
+                    <div className="small" style={{ color: 'var(--text-muted)' }}>
+                      {review.owner_reply ? `Dibalas Owner: "${review.owner_reply}"` : 'Belum dibalas Owner.'}
+                    </div>
+                  </section>
+                )}
               </Col>
             )}
           </Row>

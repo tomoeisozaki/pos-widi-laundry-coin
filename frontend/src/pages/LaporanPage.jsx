@@ -37,10 +37,15 @@ export default function LaporanPage() {
   const [exporting, setExporting] = useState(false);
   const [error, setError] = useState('');
   const [dashboardStatus, setDashboardStatus] = useState('loading');
-  const [review, setReview] = useState('');
-  const [sentiment, setSentiment] = useState(null);
-  const [sentimentError, setSentimentError] = useState('');
-  const [predicting, setPredicting] = useState(false);
+  const [reviewsSummary, setReviewsSummary] = useState({ total: 0, positif: 0, negatif: 0, belum_dianalisis: 0, belum_dibalas: 0 });
+  const [reviews, setReviews] = useState([]);
+  const [reviewsLoading, setReviewsLoading] = useState(true);
+  const [reviewsError, setReviewsError] = useState('');
+  const [reviewFilter, setReviewFilter] = useState('all');
+  const [replyDrafts, setReplyDrafts] = useState({});
+  const [editingReplyId, setEditingReplyId] = useState(null);
+  const [replyingId, setReplyingId] = useState(null);
+  const [replyError, setReplyError] = useState('');
 
   const [historyQuery, setHistoryQuery] = useState('');
   const [historyPayment, setHistoryPayment] = useState('all');
@@ -59,22 +64,53 @@ export default function LaporanPage() {
     }
   }, []);
 
-  useEffect(() => { checkDashboard(); }, [checkDashboard]);
-
-  async function handleSentiment(event) {
-    event.preventDefault();
-    setSentiment(null);
-    setSentimentError('');
-    setPredicting(true);
+  const loadReviews = useCallback(async () => {
+    setReviewsLoading(true);
+    setReviewsError('');
     try {
-      const response = await api.predictSentiment(review.trim());
-      setSentiment(response.data);
+      const response = await api.getReviews();
+      setReviewsSummary(response.data?.summary || { total: 0, positif: 0, negatif: 0, belum_dianalisis: 0, belum_dibalas: 0 });
+      setReviews(response.data?.reviews || []);
     } catch (err) {
-      setSentimentError(err.message || 'Analisis sentimen belum tersedia.');
+      setReviewsError(err.message || 'Gagal memuat rangkuman ulasan.');
     } finally {
-      setPredicting(false);
+      setReviewsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    checkDashboard();
+    loadReviews();
+  }, [checkDashboard, loadReviews]);
+
+  async function handleReplySubmit(event, reviewId) {
+    event.preventDefault();
+    const text = (replyDrafts[reviewId] || '').trim();
+    if (!text) return;
+    setReplyingId(reviewId);
+    setReplyError('');
+    try {
+      const response = await api.replyReview(reviewId, text);
+      const updated = response.data;
+      setReviews((prev) => {
+        const next = prev.map((item) => (item.id === reviewId ? updated : item));
+        setReviewsSummary((s) => ({ ...s, belum_dibalas: next.filter((r) => !r.owner_reply).length }));
+        return next;
+      });
+      setEditingReplyId(null);
+    } catch (err) {
+      setReplyError(err.message || 'Gagal menyimpan balasan.');
+    } finally {
+      setReplyingId(null);
     }
   }
+
+  const filteredReviews = useMemo(() => {
+    if (reviewFilter === 'positif') return reviews.filter((r) => r.sentiment === 'positif');
+    if (reviewFilter === 'negatif') return reviews.filter((r) => r.sentiment === 'negatif');
+    if (reviewFilter === 'unreplied') return reviews.filter((r) => !r.owner_reply);
+    return reviews;
+  }, [reviews, reviewFilter]);
 
   const loadReport = useCallback(async (fromVal, toVal) => {
     setLoading(true);
@@ -617,24 +653,180 @@ export default function LaporanPage() {
       )}
 
       <section className="widi-card mt-4" aria-labelledby="ulasan-sentimen">
-        <h2 id="ulasan-sentimen" className="h6 fw-bold">Analisis Sentimen Ulasan</h2>
-        <p className="small text-muted">Periksa sentimen ulasan layanan laundry. Model dilatih dengan ulasan sintetis dan hasilnya merupakan perkiraan.</p>
-        <Form onSubmit={handleSentiment}>
-          <Form.Group controlId="review-sentiment" className="mb-2">
-            <Form.Label className="small fw-semibold">Ulasan pelanggan</Form.Label>
-            <Form.Control as="textarea" rows={2} maxLength={500} required value={review} disabled={predicting}
-              placeholder="Ketik ulasan layanan tanpa nama atau nomor pelanggan"
-              onChange={(event) => { setReview(event.target.value); setSentiment(null); setSentimentError(''); }} />
-          </Form.Group>
-          <button type="submit" className="btn-widi-primary" disabled={predicting || !review.trim()}>
-            {predicting ? 'Menganalisis...' : 'Analisis sentimen'}
+        <div className="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+          <div>
+            <h2 id="ulasan-sentimen" className="h6 fw-bold mb-1">Rangkuman Ulasan &amp; Sentimen Pelanggan</h2>
+            <p className="small text-muted mb-0">
+              Ulasan dikirim pelanggan dari tautan invoice. Sentimen diklasifikasikan otomatis oleh model AI sintetis sebagai perkiraan.
+            </p>
+          </div>
+          <button type="button" className="btn-widi-outline py-1 px-2 small" onClick={loadReviews} disabled={reviewsLoading}>
+            Muat ulang
           </button>
-        </Form>
-        {sentimentError && <Alert variant="warning" className="mt-3 mb-0">{sentimentError}</Alert>}
-        {sentiment && <div className="widi-subtle-box mt-3" role="status">
-          <span className="fw-semibold text-capitalize">{sentiment.sentiment}</span>
-          {' · Keyakinan model '}{Math.round(sentiment.confidence * 100)}%
-        </div>}
+        </div>
+
+        <Row className="g-2 mb-3">
+          <Col xs={6} md={3}>
+            <div className="widi-subtle-box h-100">
+              <div className="small" style={{ color: 'var(--text-muted)' }}>Total Ulasan</div>
+              <div className="h5 fw-bold mb-0">{reviewsSummary.total}</div>
+            </div>
+          </Col>
+          <Col xs={6} md={3}>
+            <div className="widi-subtle-box h-100">
+              <div className="small" style={{ color: 'var(--text-muted)' }}>Sentimen Positif</div>
+              <div className="h5 fw-bold mb-0" style={{ color: 'var(--ocean-700, #0d6efd)' }}>
+                {reviewsSummary.positif}
+                {reviewsSummary.total > 0 ? ` (${Math.round((reviewsSummary.positif / reviewsSummary.total) * 100)}%)` : ''}
+              </div>
+            </div>
+          </Col>
+          <Col xs={6} md={3}>
+            <div className="widi-subtle-box h-100">
+              <div className="small" style={{ color: 'var(--text-muted)' }}>Sentimen Negatif</div>
+              <div className="h5 fw-bold mb-0" style={{ color: 'var(--danger, #dc3545)' }}>
+                {reviewsSummary.negatif}
+                {reviewsSummary.total > 0 ? ` (${Math.round((reviewsSummary.negatif / reviewsSummary.total) * 100)}%)` : ''}
+              </div>
+            </div>
+          </Col>
+          <Col xs={6} md={3}>
+            <div className="widi-subtle-box h-100">
+              <div className="small" style={{ color: 'var(--text-muted)' }}>Belum Dibalas</div>
+              <div className="h5 fw-bold mb-0">{reviewsSummary.belum_dibalas}</div>
+            </div>
+          </Col>
+        </Row>
+
+        <div className="d-flex flex-wrap gap-2 mb-3">
+          {[
+            ['all', `Semua (${reviews.length})`],
+            ['positif', `Positif (${reviewsSummary.positif})`],
+            ['negatif', `Negatif (${reviewsSummary.negatif})`],
+            ['unreplied', `Belum dibalas (${reviewsSummary.belum_dibalas})`]
+          ].map(([key, label]) => (
+            <button
+              key={key}
+              type="button"
+              onClick={() => setReviewFilter(key)}
+              className={`btn-widi-choice py-1 px-3 small ${reviewFilter === key ? 'is-selected' : ''}`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+
+        {reviewsError && <Alert variant="warning" className="mb-3">{reviewsError}</Alert>}
+        {replyError && <Alert variant="warning" className="mb-3">{replyError}</Alert>}
+
+        {reviewsLoading ? (
+          <div className="small text-muted py-2">Memuat ulasan pelanggan...</div>
+        ) : filteredReviews.length === 0 ? (
+          <div className="widi-subtle-box small text-muted">
+            {reviews.length === 0
+              ? 'Belum ada ulasan masuk dari pelanggan. Ulasan akan muncul setelah pelanggan mengisi form di tautan invoice.'
+              : 'Tidak ada ulasan pada filter ini.'}
+          </div>
+        ) : (
+          <div className="d-flex flex-column gap-3">
+            {filteredReviews.map((item) => {
+              const isEditing = editingReplyId === item.id;
+              const badgeClass =
+                item.sentiment === 'positif'
+                  ? 'widi-badge--ocean'
+                  : item.sentiment === 'negatif'
+                    ? 'widi-badge--danger'
+                    : 'widi-badge--neutral';
+              const sentimentLabel =
+                item.sentiment === 'positif'
+                  ? 'Positif'
+                  : item.sentiment === 'negatif'
+                    ? 'Negatif'
+                    : 'Belum dianalisis';
+
+              return (
+                <div key={item.id} className="widi-subtle-box">
+                  <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
+                    <div className="d-flex flex-wrap align-items-center gap-2">
+                      <span className="fw-semibold small">{item.customer_name}</span>
+                      <span className="small" style={{ color: 'var(--text-muted)' }}>
+                        · {item.no_order} · {item.layanan}
+                      </span>
+                    </div>
+                    <div className="d-flex align-items-center gap-2">
+                      <span className={`widi-badge ${badgeClass}`}>
+                        {sentimentLabel}
+                        {Number.isFinite(item.confidence) ? ` (${Math.round(item.confidence * 100)}%)` : ''}
+                      </span>
+                      <span className="small" style={{ color: 'var(--text-muted)' }}>
+                        {formatShortDate(item.created_at)}
+                      </span>
+                    </div>
+                  </div>
+                  <p className="small mb-2">{item.review_text}</p>
+
+                  {item.owner_reply && !isEditing ? (
+                    <div className="pt-2 border-top d-flex flex-wrap justify-content-between align-items-start gap-2" style={{ borderColor: 'var(--border-subtle)' }}>
+                      <div className="small">
+                        <span className="fw-semibold">Balasan Owner: </span>
+                        <span>{item.owner_reply}</span>
+                        {item.replied_at && (
+                          <span className="ms-2" style={{ color: 'var(--text-muted)' }}>
+                            ({formatShortDate(item.replied_at)})
+                          </span>
+                        )}
+                      </div>
+                      <button
+                        type="button"
+                        className="btn-widi-outline py-1 px-2 small"
+                        onClick={() => {
+                          setEditingReplyId(item.id);
+                          setReplyDrafts((prev) => ({ ...prev, [item.id]: item.owner_reply || '' }));
+                          setReplyError('');
+                        }}
+                      >
+                        Ubah balasan
+                      </button>
+                    </div>
+                  ) : (
+                    <Form onSubmit={(e) => handleReplySubmit(e, item.id)} className="pt-2 border-top" style={{ borderColor: 'var(--border-subtle)' }}>
+                      <Form.Group controlId={`reply-${item.id}`} className="mb-2">
+                        <Form.Control
+                          as="textarea"
+                          rows={2}
+                          maxLength={500}
+                          required
+                          disabled={replyingId === item.id}
+                          value={replyDrafts[item.id] ?? ''}
+                          placeholder="Tulis balasan Owner untuk ditampilkan di halaman nota pelanggan..."
+                          onChange={(e) => setReplyDrafts((prev) => ({ ...prev, [item.id]: e.target.value }))}
+                        />
+                      </Form.Group>
+                      <div className="d-flex gap-2">
+                        <button
+                          type="submit"
+                          className="btn-widi-primary py-1 px-3 small"
+                          disabled={replyingId === item.id || !(replyDrafts[item.id] || '').trim()}
+                        >
+                          {replyingId === item.id ? 'Menyimpan...' : 'Kirim Balasan'}
+                        </button>
+                        {isEditing && (
+                          <button
+                            type="button"
+                            className="btn-widi-outline py-1 px-3 small"
+                            onClick={() => setEditingReplyId(null)}
+                          >
+                            Batal
+                          </button>
+                        )}
+                      </div>
+                    </Form>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
       </section>
 
       <section className="widi-card mt-4">

@@ -251,7 +251,7 @@ export function createApiRouter(store) {
     }
   }
 
-  router.use(['/customers', '/services', '/orders', '/reports', '/settings', '/assistant'], requireAuth);
+  router.use(['/customers', '/services', '/orders', '/reports', '/settings', '/assistant', '/reviews'], requireAuth);
 
   // Laporan berisi omzet & data pelanggan: khusus Owner. Mode JSON lokal tanpa
   // auth (req.user kosong) tetap diizinkan agar demo dan tes tidak berubah.
@@ -282,6 +282,52 @@ export function createApiRouter(store) {
     const staff = { id: nextStaffId(db.settings.staff), name, role };
     await store.addStaff(staff);
     return staff;
+  }
+
+  async function classifySentiment(text) {
+    const aiUrl = (process.env.AI_SERVICE_URL || 'http://127.0.0.1:8000').replace(/\/+$/, '');
+    try {
+      const response = await fetch(`${aiUrl}/predict-sentiment`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Internal-Key': process.env.INTERNAL_AI_KEY || '' },
+        body: JSON.stringify({ text }),
+        signal: AbortSignal.timeout(8000)
+      });
+      if (!response.ok) return null;
+      const prediction = await response.json();
+      return ['positif', 'negatif'].includes(prediction?.sentiment) ? prediction : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function sanitizePublicReview(review) {
+    if (!review) return null;
+    return {
+      id: review.id,
+      no_order: review.no_order,
+      customer_name: review.customer_name,
+      layanan: review.layanan,
+      review_text: review.review_text,
+      owner_reply: review.owner_reply || null,
+      replied_at: review.replied_at || null,
+      created_at: review.created_at
+    };
+  }
+
+  function isMissingReviewsTable(error) {
+    const code = String(error?.code || '');
+    const msg = String(error?.message || '').toLowerCase();
+    return code === 'PGRST205' || code === '42P01' || (msg.includes('customer_reviews') && (msg.includes('does not exist') || msg.includes('schema cache')));
+  }
+
+  function buildReviewSummary(reviews = []) {
+    const total = reviews.length;
+    const positif = reviews.filter((r) => r.sentiment === 'positif').length;
+    const negatif = reviews.filter((r) => r.sentiment === 'negatif').length;
+    const belum_dianalisis = reviews.filter((r) => !r.sentiment).length;
+    const belum_dibalas = reviews.filter((r) => !r.owner_reply).length;
+    return { total, positif, negatif, belum_dianalisis, belum_dibalas };
   }
 
   router.get('/health', asyncHandler(async (_req, res) => {
@@ -720,13 +766,114 @@ export function createApiRouter(store) {
     if (!order) {
       return fail(res, 404, 'Invoice tidak ditemukan atau token tidak valid');
     }
+    let review = null;
+    if (typeof store.getReviewByToken === 'function') {
+      try {
+        review = sanitizePublicReview(await store.getReviewByToken(req.params.token));
+      } catch (err) {
+        if (!isMissingReviewsTable(err)) throw err;
+      }
+    }
     return res.json({
       status: 'success',
       data: {
         invoice: sanitizePublicInvoice(order),
-        store: db.settings.store
+        store: db.settings.store,
+        review
       }
     });
+  }));
+
+  router.post('/invoices/:token/review', asyncHandler(async (req, res) => {
+    const schema = Joi.object({
+      review: Joi.string().trim().min(3).max(500).required().messages({
+        'string.empty': 'Ulasan wajib diisi',
+        'string.min': 'Ulasan minimal 3 karakter',
+        'any.required': 'Ulasan wajib diisi'
+      })
+    });
+    const { error, value } = validate(schema, req.body || {});
+    if (error) return fail(res, 400, error);
+
+    const db = await store.read();
+    const order = db.orders.find((o) => o.invoice_token === req.params.token);
+    if (!order) return fail(res, 404, 'Invoice tidak ditemukan atau token tidak valid');
+
+    if (typeof store.createReview !== 'function') {
+      return fail(res, 503, 'Penyimpanan ulasan belum tersedia.');
+    }
+
+    const existing = await store.getReviewByToken?.(req.params.token);
+    if (existing) return fail(res, 409, 'Ulasan untuk nota ini sudah dikirim.');
+
+    const prediction = await classifySentiment(value.review);
+    if (prediction) {
+      await recordInference('sentiment', {
+        intent: prediction.sentiment,
+        confidence: prediction.confidence,
+        source: 'sentiment_model',
+        ai_online: true
+      });
+    }
+
+    const entry = {
+      id: crypto.randomUUID(),
+      order_id: order.id,
+      no_order: order.no_order,
+      invoice_token: order.invoice_token,
+      customer_name: order.customer_name,
+      layanan: order.layanan,
+      review_text: value.review,
+      sentiment: prediction?.sentiment || null,
+      confidence: Number.isFinite(prediction?.confidence) ? prediction.confidence : null,
+      owner_reply: null,
+      replied_at: null,
+      created_at: new Date().toISOString()
+    };
+
+    try {
+      const created = await store.createReview(entry);
+      return res.status(201).json({ status: 'success', data: sanitizePublicReview(created) });
+    } catch (err) {
+      if (err?.code === '23505') return fail(res, 409, 'Ulasan untuk nota ini sudah dikirim.');
+      throw err;
+    }
+  }));
+
+  router.get('/reviews', requireOwner, asyncHandler(async (_req, res) => {
+    let reviews = [];
+    if (typeof store.listReviews === 'function') {
+      try {
+        reviews = await store.listReviews();
+      } catch (err) {
+        if (!isMissingReviewsTable(err)) throw err;
+      }
+    }
+    return res.json({
+      status: 'success',
+      data: {
+        summary: buildReviewSummary(reviews),
+        reviews
+      }
+    });
+  }));
+
+  router.post('/reviews/:id/reply', requireOwner, asyncHandler(async (req, res) => {
+    const schema = Joi.object({
+      reply: Joi.string().trim().min(1).max(500).required().messages({
+        'string.empty': 'Balasan wajib diisi',
+        'any.required': 'Balasan wajib diisi'
+      })
+    });
+    const { error, value } = validate(schema, req.body || {});
+    if (error) return fail(res, 400, error);
+
+    const updated = await store.replyReview?.(req.params.id, {
+      owner_reply: value.reply,
+      replied_at: new Date().toISOString()
+    });
+    if (!updated) return fail(res, 404, 'Ulasan tidak ditemukan');
+    return res.json({ status: 'success', data: updated });
   }));
 
   router.get('/reports', requireOwner, asyncHandler(async (req, res) => {
@@ -1037,20 +1184,8 @@ export function createApiRouter(store) {
   router.post('/assistant/sentiment', requireOwner, asyncHandler(async (req, res) => {
     const { error, value } = validate(Joi.object({ message: Joi.string().trim().min(1).max(500).required() }), req.body || {});
     if (error) return fail(res, 400, error);
-    const aiUrl = (process.env.AI_SERVICE_URL || 'http://127.0.0.1:8000').replace(/\/+$/, '');
-    let prediction;
-    try {
-      const response = await fetch(`${aiUrl}/predict-sentiment`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'X-Internal-Key': process.env.INTERNAL_AI_KEY || '' },
-        body: JSON.stringify({ text: value.message }),
-        signal: AbortSignal.timeout(8000)
-      });
-      if (response.ok) prediction = await response.json();
-    } catch {
-      // Kegagalan model sentimen tidak menghambat transaksi kasir.
-    }
-    if (!['positif', 'negatif'].includes(prediction?.sentiment)) return fail(res, 503, 'Analisis sentimen belum tersedia. Coba lagi nanti.');
+    const prediction = await classifySentiment(value.message);
+    if (!prediction) return fail(res, 503, 'Analisis sentimen belum tersedia. Coba lagi nanti.');
     await recordInference('sentiment', { intent: prediction.sentiment, confidence: prediction.confidence, source: 'sentiment_model', ai_online: true });
     return res.json({ status: 'success', data: prediction });
   }));

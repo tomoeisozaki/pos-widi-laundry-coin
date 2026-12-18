@@ -122,7 +122,7 @@ Buka menu **Laporan**.
 - Ringkasan menampilkan jumlah order, pendapatan, layanan teratas, dan metode bayar.
 - **Ekspor CSV** mengunduh `laporan-widi-laundry.csv` sesuai rentang. Rentang terbalik (tanggal awal > tanggal akhir) ditolak dengan pesan.
 - Dashboard Streamlit tertanam di halaman yang sama. Apabila belum tersedia, aplikasi menampilkan peringatan dan tombol **Coba lagi**. Owner juga bisa membuka dashboard di tab baru.
-- **Analisis Sentimen Ulasan** membantu Owner membaca perkiraan sentimen positif/negatif dari ulasan. Masukkan ulasan layanan tanpa nama atau nomor pelanggan, lalu klik **Analisis sentimen**. Model dilatih pada data sintetis, sehingga hasil perlu dipertimbangkan bersama isi ulasan.
+- **Rangkuman Ulasan & Sentimen Pelanggan** menampilkan rekap ulasan yang dikirim pelanggan lewat tautan invoice publik (jumlah positif, negatif, dan belum dibalas) beserta perkiraan sentimen model sintetis. Owner dapat membalas atau mengubah balasan ulasan, dan balasan tersebut langsung tampil pada nota publik pelanggan.
 - Dashboard Streamlit memakai **data sintetis** dan menampilkan banner peringatan. Jangan menganggap angka dashboard sebagai pembukuan toko.
 
 Di dashboard Streamlit tersedia filter tanggal/layanan, tren order, layanan terlaris, serta forecast 7 hari (Linear Regression vs baseline rata-rata 7 hari) dengan nilai MAE. Baca [laporan analisis](LAPORAN_ANALISIS.md) untuk interpretasinya.

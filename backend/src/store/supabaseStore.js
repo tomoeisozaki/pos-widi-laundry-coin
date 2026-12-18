@@ -162,5 +162,46 @@ export function createSupabaseStore(client = createSupabaseClient()) {
     if (error) throw error;
   }
 
-  return { read, update, addStaff, deleteStaff, verifyToken, recordInference, client };
+  async function listReviews() {
+    const { data, error } = await client.from('customer_reviews').select('*').order('created_at', { ascending: false });
+    if (error) throw error;
+    return data || [];
+  }
+
+  async function getReviewByToken(token) {
+    const { data, error } = await client.from('customer_reviews').select('*').eq('invoice_token', token).maybeSingle();
+    if (error) throw error;
+    return data || null;
+  }
+
+  async function createReview(entry) {
+    const { data, error } = await client.from('customer_reviews').insert(entry).select('*').single();
+    if (error) throw error;
+    return data;
+  }
+
+  async function replyReview(id, { owner_reply, replied_at }) {
+    const { data, error } = await client
+      .from('customer_reviews')
+      .update({ owner_reply, replied_at })
+      .eq('id', id)
+      .select('*')
+      .maybeSingle();
+    if (error) throw error;
+    return data || null;
+  }
+
+  return {
+    read,
+    update,
+    addStaff,
+    deleteStaff,
+    verifyToken,
+    recordInference,
+    listReviews,
+    getReviewByToken,
+    createReview,
+    replyReview,
+    client
+  };
 }

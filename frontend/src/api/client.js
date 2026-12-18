@@ -33,6 +33,11 @@ export const api = {
   confirmPayment: (id, body) =>
     request(`/orders/${encodeURIComponent(id)}/payment`, { method: 'POST', body: JSON.stringify(body) }),
   getPublicInvoice: (token) => request(`/invoices/${encodeURIComponent(token)}`),
+  submitInvoiceReview: (token, review) =>
+    request(`/invoices/${encodeURIComponent(token)}/review`, { method: 'POST', body: JSON.stringify({ review }) }),
+  getReviews: () => request('/reviews'),
+  replyReview: (id, reply) =>
+    request(`/reviews/${encodeURIComponent(id)}/reply`, { method: 'POST', body: JSON.stringify({ reply }) }),
   getReports: (from = '', to = '') => {
     const qs = new URLSearchParams();
     if (from) qs.set('from', from);
