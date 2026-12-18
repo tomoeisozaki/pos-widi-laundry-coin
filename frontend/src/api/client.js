@@ -1,4 +1,5 @@
 import { supabase } from '../lib/supabase';
+import { requestHttp } from './http.js';
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:3000/api/v1';
 
@@ -6,28 +7,7 @@ async function request(path, options = {}) {
   const { data: { session } } = await supabase.auth.getSession();
   const token = session?.access_token;
 
-  const res = await fetch(`${API_BASE}${path}`, {
-    headers: {
-      'Content-Type': 'application/json',
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...(options.headers || {})
-    },
-    ...options
-  });
-
-  const contentType = res.headers.get('content-type') || '';
-  if (!contentType.includes('application/json')) {
-    if (!res.ok) throw new Error(`Permintaan gagal (${res.status})`);
-    return res;
-  }
-
-  const payload = await res.json();
-  if (!res.ok || payload.status === 'fail' || payload.status === 'error') {
-    const err = new Error(payload.message || 'Terjadi kesalahan pada permintaan');
-    err.status = res.status;
-    throw err;
-  }
-  return payload;
+  return requestHttp(`${API_BASE}${path}`, token, options);
 }
 
 export const api = {
@@ -60,13 +40,13 @@ export const api = {
     const suffix = qs.toString() ? `?${qs.toString()}` : '';
     return request(`/reports${suffix}`);
   },
-  // Fetched through request() so the Authorization header is sent on Supabase-backed deployments.
+  // Unduhan memakai sesi yang sama dengan panggilan JSON.
   downloadReportCsv: (from = '', to = '') => {
     const qs = new URLSearchParams();
     if (from) qs.set('from', from);
     if (to) qs.set('to', to);
     const suffix = qs.toString() ? `?${qs.toString()}` : '';
-    return request(`/reports/export${suffix}`);
+    return request(`/reports/export${suffix}`, { responseType: 'blob' });
   },
   getSettings: (options) => request('/settings', options),
   createStaff: (body) => request('/settings/staff', { method: 'POST', body: JSON.stringify(body) }),
@@ -76,5 +56,7 @@ export const api = {
   verifyOwnerPin: (pin) => request('/settings/verify-pin', { method: 'POST', body: JSON.stringify({ pin }) }),
   updateOwnerPin: (body) => request('/settings/pin', { method: 'PUT', body: JSON.stringify(body) }),
   resetOwnerPin: (body) => request('/settings/reset-pin', { method: 'POST', body: JSON.stringify(body) }),
-  askAssistant: (message) => request('/assistant', { method: 'POST', body: JSON.stringify({ message }) })
+  askAssistant: (message) => request('/assistant', { method: 'POST', body: JSON.stringify({ message }) }),
+  predictSentiment: (message) => request('/assistant/sentiment', { method: 'POST', body: JSON.stringify({ message }) }),
+  getDashboardHealth: () => request('/reports/dashboard-health')
 };

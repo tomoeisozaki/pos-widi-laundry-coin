@@ -45,6 +45,23 @@
 | Periksa izin CORS ubah status di Render | Preflight `OPTIONS` merespons `204` dan mengizinkan `PATCH` dari origin Vercel. | `OPTIONS /api/v1/orders/:id/status` |
 | Coba ubah status dan lampirkan QR PNG melalui web kasir | Perlu diuji lewat sesi kasir setelah perubahan dipasang. | Halaman Status dan Invoice |
 
+## Uji penutupan checklist (18 Desember 2026)
+
+| Suite atau fitur | Hasil lokal | Bukti |
+|---|---|---|
+| Backend | 35 tes lulus, meliputi proxy sentimen, log inferensi mode JSON dan kontrak penyimpanan Supabase, kegagalan dashboard, dan penolakan 12/12 pertanyaan luar topik saat AI offline | `backend/tests/api.test.js`, `backend/tests/supabaseStore.test.js` |
+| Frontend | 16 tes lulus, termasuk Axios dengan auth, CSV, dan error API. Build produksi berhasil. | `frontend/tests/http.test.js` |
+| AI | 19 tes lulus, termasuk FAISS, Swagger dengan kunci internal, sentimen, dan simulasi timeout/429 Gemini | `ai-service/test_domain_gate.py` |
+| RAG + Gemini | Pertanyaan tarif sintetis via FastAPI lokal berhasil dijawab dari `source: gemini` dengan intent `harga_layanan`. Indeks memuat 22 dokumen. | Pengujian langsung 18 Desember, lihat `ai-service/README.md` |
+| Sentimen | 60 ulasan latih dan 16 ulasan uji sintetis, macro-F1 0,7460 | `ai-service/train_sentiment.py` |
+| Dataset DS | 17/17 aturan lulus pada data bersih. Dataset mentah menghasilkan kegagalan pada delapan aturan yang diharapkan. | `data-science/validasi_data.py` |
+| Konsistensi DS dan AI | 25/25 fakta cocok dengan jawaban efektif yang dipakai AI service. | `data-science/cek_konsistensi.py` |
+| Dashboard DS | Tiga pemeriksaan lulus (aturan kasir terbaru, render dashboard dan metrik, CSV tidak lengkap). | `data-science/test_app.py` |
+| Notebook EDA | Seluruh cell dieksekusi ulang dan output disimpan. | `data-science/notebook_wrangling_eda.ipynb` |
+| Responsivitas Chrome headless (akun dan transaksi fiktif, server lokal) | Kasir dan Laporan berhasil pada lebar 360, 768, dan 1440 px tanpa overflow halaman. Simpan order Rp38.000, draf WhatsApp, QR PNG, ubah status, sentimen, fallback dashboard dan tiga log inferensi sentimen lulus. | Pengujian browser lokal 18 Desember 2026 |
+
+Verifikasi produksi setelah migrasi 006 diperlukan untuk riwayat inferensi Supabase dan fitur Owner terbaru. T10 menunggu uji langsung dengan PIC. [Wireframe Figma tim](https://www.figma.com/design/p1KbTLwfRw6jEgqvPowkvv/UI-Sistem-Kasir-Widi-Laundry?t=G9DISX1KOa2Wsk6A-0) telah didokumentasikan. Kanal WhatsApp masih menggunakan click-to-chat sesuai Project Plan karena akses WhatsApp Cloud API belum tersedia.
+
 Uji manual yang masih perlu dilakukan bersama PIC: klik tombol WA di browser (T05), uji pengguna alur order → WA (T10), dan pengecekan tampilan di perangkat toko.
 
 

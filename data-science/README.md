@@ -22,7 +22,7 @@ Buka `http://localhost:8501`. Semua data di folder ini **sintetis** dan dashboar
 - KPI total order, pendapatan, dan pemakaian mesin — semua diberi label sintetis.
 - Tren order harian dan tabel layanan terlaris.
 - **Forecast 7 hari.** Dashboard memakai `forecast/forecast_order.py` untuk membandingkan Linear Regression (dengan vs tanpa fitur hari dalam seminggu pada split waktu yang sama) serta baseline rata-rata 7 hari. MAE dihitung dari blok uji berjalan, beserta selisih MAE pengaruh fitur hari. Hasil prediksi ditampilkan dalam tabel dan grafik.
-- **Kamus data (`KAMUS_DATA.md`).** Dokumentasi lengkap 23 kolom transaksi sintetis, dataset intent (`ai-service/data/`), dan file keluaran forecast (`forecast/`).
+- **Kamus data (`KAMUS_DATA.md`).** Dokumentasi lengkap 25 kolom transaksi sintetis, dataset intent (`ai-service/data/`), dan file keluaran forecast (`forecast/`).
 
 ## Embed di frontend (iframe)
 
@@ -59,15 +59,19 @@ Data UMKM asli tidak tersedia, jadi transaksi dibuat dengan generator. Semua ang
 ```powershell
 cd data-science
 python generate_transaksi.py # 120 hari, seed 2026 -> data/*.csv
-python validasi_data.py # 15 aturan bisnis harus LULUS
+python validasi_data.py # 17 aturan bisnis harus LULUS
 python buat_tabel_asumsi.py # tulis ulang ASUMSI_DATA.md dari config.py
 python ekspor_excel.py # opsional: data/data_sintetis_widi_laundry.xlsx
 ```
 
 | File di `data/` | Isi |
 |---|---|
-| `transaksi_sintetis.csv` | 2.490 order bersih, 23 kolom, siap untuk EDA dan forecast |
+| `transaksi_sintetis.csv` | 2.490 order bersih, 25 kolom, siap untuk EDA dan forecast |
 | `transaksi_sintetis_mentah.csv` | Versi yang sengaja dikotori untuk latihan pembersihan |
 | `catatan_data_kotor.csv` | Daftar jenis kotoran di file mentah |
 
 Untuk mengubah asumsi: edit `config.py`, jalankan keempat skrip, lalu commit hasilnya. Jangan edit CSV secara manual.
+
+### Sinkronisasi aturan kasir PR #18
+
+Katalog sekarang menerima Cuci + Turunin dan Kering + Turunin, serta biaya tambahan dihitung dari `sabun_qty` dan `pelembut_qty` per sachet. Validator menolak jumlah yang negatif, pecahan, atau tidak cocok dengan biaya. Periode simulasi historis 30 Juli–26 November tetap menggunakan distribusi lima layanan awal dan asumsi satu sachet per mesin untuk pembelian bahan tambahan. Regenerasi menambah dua kolom dan mempertahankan semua nilai dari 23 kolom sebelumnya, sehingga angka EDA dan forecast historis tetap berlaku. Uji terpisah mencakup kombinasi dan kuantitas terbaru. `cek_konsistensi.py` membaca jawaban efektif yang benar-benar dipakai AI service, termasuk penyesuaian aturan pada basis pengetahuan lokal.

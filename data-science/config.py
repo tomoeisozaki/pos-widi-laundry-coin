@@ -12,15 +12,17 @@ KATALOG ={              # harga per mesin (Rp)
     "Cuci + Kering": 20_000,
     "Cuci + Kering + Turunin": 25_000,
     "Cuci + Kering + Lipat": 30_000,
+    "Cuci + Turunin": 15_000,
+    "Kering + Turunin": 15_000,
 }
 KAPASITAS_MESIN_KG = 8
-PAKET_JASA_PETUGAS = ["Cuci + Kering + Turunin", "Cuci + Kering + Lipat"]
+PAKET_JASA_PETUGAS = ["Cuci + Kering + Turunin", "Cuci + Kering + Lipat", "Cuci + Turunin", "Kering + Turunin"]
 KOIN_PER_MESIN = {"Cuci": 1, "Kering": 1, "Cuci + Kering": 2, "Cuci + Kering + Turunin": 2, 
-                  "Cuci + Kering + Lipat": 2}
+                  "Cuci + Kering + Lipat": 2, "Cuci + Turunin": 1, "Kering + Turunin": 1}
 
 NILAI_KOIN = 10_000  
-HARGA_SABUN = 2_000  # Rp per mesin
-HARGA_PELEMBUT = 2_000  # Rp per mesin
+HARGA_SABUN = 2_000  # Rp per sachet
+HARGA_PELEMBUT = 2_000  # Rp per sachet
 JAM_BUKA = 7   #07.00 WITA
 JAM_TUTUP = 21  #21.00 WITA
 HARI_TUTUP = ["2026-03-19"]   # Hari Raya Nyepi, 2026
@@ -28,7 +30,7 @@ METODE_BAYAR = ["Tunai", "QRIS",]
 JUMLAH_MESIN_CUCI = 6
 JUMLAH_MESIN_PENGERING = 6
 BATAS_SIMPAN_HARI = 7  
-STATUS_URUT = ["Diterima", "Dicuci", "Dikeringkan", "Siap Diambil", "Sudah Diambil"]
+STATUS_URUT = ["Diterima", "Dicuci", "Dikeringkan", "Dilipat", "Siap diambil", "Sudah diambil"]
 
 #======================================================================================================= 2. ASUMSI BISNIS
 #Asumsi ini dipakai untuk generate data transaksi.
@@ -46,7 +48,8 @@ PORSI_SEGMEN = {"Keluarga pasien": 0.50, "Ibu rumah tangga": 0.25, "Anak kos": 0
 BERAT_SEGMEN = {"Keluarga pasien": (5.0, 1.5), "Ibu rumah tangga": (9.0, 3.0), "Anak kos": (4.5, 1.2)}
 BERAT_MIN, BERAT_MAX = 1.0, 20.0
 PELUANG_PELANGGAN_LAMA = {"Keluarga pasien": 0.25, "Ibu rumah tangga": 0.65, "Anak kos": 0.70}
-PORSI_LAYANAN = {"Cuci + Kering": 0.45, "Cuci + Kering + Lipat": 0.20, "Cuci + Kering + Turunin": 0.15, 
+# Simulasi historis Juli–November menggunakan lima paket awal; katalog di atas memuat opsi kasir terbaru.
+PORSI_LAYANAN = {"Cuci + Kering": 0.45, "Cuci + Kering + Lipat": 0.20, "Cuci + Kering + Turunin": 0.15,
                  "Cuci": 0.10, "Kering": 0.10}
 PELUANG_BELI_SABUN = 0.40
 PELUANG_BELI_PELEMBUT = 0.30
@@ -69,13 +72,13 @@ PROPORSI_DATA_KOTOR = 0.01
 # nama konstanta ->(kelompok, sumber, alasan)
 UC, PP, AT = "Use Case", "Project Plan", "Asumsi Tim"
 SUMBER = {
-    "KATALOG": ("Fakta bisnis", UC, "Daftar harga resmi pada bagian latar belakang",),
+    "KATALOG": ("Fakta bisnis", UC + " + PR #18", "Lima tarif awal dan dua kombinasi Turunin yang disepakati tim."),
     "KAPASITAS_MESIN_KG": ("Fakta bisnis", UC, "Proses bisnis: timbang maksimal 8 kg per mesin"),
     "PAKET_JASA_PETUGAS": ("Fakta bisnis", AT, "Turunin/Lipat dikerjakan oleh petugas: biaya jasa termasuk harga paket"),
     "KOIN_PER_MESIN": ("Fakta bisnis", AT, "1 koin = 1 siklus mesin (cuci atau kering)"),
     "NILAI_KOIN": ("Fakta bisnis", AT, "Harga 1 siklus = Rp 10.000 sesuai katalog Cuci/Kering"),
-    "HARGA_SABUN":("Fakta bisnis", AT, "Intent bahan_tambahan"),
-    "HARGA_PELEMBUT":("Fakta bisnis", AT, "Intent bahan_tambahan"),
+    "HARGA_SABUN":("Fakta bisnis", AT, "Rp per sachet sesuai aturan kasir PR #18"),
+    "HARGA_PELEMBUT":("Fakta bisnis", AT, "Rp per sachet sesuai aturan kasir PR #18"),
     "JAM_BUKA": ("Fakta bisnis", AT, "Intent jam_operasional"),
     "JAM_TUTUP": ("Fakta bisnis", AT, "Intent jam_operasional"),
     "HARI_TUTUP": ("Fakta bisnis", AT, "Intent jam_operasional : tutup saat hari raya Nyepi"),
@@ -97,7 +100,7 @@ SUMBER = {
     "BERAT_MIN": ("Asumsi generator", AT, "Batas bawah wajar satu order"),
     "BERAT_MAX": ("Asumsi generator", AT, "Batas atas wajar satu order (3 mesin)"),
     "PELUANG_PELANGGAN_LAMA": ("Asumsi generator", AT, "Keluarga pasien hanya singgah selama rawat inap"),
-    "PORSI_LAYANAN": ("Asumsi generator", AT, "Paket gabungan paling praktis"),
+    "PORSI_LAYANAN": ("Asumsi generator", AT, "Lima paket simulasi historis sebelum perluasan katalog pada PR #18"),
     "PELUANG_BELI_SABUN": ("Asumsi generator", AT, "Sebagian pelanggan membawa sabun sendiri"),
     "PELUANG_BELI_PELEMBUT": ("Asumsi generator", AT, "Pelembut lebih jarang dibeli dari sabun"),
     "PORSI_METODE_BAYAR": ("Asumsi generator", AT, "Tunai masih dominan di usaha kecil"),

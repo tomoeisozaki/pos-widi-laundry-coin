@@ -30,6 +30,10 @@
 | POST | `/settings/verify-pin` | Verifikasi PIN Owner aktif (`{ pin }`) sebelum membuat PIN baru; salah -> `403` | implemented |
 | POST | `/settings/reset-pin` | Setel ulang PIN Owner dengan kata sandi akun Owner (`{ email, password, newPin }`); hanya akun Owner yang login | implemented |
 | POST | `/assistant` (alias `/assistant/ask`) | Pertanyaan layanan untuk Kasir dan Owner. Ringkasan data toko dan fallback laporan tersedia untuk akun dengan `app_metadata.role=owner` pada mode Supabase. Permintaan laporan tanpa role Owner mendapat `403`. | implemented |
+| POST | `/assistant/sentiment` | Analisis ulasan untuk Owner, `{ "message": "..." }` maksimal 500 karakter. Respons `data: { sentiment, confidence }`, `503` saat model tidak tersedia. | implemented |
+| GET | `/reports/dashboard-health` | Pemeriksaan dashboard bagi Owner. Respons `data: { available: true/false }`. Backend mengecek URL Streamlit dari konfigurasi server. | implemented |
+
+Endpoint `/assistant` dan `/assistant/sentiment` mencatat keputusan inferensi pada tabel `ai_inferences` (migrasi 006). Metadata mencakup waktu, tugas, label, keyakinan, sumber, dan status layanan. Isi percakapan, jawaban, serta nomor dan identitas pelanggan tidak disimpan. Apabila penyimpanan log gagal, jawaban asisten tetap dikembalikan.
 
 ## Format error
 

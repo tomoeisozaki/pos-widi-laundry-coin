@@ -21,7 +21,8 @@ function createInitialDb() {
       owner_pin: defaultOwnerPin()
     },
     customers: [],
-    orders: []
+    orders: [],
+    ai_inferences: []
   };
 }
 
@@ -78,5 +79,12 @@ export function createJsonStore(dbPath = process.env.DB_PATH || DEFAULT_DB_PATH)
     });
   }
 
-  return { dbPath, read, write, update, addStaff, deleteStaff };
+  function recordInference(entry) {
+    update((db) => {
+      (db.ai_inferences ??= []).push(entry);
+      return db;
+    });
+  }
+
+  return { dbPath, read, write, update, addStaff, deleteStaff, recordInference };
 }

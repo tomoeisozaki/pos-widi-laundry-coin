@@ -933,6 +933,40 @@ export const openapiSpec = {
       }
     },
 
+    '/assistant/sentiment': {
+      post: {
+        tags: ['Assistant'],
+        summary: 'Analisis sentimen ulasan laundry (Owner)',
+        requestBody: {
+          required: true,
+          content: json({ $ref: '#/components/schemas/AssistantInput' }, { message: 'Cucian bersih dan wangi.' })
+        },
+        responses: {
+          200: success({ type: 'object', properties: { status: { type: 'string' }, data: {
+            type: 'object', properties: { sentiment: { type: 'string', enum: ['positif', 'negatif'] }, confidence: { type: 'number' } }
+          } } }),
+          400: { $ref: '#/components/responses/BadRequest' },
+          401: { $ref: '#/components/responses/Unauthorized' },
+          403: { $ref: '#/components/responses/Forbidden' },
+          503: { description: 'Model sentimen tidak tersedia' }
+        }
+      }
+    },
+
+    '/reports/dashboard-health': {
+      get: {
+        tags: ['Reports'],
+        summary: 'Periksa ketersediaan dashboard Streamlit (Owner)',
+        responses: {
+          200: success({ type: 'object', properties: { status: { type: 'string' }, data: {
+            type: 'object', properties: { available: { type: 'boolean' } }
+          } } }),
+          401: { $ref: '#/components/responses/Unauthorized' },
+          403: { $ref: '#/components/responses/Forbidden' }
+        }
+      }
+    },
+
     '/assistant/ask': {
       post: {
         tags: ['Assistant'],

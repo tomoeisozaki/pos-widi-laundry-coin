@@ -4,7 +4,7 @@ Dibuat otomatis dari spreadsheet oleh `konversi_intent.py` pada 2026-12-12. Jang
 
 Sumber utama: [Daftar Intent Asisten Widi Laundry Coin Gatsu (Google Sheets)](https://docs.google.com/spreadsheets/d/1NcmFrwfkCObfsNV2P3mGw-Uks8ZCcsSOAJjdBrr84fw/edit)
 
-Aturan kasir terkini untuk tarif, pilihan jasa Turunin, dan bahan tambahan dicatat di [Panduan Petugas](PANDUAN_PETUGAS.md#3-pilih-layanan-bahan-tambahan-dan-mode-pengerjaan). AI service memakai aturan ini melalui `ai-service/dataset_intent.json` saat menjawab tiga topik tersebut.
+Aturan kasir terkini untuk tarif, pilihan jasa Turunin, bahan tambahan, dan status cucian dicatat di [Panduan Petugas](PANDUAN_PETUGAS.md#3-pilih-layanan-bahan-tambahan-dan-mode-pengerjaan). AI service dan validator DS menggunakan jawaban efektif yang dimuat oleh `ai-service/knowledge.py` dari `dataset_intent.json` untuk topik tersebut.
 
 Total 21 intent. Status `asumsi_tim` = jawaban belum dikonfirmasi PIC.
 

@@ -227,6 +227,42 @@ class DomainGateTest(unittest.TestCase):
         self.assertIn("Rp150.000", prompt)
         self.assertNotIn("Andi", prompt)
 
+    def test_rag_retrieves_relevant_store_facts_and_includes_them_in_prompt(self):
+        question = "berapa harga sabun dan pelembut per sachet?"
+        documents = ai_main.RETRIEVAL.search(question)
+        self.assertTrue(any("[bahan_tambahan]" in document and "per sachet" in document for document in documents), documents)
+        prompt = build_instruction(None, classify(question), question)
+        self.assertIn("REFERENSI TOKO HASIL RETRIEVAL FAISS", prompt)
+        self.assertIn("Contoh gaya jawaban", prompt)
+        self.assertIn("Rp2.000 per sachet", prompt)
+
+    def test_gemini_timeout_and_quota_fallback(self):
+        from fastapi.testclient import TestClient
+        import httpx
+
+        response = httpx.Response(429, request=httpx.Request("POST", "https://example.com"))
+        with TestClient(ai_main.app) as client, patch.object(ai_main, "GEMINI_API_KEY", "demo"):
+            for failure in (httpx.ReadTimeout("timeout"), httpx.HTTPStatusError("quota", request=response.request, response=response)):
+                with patch.object(ai_main.httpx, "post", side_effect=failure):
+                    result = client.post("/ask", json={"question": "Berapa tarif cuci dan kering per mesin?"},
+                                         headers={"X-Internal-Key": ai_main.INTERNAL_AI_KEY})
+                    self.assertEqual(result.status_code, 200)
+                    self.assertEqual(result.json()["source"], "tfidf")
+
+    def test_swagger_and_sentiment_require_internal_key_only_for_inference(self):
+        from fastapi.testclient import TestClient
+
+        with TestClient(ai_main.app) as client, patch.object(ai_main, "INTERNAL_AI_KEY", "kunci-uji"):
+            self.assertEqual(client.get("/docs").status_code, 200)
+            schema = client.get("/openapi.json").json()
+            self.assertIn("APIKeyHeader", schema["components"]["securitySchemes"])
+            self.assertEqual(client.post("/predict-sentiment", json={"text": "cucian masih kotor"}).status_code, 401)
+            headers = {"X-Internal-Key": "kunci-uji"}
+            self.assertEqual(client.post("/predict-sentiment", json={"text": " "}, headers=headers).status_code, 422)
+            response = client.post("/predict-sentiment", json={"text": "hasil cucian bersih dan wangi sekali"}, headers=headers)
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response.json()["sentiment"], "positif")
+
     def test_internal_key_only_enforced_when_configured(self):
         original = ai_main.INTERNAL_AI_KEY
         try:

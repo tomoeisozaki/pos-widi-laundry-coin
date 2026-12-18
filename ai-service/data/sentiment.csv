@@ -1,0 +1,77 @@
+split,sentiment,text
+train,positif,hasil cucian bersih dan wangi sekali
+train,positif,petugas ramah waktu bantu pilih paket
+train,positif,mesin pengering bekerja dengan baik
+train,positif,pakai laundry ini cepat dan praktis
+train,positif,tarifnya terjangkau dan sesuai pelayanan
+train,positif,cucian sudah rapi saat saya ambil
+train,positif,senang dapat kabar cucian siap diambil
+train,positif,mesinnya bersih nyaman dipakai
+train,positif,pembayaran qris lancar
+train,positif,nota digital membantu melacak order
+train,positif,kasir menjelaskan biaya dengan jelas
+train,positif,pengeringannya bagus pakaian langsung kering
+train,positif,pelayanan memuaskan saya mau kembali
+train,positif,proses mencuci mudah tidak ribet
+train,positif,hasil lipatnya rapi dan bersih
+train,positif,pakaian saya lengkap tidak ada yang hilang
+train,positif,terima kasih petugas sudah membantu
+train,positif,sabunnya harum dan cocok
+train,positif,tempat laundry nyaman dan tertata
+train,positif,mesin cuci tersedia sehingga tidak lama antre
+train,positif,layanan titip cucian sangat membantu
+train,positif,harga yang dibayar sesuai dengan nota
+train,positif,estimasi selesai tepat waktu
+train,positif,operator sigap saat saya perlu bantuan
+train,positif,cucian tidak bau lembap setelah dikeringkan
+train,positif,puas dengan kualitas hasil cucinya
+train,positif,biaya tambahan diterangkan sebelum bayar
+train,positif,staf sopan dan melayani dengan sabar
+train,positif,informasi status laundry mudah dibaca
+train,positif,overall pengalaman mencucinya menyenangkan
+train,negatif,cucian masih kotor padahal sudah selesai
+train,negatif,pakaian saya belum kering dan bau lembap
+train,negatif,petugas kurang ramah saat saya bertanya
+train,negatif,kecewa cucian ternyata ada yang hilang
+train,negatif,terlalu lama menunggu mesin kosong
+train,negatif,hasil lipat berantakan
+train,negatif,biaya yang ditagih tidak jelas
+train,negatif,mesin pengering rusak saat dipakai
+train,negatif,sudah lewat estimasi namun belum selesai
+train,negatif,nota tidak sesuai dengan jumlah pembayaran
+train,negatif,tidak ada kabar walau cucian sudah siap
+train,negatif,tempatnya kotor dan tidak nyaman
+train,negatif,kurang puas pakaian masih bau
+train,negatif,kasir tidak membantu waktu ada masalah
+train,negatif,tarif terlalu mahal untuk hasil seperti ini
+train,negatif,pengambilan cucian memakan waktu lama
+train,negatif,bayar qris gagal berkali kali
+train,negatif,mesin cuci macet dan koin terbuang
+train,negatif,permintaan saya diabaikan petugas
+train,negatif,hasil cuci mengecewakan
+train,negatif,pakaian jadi rusak setelah dicuci
+train,negatif,informasi status membingungkan
+train,negatif,antrean berantakan tidak ada kejelasan
+train,negatif,pelayanan lambat dan tidak sopan
+train,negatif,pelembut yang saya beli tidak tersedia
+train,negatif,tidak puas dengan paket turunin
+train,negatif,pakaian tercampur dengan milik pelanggan lain
+train,negatif,pengering tidak panas sehingga harus mengulang
+train,negatif,susah mencari nota transaksi saya
+train,negatif,kapok karena cucian tertunda berjam jam
+test,positif,makasih sudah melayani dengan cepat
+test,positif,pakaian harum ketika dibawa pulang
+test,positif,suka karena tarif cucinya jelas sejak awal
+test,positif,bagus hasilnya lembut dan lipatannya rapi
+test,positif,saya puas bisa ambil cucian tepat waktu
+test,positif,kasirnya sopan memberi penjelasan
+test,positif,mesin berfungsi normal dan tempatnya bersih
+test,positif,notifikasi status membantu sekali
+test,negatif,menyesal pakai jasa ini baju masih basah
+test,negatif,uang sudah dibayar tapi koin tidak berfungsi
+test,negatif,satu kaos saya tidak ikut dikembalikan
+test,negatif,hasil pengeringannya jelek sekali
+test,negatif,petugas lambat tidak menanggapi keluhan
+test,negatif,tagihan lebih mahal dari informasi kasir
+test,negatif,cucian berbau walau sudah pakai sabun
+test,negatif,menunggu terlalu lama tanpa pemberitahuan

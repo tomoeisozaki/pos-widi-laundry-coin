@@ -260,6 +260,23 @@ export function createApiRouter(store) {
     return fail(res, 403, 'Hanya akun Owner yang dapat mengakses laporan.');
   }
 
+  async function recordInference(task, result) {
+    // Simpan keputusan model saja. Pesan, jawaban, dan identitas pelanggan tidak dicatat.
+    try {
+      await store.recordInference?.({
+        created_at: new Date().toISOString(),
+        task,
+        intent: result.intent,
+        confidence: Number.isFinite(result.confidence) ? result.confidence : null,
+        in_domain: typeof result.in_domain === 'boolean' ? result.in_domain : null,
+        source: result.source || 'fallback',
+        ai_online: result.ai_online
+      });
+    } catch {
+      console.warn('Riwayat keputusan AI belum dapat disimpan.');
+    }
+  }
+
   async function insertStaff({ name, role }) {
     const db = await store.read();
     const staff = { id: nextStaffId(db.settings.staff), name, role };
@@ -269,6 +286,21 @@ export function createApiRouter(store) {
 
   router.get('/health', asyncHandler(async (_req, res) => {
     res.json({ status: 'ok', timestamp: new Date().toISOString() });
+  }));
+
+  router.get('/reports/dashboard-health', requireOwner, asyncHandler(async (_req, res) => {
+    const dashboardUrl = process.env.STREAMLIT_URL || (process.env.NODE_ENV === 'production'
+      ? 'https://widi-laundry-streamlit.onrender.com'
+      : 'http://127.0.0.1:8501');
+    let available = false;
+    try {
+      const response = await fetch(new URL('/_stcore/health', dashboardUrl), { signal: AbortSignal.timeout(6000) });
+      available = response.ok && (await response.text()).trim() === 'ok';
+    } catch {
+      // Layanan free tier mungkin sedang menyala kembali.
+    }
+    res.set('Cache-Control', 'no-store');
+    return res.json({ status: 'success', data: { available } });
   }));
 
   router.get('/customers', asyncHandler(async (req, res) => {
@@ -726,7 +758,8 @@ export function createApiRouter(store) {
     const header = [
       'no_order', 'tanggal', 'pelanggan', 'segmen', 'berat_kg', 'jumlah_mesin',
       'layanan', 'tipe_layanan', 'jumlah_koin', 'sabun', 'pelembut',
-      'biaya_tambahan', 'total', 'metode_bayar', 'status_pembayaran', 'status_akhir'
+      'biaya_tambahan', 'total', 'metode_bayar', 'status_pembayaran', 'status_akhir',
+      'sabun_qty', 'pelembut_qty', 'harga_per_mesin'
     ].join(',');
     const rows = filtered.map((o) =>
       [
@@ -745,7 +778,10 @@ export function createApiRouter(store) {
         o.total,
         o.metode_bayar,
         o.payment_status,
-        o.status
+        o.status,
+        o.sabun_qty ?? (o.sabun ? o.jumlah_mesin : 0),
+        o.pelembut_qty ?? (o.pelembut ? o.jumlah_mesin : 0),
+        o.harga_per_mesin
       ]
         .map(escapeCsv)
         .join(',')
@@ -998,6 +1034,27 @@ export function createApiRouter(store) {
     return res.json({ status: 'success', data: withoutOwnerPin(updatedSettings) });
   }));
 
+  router.post('/assistant/sentiment', requireOwner, asyncHandler(async (req, res) => {
+    const { error, value } = validate(Joi.object({ message: Joi.string().trim().min(1).max(500).required() }), req.body || {});
+    if (error) return fail(res, 400, error);
+    const aiUrl = (process.env.AI_SERVICE_URL || 'http://127.0.0.1:8000').replace(/\/+$/, '');
+    let prediction;
+    try {
+      const response = await fetch(`${aiUrl}/predict-sentiment`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Internal-Key': process.env.INTERNAL_AI_KEY || '' },
+        body: JSON.stringify({ text: value.message }),
+        signal: AbortSignal.timeout(8000)
+      });
+      if (response.ok) prediction = await response.json();
+    } catch {
+      // Kegagalan model sentimen tidak menghambat transaksi kasir.
+    }
+    if (!['positif', 'negatif'].includes(prediction?.sentiment)) return fail(res, 503, 'Analisis sentimen belum tersedia. Coba lagi nanti.');
+    await recordInference('sentiment', { intent: prediction.sentiment, confidence: prediction.confidence, source: 'sentiment_model', ai_online: true });
+    return res.json({ status: 'success', data: prediction });
+  }));
+
   router.post(['/assistant', '/assistant/ask'], asyncHandler(async (req, res) => {
     const schema = Joi.object({
       message: Joi.string().trim().min(1).max(500).required().messages({
@@ -1037,16 +1094,18 @@ export function createApiRouter(store) {
         const data = await upstream.json();
         if (!canReadReports && data.intent === 'laporan_analitik') return fail(res, 403, reportDenied);
         if (data.answer) {
+          const result = {
+            reply: data.answer,
+            intent: data.intent || 'ai',
+            in_domain: data.in_domain !== false,
+            confidence: data.confidence,
+            source: data.source || 'tfidf',
+            ai_online: true
+          };
+          await recordInference('intent', result);
           return res.json({
             status: 'success',
-            data: {
-              reply: data.answer,
-              intent: data.intent || 'ai',
-              in_domain: data.in_domain !== false,
-              confidence: data.confidence,
-              source: data.source || 'tfidf',
-              ai_online: true
-            }
+            data: result
           });
         }
       }
@@ -1066,23 +1125,26 @@ export function createApiRouter(store) {
       const period = (label, s) =>
         `${label} ${s.orders} transaksi, omzet Rp${s.revenue.toLocaleString('id-ID')} (${s.paid_orders} lunas, ${s.unpaid_orders} belum bayar)`;
       reply = `Rekap ${settings.store.name}: ${period('hari ini', storeContext.revenue.today)}; ${period('7 hari terakhir', storeContext.revenue.last_7_days)}; ${period('bulan ini', storeContext.revenue.this_month)}. Pelanggan terdaftar ${storeContext.customers.total}, order aktif ${storeContext.operations.active_orders}, karyawan ${storeContext.operations.staff_count}.`;
-    } else if (/tarif|harga|biaya|koin|berapa/.test(text)) {
+    } else if (/^(?:hai|halo|ok|oke|mantap|sip|siap|makasih|terima kasih)[\s?!.,]*$/.test(text)) {
+      intent = 'tanggapan';
+      reply = 'Siap! Ada lagi yang bisa saya bantu seputar layanan Widi Laundry Coin Gatsu?';
+    } else if (/\b(tarif|harga|biaya|koin)\b/.test(text) && /\b(cuci|kering|widi|mesin|sabun|pelembut|turunin|lipat)\b/.test(text)) {
       intent = 'harga_layanan';
       const list = settings.services.map((s) => `${s.name}: Rp${s.price.toLocaleString('id-ID')}/mesin (${s.coins_per_machine} koin)`).join('; ');
       reply = `Daftar tarif Widi Laundry Coin (maks ${settings.capacityKg} kg/mesin): ${list}. Sabun Rp${settings.addons.sabun.toLocaleString('id-ID')}/sachet, Pelembut Rp${settings.addons.pelembut.toLocaleString('id-ID')}/sachet.`;
-    } else if (/jam|buka|tutup|operasional|hari/.test(text)) {
+    } else if (/jam\s+(buka|tutup|operasional)|toko\s+(buka|tutup)|buka\s+hari\s+apa/.test(text)) {
       intent = 'jam_operasional';
       reply = `Jam operasional Widi Laundry Coin Gatsu: pukul ${String(settings.hours.open).padStart(2, '0')}.00 - ${String(settings.hours.close).padStart(2, '0')}.00 WITA setiap hari (tutup pada tanggal libur khusus seperti Hari Raya Nyepi).`;
-    } else if (/mesin|kapasitas|kg|penuh/.test(text)) {
+    } else if (/kapasitas\s+mesin|mesin\s+(kosong|penuh)|berapa\s+mesin|berapa\s+kg|batas\s+berat/.test(text)) {
       intent = 'ketersediaan_mesin';
       reply = `Kami memiliki ${settings.machines.washerCount} mesin cuci dan ${settings.machines.dryerCount} mesin pengering dengan kapasitas maksimal ${settings.capacityKg} kg per mesin.`;
-    } else if (/bayar|qris|tunai|cash/.test(text)) {
+    } else if (/\b(qris|tunai|cash|metode pembayaran|metode bayar|cara bayar)\b/.test(text)) {
       intent = 'metode_bayar';
       reply = 'Metode pembayaran yang tersedia adalah Tunai dan QRIS.';
-    } else if (/simpan|ambil|batas|hari/.test(text)) {
+    } else if (/batas\s+simpan|lama\s+(disimpan|penyimpanan)|batas\s+pengambilan|cucian\s+belum\s+diambil/.test(text)) {
       intent = 'batas_penyimpanan';
       reply = `Batas simpan cucian maksimal ${settings.storageLimitDays} hari sejak cucian selesai diproses.`;
-    } else if (/laundry|cuci|kering|sabun|pelembut|lipat|turunin|self/.test(text)) {
+    } else if (/cara\s+(pakai|menggunakan)\s+mesin|sop\s+kasir|prosedur\s+laundry|jasa\s+(turunin|lipat)|self[ -]service/.test(text)) {
       intent = 'panduan_laundry';
       reply = `Di Widi Laundry Coin, pelanggan melepas alas kaki sebelum masuk area steril, menimbang cucian (maks ${settings.capacityKg} kg/mesin), memilih layanan self service atau jasa petugas (+Rp5.000 turunin / +Rp10.000 lipat), lalu membayar di kasir sebelum menuju mesin.`;
     } else {
@@ -1090,14 +1152,18 @@ export function createApiRouter(store) {
       reply = 'Maaf, asisten ini khusus membantu pertanyaan seputar layanan, tarif, jam buka, dan alur cucian di Widi Laundry Coin Gatsu.';
     }
 
+    const fallback = {
+      reply,
+      intent,
+      in_domain: intent !== 'out_of_domain',
+      ai_online: false,
+      source: 'fallback',
+      note: 'Dijawab dari basis pengetahuan lokal karena layanan AI belum aktif.'
+    };
+    await recordInference('intent', fallback);
     return res.json({
       status: 'success',
-      data: {
-        reply,
-        intent,
-        ai_online: false,
-        note: 'Dijawab dari basis pengetahuan lokal karena layanan AI belum aktif.'
-      }
+      data: fallback
     });
   }));
 

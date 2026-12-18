@@ -14,13 +14,13 @@ Dokumen ini menjelaskan dasar dan cara pembuatan data transaksi sintetis: dari m
 | Rata-rata order per hari | 20,8 (paling sedikit 10, paling banyak 40) |
 | Total pendapatan | Rp64.161.000 |
 | Seed acak | 2026 (data selalu sama setiap kali dibuat ulang) |
-| Validasi | 15 dari 15 aturan bisnis LULUS |
+| Validasi | 17 dari 17 aturan bisnis LULUS |
 
 File yang dihasilkan:
 
 | File | Isi |
 |---|---|
-| `data/transaksi_sintetis.csv` | Data bersih, 2.490 baris, 23 kolom. Dipakai untuk EDA, dashboard, dan forecast. |
+| `data/transaksi_sintetis.csv` | Data bersih, 2.490 baris, 25 kolom. Dipakai untuk EDA, dashboard, dan forecast. |
 | `data/transaksi_sintetis_mentah.csv` | Salinan dengan sekitar 1% data yang sengaja dikotori (2.514 baris). Dipakai untuk latihan pembersihan data. |
 | `data/catatan_data_kotor.csv` | Daftar jenis kotoran dan jumlah barisnya. |
 | `ASUMSI_DATA.md` | Tabel 42 parameter, nilai, sumber, dan alasannya. |
@@ -45,7 +45,7 @@ Setiap angka di `config.py` punya sumber yang tercatat di kamus `SUMBER`. Ada ti
 | 2 | **Project Plan** | Alur status cucian, dataset 120 hari, seed tetap | Hanya kalau rencana proyek berubah |
 | 3 | **Asumsi tim (disetujui, belum dikonfirmasi PIC)** | Jam buka 07.00–21.00, 6 mesin cuci dan 6 pengering, porsi segmen pelanggan, peluang beli sabun | Ya, segera setelah ada angka dari PIC |
 
-Angka di kelompok **Fakta bisnis** (15 parameter) sama persis dengan jawaban di daftar intent asisten, supaya chatbot dan data tidak saling bertentangan. Angka di kelompok **Asumsi generator** (27 parameter) hanya mengatur pola acak data.
+Angka di kelompok **Fakta bisnis** (15 parameter) diperiksa terhadap jawaban efektif asisten, termasuk tujuh kombinasi layanan yang berlaku setelah PR #18. Angka di kelompok **Asumsi generator** (27 parameter) mengatur pola acak data historis. Simulasi ini memakai lima paket awal karena periodenya mendahului pembaruan kasir.
 
 Asumsi dipilih dengan tiga pegangan:
 
@@ -79,7 +79,7 @@ Untuk setiap order, program menjalankan langkah berikut secara berurutan:
 | 3. Layanan | `layanan`, `tipe_layanan`, `harga_per_mesin` | Paket dipilih berbobot (Cuci + Kering 45%). Paket Turunin dan Lipat = jasa petugas, sisanya self-service. Harga dari katalog |
 | 4. Kontak | `setuju_kontak` | Ditentukan sekali per pelanggan. Order jasa petugas lebih sering memberi nomor (60%) dibanding self-service (15%), karena pelanggan menitip dan pergi |
 | 5. Berat | `berat_kg` | Distribusi normal per segmen (misalnya ibu rumah tangga rata-rata 9 kg, anak kos 4,5 kg), dibulatkan 1 desimal, dibatasi 1–20 kg |
-| 6. Mesin dan biaya | `jumlah_mesin`, `jumlah_koin`, `sabun`, `pelembut`, `biaya_tambahan`, `total` | Mesin = berat / 8 dibulatkan ke atas (aturan use case). Sabun dan pelembut Rp2.000 per mesin, dibeli dengan peluang 40% dan 30%. Total = mesin × harga paket + tambahan |
+| 6. Mesin dan biaya | `jumlah_mesin`, `jumlah_koin`, `sabun`, `pelembut`, `sabun_qty`, `pelembut_qty`, `biaya_tambahan`, `total` | Mesin = berat / 8 dibulatkan ke atas. Sabun dan pelembut Rp2.000 per sachet; simulasi historis mengasumsikan satu sachet per mesin jika dibeli (peluang 40% dan 30%). Total = mesin × harga paket + biaya berdasarkan kuantitas sachet |
 | 7. Bayar | `metode_bayar` | Tunai 60%, QRIS 40% |
 | 8. Waktu siap | `waktu_siap` | Antre 0–30 menit + cuci (rata-rata 35 menit) + kering (rata-rata 45 menit) + Turunin 10 menit atau Lipat 30 menit |
 | 9. Waktu ambil | `waktu_diambil`, `status_akhir`, `lewat_batas_simpan` | Self-service diambil 0–15 menit setelah siap. Jasa petugas memakai jeda berbeda tergantung kontak (lihat 4.3). Pengambilan di luar jam buka digeser ke jam buka berikutnya |
@@ -119,7 +119,7 @@ Median jeda di data lebih besar dari angka asumsi (1,5 jam dan 4 jam) karena pen
 
 ## 6. Pemeriksaan kebenaran data
 
-`validasi_data.py` memeriksa 15 aturan bisnis. Semuanya LULUS untuk data bersih, dan 8 aturan sengaja GAGAL untuk data mentah (bukti bahwa data kotor memang terdeteksi).
+`validasi_data.py` memeriksa 17 aturan bisnis, termasuk kuantitas sachet dan kesesuaian biaya tambahan. Seluruh aturan lulus pada data bersih. Data mentah sengaja memuat anomali untuk membuktikan deteksi kualitas data.
 
 | No | Aturan |
 |---|---|
@@ -138,6 +138,8 @@ Median jeda di data lebih besar dari angka asumsi (1,5 jam dan 4 jam) karena pen
 | 13 | Waktu diambil tidak sebelum waktu siap |
 | 14 | Status sesuai ada atau tidaknya waktu diambil |
 | 15 | Diambil dalam batas simpan 7 hari |
+| 16 | Jumlah sachet valid dan konsisten dengan pilihan beli |
+| 17 | Biaya tambahan sesuai kuantitas sachet dan harga satuan |
 
 ## 7. Keterbatasan
 

@@ -36,6 +36,11 @@ export default function LaporanPage() {
   const [loading, setLoading] = useState(true);
   const [exporting, setExporting] = useState(false);
   const [error, setError] = useState('');
+  const [dashboardStatus, setDashboardStatus] = useState('loading');
+  const [review, setReview] = useState('');
+  const [sentiment, setSentiment] = useState(null);
+  const [sentimentError, setSentimentError] = useState('');
+  const [predicting, setPredicting] = useState(false);
 
   const [historyQuery, setHistoryQuery] = useState('');
   const [historyPayment, setHistoryPayment] = useState('all');
@@ -43,6 +48,33 @@ export default function LaporanPage() {
   const [notaOrder, setNotaOrder] = useState(null);
 
   const isRangeInvalid = Boolean(fromDate && toDate && fromDate > toDate);
+
+  const checkDashboard = useCallback(async () => {
+    setDashboardStatus('loading');
+    try {
+      const response = await api.getDashboardHealth();
+      setDashboardStatus(response.data.available ? 'ready' : 'unavailable');
+    } catch {
+      setDashboardStatus('unavailable');
+    }
+  }, []);
+
+  useEffect(() => { checkDashboard(); }, [checkDashboard]);
+
+  async function handleSentiment(event) {
+    event.preventDefault();
+    setSentiment(null);
+    setSentimentError('');
+    setPredicting(true);
+    try {
+      const response = await api.predictSentiment(review.trim());
+      setSentiment(response.data);
+    } catch (err) {
+      setSentimentError(err.message || 'Analisis sentimen belum tersedia.');
+    } finally {
+      setPredicting(false);
+    }
+  }
 
   const loadReport = useCallback(async (fromVal, toVal) => {
     setLoading(true);
@@ -80,8 +112,7 @@ export default function LaporanPage() {
     setError('');
     setExporting(true);
     try {
-      const res = await api.downloadReportCsv(fromDate, toDate);
-      const blob = await res.blob();
+      const blob = await api.downloadReportCsv(fromDate, toDate);
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
@@ -585,6 +616,27 @@ export default function LaporanPage() {
         )
       )}
 
+      <section className="widi-card mt-4" aria-labelledby="ulasan-sentimen">
+        <h2 id="ulasan-sentimen" className="h6 fw-bold">Analisis Sentimen Ulasan</h2>
+        <p className="small text-muted">Periksa sentimen ulasan layanan laundry. Model dilatih dengan ulasan sintetis dan hasilnya merupakan perkiraan.</p>
+        <Form onSubmit={handleSentiment}>
+          <Form.Group controlId="review-sentiment" className="mb-2">
+            <Form.Label className="small fw-semibold">Ulasan pelanggan</Form.Label>
+            <Form.Control as="textarea" rows={2} maxLength={500} required value={review} disabled={predicting}
+              placeholder="Ketik ulasan layanan tanpa nama atau nomor pelanggan"
+              onChange={(event) => { setReview(event.target.value); setSentiment(null); setSentimentError(''); }} />
+          </Form.Group>
+          <button type="submit" className="btn-widi-primary" disabled={predicting || !review.trim()}>
+            {predicting ? 'Menganalisis...' : 'Analisis sentimen'}
+          </button>
+        </Form>
+        {sentimentError && <Alert variant="warning" className="mt-3 mb-0">{sentimentError}</Alert>}
+        {sentiment && <div className="widi-subtle-box mt-3" role="status">
+          <span className="fw-semibold text-capitalize">{sentiment.sentiment}</span>
+          {' · Keyakinan model '}{Math.round(sentiment.confidence * 100)}%
+        </div>}
+      </section>
+
       <section className="widi-card mt-4">
         <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
           <div>
@@ -602,7 +654,14 @@ export default function LaporanPage() {
             Buka di tab baru
           </a>
         </div>
-        <iframe
+        {dashboardStatus === 'loading' && <p className="small text-muted" role="status">Memeriksa ketersediaan dashboard...</p>}
+        {dashboardStatus === 'unavailable' && (
+          <Alert variant="warning" className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-0">
+            <span>Dashboard belum bisa dimuat. Layanan mungkin sedang dinyalakan kembali.</span>
+            <button type="button" className="btn-widi-outline" onClick={checkDashboard}>Coba lagi</button>
+          </Alert>
+        )}
+        {dashboardStatus === 'ready' && <iframe
           src={STREAMLIT_URL}
           title="Dashboard Analisis Widi Laundry Coin"
           loading="lazy"
@@ -613,7 +672,7 @@ export default function LaporanPage() {
             borderRadius: '8px',
             backgroundColor: 'var(--bg-card)'
           }}
-        />
+        />}
       </section>
 
       <Modal

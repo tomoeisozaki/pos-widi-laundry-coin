@@ -6,7 +6,7 @@ Fakta bisnis yang dipakai generator (harga paket, kapasitas 8 kg per mesin, jam 
 
 ## 1. Dataset transaksi (`data-science/data/transaksi_sintetis.csv`)
 
-2.490 baris, 1 baris = 1 order, periode 30 Jul–26 Nov 2026 (120 hari), dibuat oleh `generate_transaksi.py` dengan seed 2026. Nama kolom disepakati dengan backend, supaya CSV ekspor aplikasi bisa dicek dengan `validasi_data.py` yang sama. `data/transaksi_sintetis_mentah.csv` memakai kolom yang sama, dengan sekitar 1% data yang sengaja dikotori untuk latihan data wrangling.
+2.490 baris, 25 kolom, 1 baris = 1 order, periode 30 Jul–26 Nov 2026 (120 hari), dibuat oleh `generate_transaksi.py` dengan seed 2026. CSV ekspor aplikasi mempunyai kolom inti yang dapat dimuat dashboard serta jumlah sachet dan harga per mesin. Validator lengkap memerlukan kolom waktu dan status dari dataset sintetis. `data/transaksi_sintetis_mentah.csv` memakai kolom yang sama, dengan sekitar 1% data yang sengaja dikotori untuk latihan data wrangling.
 
 | Kolom | Tipe | Cara dibuat / aturan | Contoh |
 |---|---|---|---|
@@ -19,13 +19,15 @@ Fakta bisnis yang dipakai generator (harga paket, kapasitas 8 kg per mesin, jam 
 | `setuju_kontak` | boolean | Ditentukan sekali per pelanggan dengan `PELUANG_SETUJU_KONTAK` | False |
 | `berat_kg` | desimal (1 angka di belakang koma) | Distribusi normal `BERAT_SEGMEN`, dibatasi 1–20 kg | 14.5 |
 | `jumlah_mesin` | bilangan bulat | `ceil(berat_kg / 8)` | 2 |
-| `layanan` | kategori | Salah satu dari 5 paket katalog, dipilih dengan `PORSI_LAYANAN` | Cuci + Kering |
+| `layanan` | kategori | Salah satu dari 7 kombinasi yang didukung katalog. Lima paket awal disampel pada simulasi historis `PORSI_LAYANAN`. | Cuci + Kering |
 | `tipe_layanan` | kategori | `jasa_petugas` jika paket Turunin/Lipat, selain itu `self_service` | self_service |
 | `harga_per_mesin` | rupiah (bilangan bulat) | `KATALOG[layanan]` | 20000 |
 | `jumlah_koin` | bilangan bulat | `jumlah_mesin × KOIN_PER_MESIN[layanan]` | 4 |
 | `sabun` | boolean | `PELUANG_BELI_SABUN`, hanya paket yang ada cucinya | True |
 | `pelembut` | boolean | `PELUANG_BELI_PELEMBUT`, hanya paket yang ada cucinya | False |
-| `biaya_tambahan` | rupiah (bilangan bulat) | `jumlah_mesin × (sabun × 2.000 + pelembut × 2.000)` | 4000 |
+| `sabun_qty` | bilangan bulat | Jumlah sachet sabun. Dalam simulasi historis diasumsikan satu sachet per mesin jika dibeli. | 2 |
+| `pelembut_qty` | bilangan bulat | Jumlah sachet pelembut, 0 jika tidak membeli. Kuantitas di kasir dapat berbeda dari jumlah mesin. | 0 |
+| `biaya_tambahan` | rupiah (bilangan bulat) | `sabun_qty × 2.000 + pelembut_qty × 2.000` | 4000 |
 | `total` | rupiah (bilangan bulat) | `jumlah_mesin × harga_per_mesin + biaya_tambahan` | 44000 |
 | `metode_bayar` | kategori | Tunai / QRIS, dipilih dengan `PORSI_METODE_BAYAR` | QRIS |
 | `waktu_siap` | tanggal-jam | `waktu_masuk` + antrean + durasi cuci/kering/turunin/lipat | 2026-07-30 10:44 |

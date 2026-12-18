@@ -417,6 +417,21 @@ describe('Widi Laundry POS API (T01-T08)', () => {
     assert.equal(body.data.ai_online, false);
   });
 
+  it('offline assistant rejects the reviewed outside-domain questions', async () => {
+    const rows = fs.readFileSync(new URL('../../ai-service/data/luar_topik_uji.csv', import.meta.url), 'utf8').trim().split('\n').slice(1);
+    await withNoAiService(async () => {
+      for (const row of rows) {
+        const message = row.slice(0, row.lastIndexOf(','));
+        const response = await fetch(`${baseUrl}/assistant`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message })
+        });
+        const { data } = await response.json();
+        assert.equal(data.in_domain, false, message);
+        assert.equal(data.intent, 'out_of_domain', message);
+      }
+    });
+  });
+
   it('T08b: forwards questions to AI service /ask and maps its answer to reply', async () => {
     let received = null;
     let receivedKey = null;
@@ -460,12 +475,56 @@ describe('Widi Laundry POS API (T01-T08)', () => {
       assert.equal(typeof received.store_context.operations.active_orders, 'number');
       // ai-service menerima kunci internal agar request dari luar backend ditolak.
       assert.equal(receivedKey, 'kunci-uji-internal');
+      const log = JSON.parse(fs.readFileSync(path.join(tmpDir, 'db.json'), 'utf8')).ai_inferences.at(-1);
+      assert.equal(log.intent, 'tarif');
+      assert.equal(log.confidence, 0.91);
+      assert.equal(log.ai_online, true);
+      assert.equal(log.task, 'intent');
+      assert.ok(!('question' in log) && !('reply' in log));
     } finally {
       if (previousUrl === undefined) delete process.env.AI_SERVICE_URL;
       else process.env.AI_SERVICE_URL = previousUrl;
       if (previousKey === undefined) delete process.env.INTERNAL_AI_KEY;
       else process.env.INTERNAL_AI_KEY = previousKey;
       await new Promise((resolve) => aiServer.close(resolve));
+    }
+  });
+
+  it('proxies sentiment and logs its decision, and reports dashboard availability', async () => {
+    const stub = http.createServer((req, res) => {
+      if (req.url === '/_stcore/health') return res.end('ok');
+      if (req.url === '/predict-sentiment') {
+        assert.equal(req.method, 'POST');
+        res.setHeader('Content-Type', 'application/json');
+        return res.end(JSON.stringify({ sentiment: 'positif', confidence: 0.81 }));
+      }
+      res.writeHead(404).end();
+    });
+    await new Promise((resolve) => stub.listen(0, '127.0.0.1', resolve));
+    const previousAi = process.env.AI_SERVICE_URL;
+    const previousDashboard = process.env.STREAMLIT_URL;
+    process.env.AI_SERVICE_URL = process.env.STREAMLIT_URL = `http://127.0.0.1:${stub.address().port}`;
+    try {
+      const result = await fetch(`${baseUrl}/assistant/sentiment`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: 'Hasil cucian bersih' })
+      });
+      assert.equal(result.status, 200);
+      assert.equal((await result.json()).data.sentiment, 'positif');
+      const log = JSON.parse(fs.readFileSync(path.join(tmpDir, 'db.json'), 'utf8')).ai_inferences.at(-1);
+      assert.equal(log.task, 'sentiment');
+      assert.equal(log.intent, 'positif');
+      const health = await fetch(`${baseUrl}/reports/dashboard-health`);
+      assert.equal((await health.json()).data.available, true);
+      process.env.STREAMLIT_URL = 'http://127.0.0.1:1';
+      const unavailable = await fetch(`${baseUrl}/reports/dashboard-health`);
+      assert.equal((await unavailable.json()).data.available, false);
+    } finally {
+      if (previousAi === undefined) delete process.env.AI_SERVICE_URL;
+      else process.env.AI_SERVICE_URL = previousAi;
+      if (previousDashboard === undefined) delete process.env.STREAMLIT_URL;
+      else process.env.STREAMLIT_URL = previousDashboard;
+      await new Promise((resolve) => stub.close(resolve));
     }
   });
 
@@ -487,6 +546,7 @@ describe('Widi Laundry POS API (T01-T08)', () => {
 
   it('T08d: chatbot Kasir tetap menjawab layanan tanpa menerima konteks laporan', async () => {
     const inputs = [];
+    let logAttempts = 0;
     const ai = http.createServer((req, res) => {
       let body = '';
       req.on('data', (chunk) => (body += chunk));
@@ -500,6 +560,10 @@ describe('Widi Laundry POS API (T01-T08)', () => {
     const app = http.createServer(createApp({
       store: {
         read: async () => db,
+        recordInference: async () => {
+          logAttempts += 1;
+          throw new Error('Tabel ai_inferences belum tersedia');
+        },
         verifyToken: async (token) => ({
           app_metadata: token === 'owner-uji' ? { role: 'owner' } : {},
           user_metadata: { role: 'owner' }
@@ -528,6 +592,7 @@ describe('Widi Laundry POS API (T01-T08)', () => {
       const owner = await ask('owner-uji', 'Berapa omzet hari ini?');
       assert.equal(owner.status, 200);
       assert.equal(typeof inputs[1].store_context.revenue.today.revenue, 'number');
+      assert.equal(logAttempts, 2);
     } finally {
       if (previousUrl === undefined) delete process.env.AI_SERVICE_URL;
       else process.env.AI_SERVICE_URL = previousUrl;

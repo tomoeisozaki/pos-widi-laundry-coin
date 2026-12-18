@@ -9,11 +9,13 @@ Model TF-IDF mengklasifikasikan pertanyaan ke 21 intent yang disusun bersama tim
 | File | Isi |
 |---|---|
 | `data/intents.json` | Sumber utama: 21 intent resmi (jawaban baku, contoh pelanggan/petugas, status `perlu_konfirmasi`) |
-| `dataset_intent.json` | Basis pengetahuan lama untuk lacak nota dan SOP kasir |
+| `dataset_intent.json`, `knowledge.py` | Aturan bisnis efektif dan basis pengetahuan lacak nota/SOP |
 | `train_and_eval.py` | Bandingkan Logistic Regression dan ComplementNB pada split yang sudah direview, lalu simpan model pilihan |
 | `main.py` | Server FastAPI: `GET /health`, `POST /ask` (domain gate -> TF-IDF -> Gemini opsional) |
 | `test_domain_gate.py` | Uji pertanyaan luar topik ditolak, pertanyaan layanan/waktu/analitik dijawab, catatan `perlu_konfirmasi`, dan prompt Gemini memuat jawaban baku |
 | `intent_model.joblib` | Hasil latihan (dibuat oleh `train_and_eval.py`) |
+| `retrieval.py` | Embedding lokal dan indeks FAISS untuk RAG |
+| `train_sentiment.py`, `sentiment_model.joblib`, `data/sentiment.csv` | Model tambahan klasifikasi ulasan dan dataset sintetis |
 | `.env.example` | Contoh konfigurasi `GEMINI_API_KEY` dan `GEMINI_MODEL` |
 
 ## Cara menjalankan
@@ -29,6 +31,7 @@ python -m venv .venv
 
 pip install -r requirements.txt
 python train_and_eval.py          # sekali saja: latih model + simpan intent_model.joblib
+python train_sentiment.py          # sekali saja: latih model sentimen tambahan
 Copy-Item .env.example .env      # isi GEMINI_API_KEY (opsional)
 uvicorn main:app --host 0.0.0.0 --port 8000
 ```
@@ -46,7 +49,7 @@ curl -X POST http://localhost:8000/ask \
   -d "{\"question\": \"Berapa harga cuci kering per mesin?\"}"
 ```
 
-`/health` tetap publik untuk health check. Bila `INTERNAL_AI_KEY` di `ai-service/.env` diisi, `/ask` menolak permintaan tanpa header `X-Internal-Key` yang cocok dengan `401` — header ini dikirim otomatis oleh backend. CORS dibatasi ke `AI_ALLOWED_ORIGINS` (default hanya localhost:5173 dan localhost:8501), tidak lagi `*`.
+`/health`, `/docs`, dan `/openapi.json` dapat dibuka untuk pemeriksaan dan dokumentasi. Bila `INTERNAL_AI_KEY` diisi, `/ask` dan `/predict-sentiment` memerlukan header `X-Internal-Key` yang cocok dan mengembalikan `401` jika tidak valid. Untuk pengujian Swagger, buka `/docs`, klik **Authorize**, lalu masukkan kunci internal di sesi yang berwenang. Backend mengirim header tersebut otomatis. CORS dibatasi ke `AI_ALLOWED_ORIGINS` (default origin lokal).
 
 Contoh respons:
 
@@ -69,7 +72,7 @@ Pertanyaan di luar topik mengembalikan `in_domain: false`, `intent: "out_of_doma
 3. **Konteks layanan** — pertanyaan tarif, lokasi, dan durasi perlu merujuk pada layanan. Pertanyaan langsung tentang jam, hari, atau tanggal dijawab memakai waktu WITA.
 4. **Model intent** — prediksi `luar_layanan` ditolak dan dikirim sebagai `out_of_domain` melalui API. Pertanyaan layanan umumnya memerlukan keyakinan minimal `0.28`. Pertanyaan eksplisit tentang metode pembayaran tetap bisa dijawab jika model mengenali intent tersebut.
 
-Lacak nota dan SOP kasir ditangani sebelum klasifikasi. Suite otomatis lulus **16/16 tes** pada 17 Desember 2026. Domain gate menolak **12/12 pertanyaan luar topik** dari [`data/luar_topik_uji.csv`](data/luar_topik_uji.csv), yang disimpan terpisah dari data latih dan data uji model. Tes juga mencakup sapaan, tanggapan singkat, pertanyaan layanan, dan penggunaan angka dari `store_context`.
+Lacak nota dan SOP kasir ditangani sebelum klasifikasi. Suite otomatis lulus **19/19 tes** pada 18 Desember 2026. Domain gate menolak **12/12 pertanyaan luar topik** dari [`data/luar_topik_uji.csv`](data/luar_topik_uji.csv), yang disimpan terpisah dari data latih dan data uji model. Backend juga lulus 12/12 pertanyaan tersebut saat AI offline. Tes mencakup sapaan, tanggapan singkat, penggunaan angka dari `store_context`, retrieval, sentimen, Swagger, serta simulasi timeout dan kuota Gemini.
 
 ```bash
 python test_domain_gate.py
@@ -80,6 +83,32 @@ python test_domain_gate.py
 Setelah lolos domain gate, `POST /ask` dapat mengirim pertanyaan dan konteks data toko ke model yang ditetapkan oleh `GEMINI_MODEL` lewat REST API. `systemInstruction` memuat waktu aktual WITA, jawaban baku resmi dari intent yang cocok di `data/intents.json` beserta status `perlu_konfirmasi`-nya, dan — bila body berisi `store_context` — ringkasan angka aktual (pelanggan terdaftar, omzet/transaksi/status bayar/metode bayar hari ini, 7 hari, bulan ini, layanan terlaris, order aktif, jumlah karyawan). Bila `perlu_konfirmasi: true`, jawaban Gemini tetap diberi catatan untuk memastikan ke petugas/kasir.
 
 Pertanyaan di luar topik ditolak sebelum API dipanggil. Gemini menerima angka agregat dari konteks backend. Daftar nama pelanggan hanya tersedia untuk jawaban lokal. Jika key kosong atau permintaan ke Gemini gagal, layanan memakai ringkasan lokal untuk analitik dan jawaban baku `data/intents.json` beserta catatan konfirmasi untuk pertanyaan layanan.
+
+### RAG dan prompt terstruktur
+
+Setelah pertanyaan lolos domain gate, `retrieval.py` mengubah pertanyaan menjadi embedding 32 dimensi memakai TF-IDF karakter dan latent semantic analysis (`TruncatedSVD`) yang dilatih dari `data/train.csv` serta jawaban resmi. Dokumen yang diindeks adalah jawaban bisnis efektif yang dimuat oleh `knowledge.py`, tanpa data transaksi atau pelanggan. FAISS `IndexFlatIP` menyimpan vektor yang dinormalisasi dan mencari maksimal tiga dokumen dengan skor cosine positif. Dokumen yang ditemukan masuk ke prompt Gemini dengan label intent dan catatan konfirmasi bila berlaku. Prompt juga memberikan contoh jawaban layanan dan penolakan luar topik dalam gaya bahasa toko. Jawaban baku kelas yang dipilih tetap menjadi rujukan utama.
+
+Indeks berisi 22 dokumen dan dibangun ulang ketika FastAPI dimulai. Model embedding lokal tidak memerlukan panggilan API tambahan. Pembelajaran embedding memakai data latih tanpa data uji. Pada 18 Desember, satu pengujian pertanyaan tarif sintetis "Berapa tarif cuci dan kering per mesin?" melalui FastAPI lokal dengan Gemini menghasilkan `in_domain: true`, intent `harga_layanan`, sumber `gemini`, dan jawaban memuat Rp20.000. [Referensi pencarian cosine FAISS](https://github.com/facebookresearch/faiss/wiki/MetricType-and-distances)
+
+## Model sentimen ulasan (tambahan)
+
+`data/sentiment.csv` berisi 76 ulasan sintetis yang disusun dengan bantuan AI khusus untuk simulasi laundry (60 latih dan 16 uji disisihkan, masing-masing seimbang). Model TF-IDF karakter (3–5 gram) dan Logistic Regression mengelompokkan ulasan menjadi `positif` atau `negatif`. Reproduksi dengan `python train_sentiment.py`.
+
+Kamus data:
+
+| Kolom | Isi |
+|---|---|
+| `split` | `train` atau `test`, bagian data yang ditentukan sebelum pelatihan |
+| `sentiment` | Label `positif` atau `negatif` |
+| `text` | Ulasan layanan laundry yang dibuat untuk simulasi |
+
+| Model | Macro-F1 uji sintetis | Akurasi | Contoh uji |
+|---|---:|---:|---:|
+| Logistic Regression sentimen | 0,7460 | 0,7500 | 16 |
+
+Ulasan sintetis belum merepresentasikan ragam bahasa pelanggan nyata dan jumlah data uji kecil. Keyakinan model adalah probabilitas klasifikasi, belum dikalibrasi pada data nyata. Data latihan tidak berisi ulasan pelanggan asli.
+
+`POST /predict-sentiment` menerima `{ "text": "Cucian bersih dan wangi." }` (maksimal 500 karakter) dan mengembalikan `sentiment` serta `confidence`. Owner dapat mencobanya di menu Laporan melalui backend. Inferensi berlangsung lokal tanpa mengirim ulasan ke Gemini. Backend menyimpan metadata keputusan di `ai_inferences`.
 
 ## Evaluasi model
 
@@ -111,6 +140,7 @@ Bukti pengujian deployment dicatat di [rencana dan hasil uji](../docs/TEST_PLAN.
 | Fitur generatif | [Google Gemini API](https://ai.google.dev/gemini-api/docs) |
 | REST API, server, dan validasi payload | [FastAPI](https://fastapi.tiangolo.com/), [Uvicorn](https://pypi.org/project/uvicorn/), [Pydantic](https://docs.pydantic.dev/latest/) |
 | Preprocessing, pelatihan, evaluasi, dan artefak model | [scikit-learn](https://scikit-learn.org/stable/), [Joblib](https://joblib.readthedocs.io/en/latest/) |
+| Vector database RAG | [FAISS](https://github.com/facebookresearch/faiss) |
 | Permintaan HTTP dan konfigurasi lokal | [HTTPX](https://www.python-httpx.org/), [python-dotenv](https://bbc2.github.io/python-dotenv/) |
 | Pengolahan CSV dan konversi spreadsheet sumber | [pandas](https://pandas.pydata.org/docs/), [openpyxl](https://openpyxl.readthedocs.io/en/stable/) |
 

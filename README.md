@@ -8,9 +8,9 @@ Empat layanan berjalan bersamaan: **backend** (`:3000`), **AI service** (`:8000`
 
 | Folder | Isi | Role |
 |---|---|---|
-| [`frontend/`](frontend/) | Web kasir & owner (Vite + Bootstrap 5) | FS |
+| [`frontend/`](frontend/) | Web kasir & owner (Vite + Bootstrap 5 + Axios) | FS |
 | [`backend/`](backend/) | REST API `/api/v1` (Express + Joi) | FS |
-| [`ai-service/`](ai-service/) | Domain gate + klasifikasi intent (FastAPI + scikit-learn), jawaban Gemini dengan data toko aktual | AI |
+| [`ai-service/`](ai-service/) | Klasifikasi intent, RAG FAISS, Gemini, dan model sentimen (FastAPI + scikit-learn) | AI |
 | [`data-science/`](data-science/) | Data sintetis, EDA, dashboard Streamlit, forecast | DS |
 | [`docs/`](docs/) | Kontrak API, rencana uji, panduan petugas, laporan analisis | Semua |
 
@@ -51,6 +51,7 @@ python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 python train_and_eval.py          # wajib sekali: membuat intent_model.joblib
+python train_sentiment.py          # membuat model sentimen tambahan
 Copy-Item .env.example .env      # isi GEMINI_API_KEY (opsional; tanpa key tetap jalan)
 uvicorn main:app --host 0.0.0.0 --port 8000
 ```
@@ -132,34 +133,37 @@ Tambahkan URL produksi frontend ke **Supabase → Authentication → URL Configu
 
 Untuk deploy versi kasir dengan jumlah sachet, terapkan [migrasi kuantitas bahan tambahan](supabase/migrations/005_order_addon_quantities.sql) di Supabase terlebih dahulu, lalu deploy backend dan frontend. Kolom baru menyimpan jumlah pada transaksi baru. Aplikasi membaca kembali nota lama dengan jumlah bahan tambahan sesuai perhitungan lama.
 
+Untuk riwayat inferensi, terapkan [migrasi 006](supabase/migrations/006_ai_inferences.sql) sebelum verifikasi versi ini di produksi. Backend menyimpan metadata keputusan intent dan sentimen. Kegagalan menyimpan metadata tidak menghentikan jawaban asisten. Untuk pemeriksaan dashboard, `STREAMLIT_URL` di backend mengikuti alamat Streamlit yang dipakai frontend. Default produksi adalah `https://widi-laundry-streamlit.onrender.com`, default lokal `http://127.0.0.1:8501`.
+
 ## Pengujian
 
 Jalankan dari root repo:
 
 ```powershell
-# Backend: 30 tes (termasuk rate limit, role, dan Swagger)
+# Backend: tes API, peran, Swagger, dan log inferensi
 cd backend; npm test
 
-# Frontend: utilitas + prioritas role (10 tes)
+# Frontend: utilitas, prioritas role, dan Axios
 cd ..\frontend; npm test
 
 # AI service: domain gate + kunci internal
 cd ..\ai-service; .\.venv\Scripts\python.exe test_domain_gate.py
 
-# Dashboard: smoke test + validasi CSV kurang kolom
+# Dashboard: smoke test, aturan kasir terbaru, dan validasi CSV kurang kolom
 cd ..\data-science; .\.venv\Scripts\python.exe test_app.py
 ```
 
-Hasil pengujian integrasi (16 Desember 2026):
+Hasil pengujian lokal (18 Desember 2026):
 
 | Suite | Hasil |
 |---|---|
-| Backend (`npm test`) | **30/30 lulus** |
-| Frontend (`npm test`, `npm run build`) | **10/10 lulus**, build berhasil |
-| AI service (`unittest`, 17 Desember 2026) | **16/16 lulus**, termasuk **12/12 pertanyaan luar topik ditolak** |
-| Data science (`test_app.py`) | **2/2 pemeriksaan lulus** |
-| Validasi data sintetis | **15/15 aturan LULUS** |
+| Backend (`npm test`) | **35/35 lulus**, termasuk penolakan 12 pertanyaan di luar topik saat AI offline |
+| Frontend (`npm test`, `npm run build`) | **16/16 lulus**, build berhasil |
+| AI service (`unittest`) | **19/19 lulus**, termasuk **12/12 pertanyaan luar topik ditolak** |
+| Data science (`test_app.py`) | **3/3 pemeriksaan lulus** |
+| Validasi data sintetis | **17/17 aturan LULUS**, 25/25 fakta sesuai jawaban AI |
 | AI macro-F1 uji sintetis | Logistic Regression **0,6302**, ComplementNB **0,6111** |
+| Model sentimen | Macro-F1 **0,7460** pada 16 ulasan uji sintetis |
 | Forecast MAE | Linear Regression (+ hari) **4,33**, LR tanpa hari **4,56**, baseline **4,10** order/hari |
 
 Rincian hasil dan interpretasi ada di [`docs/LAPORAN_ANALISIS.md`](docs/LAPORAN_ANALISIS.md). Rencana uji manual ada di [`docs/TEST_PLAN.md`](docs/TEST_PLAN.md).

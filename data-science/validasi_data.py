@@ -20,6 +20,11 @@ def cek_semua(df: pd.DataFrame) -> list:
     tipe_benar = df["layanan"].apply(
         lambda l: "jasa_petugas" if l in C.PAKET_JASA_PETUGAS else "self_service")
     total_benar = df["jumlah_mesin"] * df["harga_per_mesin"] + df["biaya_tambahan"]
+    sabun_qty = pd.to_numeric(df.get("sabun_qty", df["jumlah_mesin"].where(df["sabun"].eq(True), 0)), errors="coerce")
+    pelembut_qty = pd.to_numeric(df.get("pelembut_qty", df["jumlah_mesin"].where(df["pelembut"].eq(True), 0)), errors="coerce")
+    qty_salah = (sabun_qty.isna() | pelembut_qty.isna() | (sabun_qty < 0) | (pelembut_qty < 0) |
+                 (sabun_qty % 1 != 0) | (pelembut_qty % 1 != 0) |
+                 (sabun_qty.gt(0) != df["sabun"].eq(True)) | (pelembut_qty.gt(0) != df["pelembut"].eq(True)))
 
     # (nama aturan, deret True/False: True = baris MELANGGAR)
     return [
@@ -29,6 +34,8 @@ def cek_semua(df: pd.DataFrame) -> list:
         ("layanan ada di katalog", ~df["layanan"].isin(C.KATALOG)),
         ("harga sesuai katalog", df["harga_per_mesin"] != df["layanan"].map(C.KATALOG)),
         ("total = mesin x harga + tambahan", df["total"] != total_benar),
+        ("kuantitas sachet valid", qty_salah),
+        ("biaya tambahan = jumlah sachet x harga", df["biaya_tambahan"] != sabun_qty * C.HARGA_SABUN + pelembut_qty * C.HARGA_PELEMBUT),
         ("total > 0", df["total"] <= 0),
         ("tipe layanan sesuai paket", df["tipe_layanan"] != tipe_benar),
         ("metode bayar Tunai/QRIS", ~df["metode_bayar"].isin(C.METODE_BAYAR)),

@@ -157,5 +157,10 @@ export function createSupabaseStore(client = createSupabaseClient()) {
     return data.user;
   }
 
-  return { read, update, addStaff, deleteStaff, verifyToken, client };
+  async function recordInference(entry) {
+    const { error } = await client.from('ai_inferences').insert(entry).abortSignal(AbortSignal.timeout(2500));
+    if (error) throw error;
+  }
+
+  return { read, update, addStaff, deleteStaff, verifyToken, recordInference, client };
 }

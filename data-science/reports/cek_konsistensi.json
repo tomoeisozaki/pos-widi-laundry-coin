@@ -1,20 +1,23 @@
 # Cek Konsistensi Data Sintetis dan Jawaban Chatbot
 
-Tugas todo 37. Fakta di `data-science/config.py` (generator) dibandingkan dengan jawaban di `ai-service/data/intents.json` (asisten AI).
+Tugas todo 37. Fakta di `data-science/config.py` (generator) dibandingkan dengan jawaban efektif dari `ai-service/knowledge.py` (basis data yang dipakai asisten AI).
 
-Hasil: **21 dari 21 cocok**.
+Hasil: **25 dari 25 cocok**.
 
 | Fakta | Intent | Harus muncul | Hasil |
 |---|---|---|---|
-| HargaCuci | `harga_layanan` | Rp10.000 | COCOK |
-| HargaKering | `harga_layanan` | Rp10.000 | COCOK |
-| HargaCuci + Kering | `harga_layanan` | Rp20.000 | COCOK |
-| HargaCuci + Kering + Turunin | `harga_layanan` | Rp25.000 | COCOK |
-| HargaCuci + Kering + Lipat | `harga_layanan` | Rp30.000 | COCOK |
+| Harga Cuci | `harga_layanan` | Cuci Rp10.000 | COCOK |
+| Harga Kering | `harga_layanan` | Kering Rp10.000 | COCOK |
+| Harga Cuci + Kering | `harga_layanan` | Cuci + Kering Rp20.000 | COCOK |
+| Harga Cuci + Kering + Turunin | `harga_layanan` | Cuci + Kering + Turunin Rp25.000 | COCOK |
+| Harga Cuci + Kering + Lipat | `harga_layanan` | Cuci + Kering + Lipat Rp30.000 | COCOK |
+| Harga Cuci + Turunin | `harga_layanan` | Cuci + Turunin Rp15.000 | COCOK |
+| Harga Kering + Turunin | `harga_layanan` | Kering + Turunin Rp15.000 | COCOK |
 | Kapasitas per mesin | `kapasitas_mesin` | 8 kg | COCOK |
 | Rumus jumlah mesin | `perkiraan_tagihan` | berat/8 | COCOK |
 | Harga sabun | `bahan_tambahan` | Rp2.000 | COCOK |
 | Harga pelembut | `bahan_tambahan` | Rp2.000 | COCOK |
+| Satuan bahan tambahan | `bahan_tambahan` | per sachet | COCOK |
 | Jam operasional | `jam_operasional` | 07.00-21.00 | COCOK |
 | Nilai koin | `cara_pakai_mesin` | Rp10.000 | COCOK |
 | Jumlah mesin cuci | `ketersediaan_mesin` | 6 mesin cuci | COCOK |
@@ -25,5 +28,6 @@ Hasil: **21 dari 21 cocok**.
 | Status Diterima | `status_pesanan` | Diterima | COCOK |
 | Status Dicuci | `status_pesanan` | Dicuci | COCOK |
 | Status Dikeringkan | `status_pesanan` | Dikeringkan | COCOK |
-| Status Siap Diambil | `status_pesanan` | Siap Diambil | COCOK |
-| Status Sudah Diambil | `status_pesanan` | Sudah Diambil | COCOK |
+| Status Dilipat | `status_pesanan` | Dilipat | COCOK |
+| Status Siap diambil | `status_pesanan` | Siap diambil | COCOK |
+| Status Sudah diambil | `status_pesanan` | Sudah diambil | COCOK |

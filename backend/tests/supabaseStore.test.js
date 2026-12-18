@@ -113,3 +113,18 @@ test('supabase store skips writes when nothing changed', async () => {
   await store.update((db) => db);
   assert.equal(upserts.length, 0);
 });
+
+test('supabase store inserts inference metadata into its own table', async () => {
+  const entry = { task: 'intent', intent: 'harga_layanan', confidence: 0.8, source: 'gemini', ai_online: true, in_domain: true };
+  const calls = [];
+  const store = createSupabaseStore({
+    from(table) {
+      return { insert(payload) {
+        calls.push({ table, payload });
+        return { abortSignal: async () => ({ error: null }) };
+      } };
+    }
+  });
+  await store.recordInference(entry);
+  assert.deepEqual(calls, [{ table: 'ai_inferences', payload: entry }]);
+});

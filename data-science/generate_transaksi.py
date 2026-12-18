@@ -95,7 +95,11 @@ def buat_order():
             ada_cuci = "Cuci" in layanan
             sabun = bool(ada_cuci and rng.random() < C.PELUANG_BELI_SABUN)
             pelembut = bool(ada_cuci and rng.random() < C.PELUANG_BELI_PELEMBUT)
-            biaya_tambahan = mesin * (sabun * C.HARGA_SABUN + pelembut * C.HARGA_PELEMBUT)
+            # Untuk simulasi historis ini, pembelian diasumsikan satu sachet per mesin.
+            # Kuantitas direkam terpisah agar rumus biaya sesuai kasir terbaru.
+            sabun_qty = mesin if sabun else 0
+            pelembut_qty = mesin if pelembut else 0
+            biaya_tambahan = sabun_qty * C.HARGA_SABUN + pelembut_qty * C.HARGA_PELEMBUT
             total = mesin * C.KATALOG[layanan] + biaya_tambahan
 
             # 4) waktu siap dan diambil
@@ -124,6 +128,8 @@ def buat_order():
                 "jumlah_koin": mesin * C.KOIN_PER_MESIN[layanan],
                 "sabun": sabun,
                 "pelembut": pelembut,
+                "sabun_qty": sabun_qty,
+                "pelembut_qty": pelembut_qty,
                 "biaya_tambahan": int(biaya_tambahan),
                 "total": int(total),
                 "metode_bayar": pilih(C.PORSI_METODE_BAYAR),

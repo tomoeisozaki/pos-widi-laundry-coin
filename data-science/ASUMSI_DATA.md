@@ -6,13 +6,13 @@ Data transaksi dibuat oleh tim (SINTETIS), bukan data asli UMKM. Tabel ini dibua
 
 | Kode | Nilai | Sumber | Alasan |
 |---|---|---|---|
-| `KATALOG` | Cuci: 10000; Kering: 10000; Cuci + Kering: 20000; Cuci + Kering + Turunin: 25000; Cuci + Kering + Lipat: 30000 | Use Case | Daftar harga resmi pada bagian latar belakang |
+| `KATALOG` | Cuci: 10000; Kering: 10000; Cuci + Kering: 20000; Cuci + Kering + Turunin: 25000; Cuci + Kering + Lipat: 30000; Cuci + Turunin: 15000; Kering + Turunin: 15000 | Use Case + PR #18 | Lima tarif awal dan dua kombinasi Turunin yang disepakati tim. |
 | `KAPASITAS_MESIN_KG` | 8 | Use Case | Proses bisnis: timbang maksimal 8 kg per mesin |
-| `PAKET_JASA_PETUGAS` | Cuci + Kering + Turunin, Cuci + Kering + Lipat | Asumsi Tim | Turunin/Lipat dikerjakan oleh petugas: biaya jasa termasuk harga paket |
-| `KOIN_PER_MESIN` | Cuci: 1; Kering: 1; Cuci + Kering: 2; Cuci + Kering + Turunin: 2; Cuci + Kering + Lipat: 2 | Asumsi Tim | 1 koin = 1 siklus mesin (cuci atau kering) |
+| `PAKET_JASA_PETUGAS` | Cuci + Kering + Turunin, Cuci + Kering + Lipat, Cuci + Turunin, Kering + Turunin | Asumsi Tim | Turunin/Lipat dikerjakan oleh petugas: biaya jasa termasuk harga paket |
+| `KOIN_PER_MESIN` | Cuci: 1; Kering: 1; Cuci + Kering: 2; Cuci + Kering + Turunin: 2; Cuci + Kering + Lipat: 2; Cuci + Turunin: 1; Kering + Turunin: 1 | Asumsi Tim | 1 koin = 1 siklus mesin (cuci atau kering) |
 | `NILAI_KOIN` | 10000 | Asumsi Tim | Harga 1 siklus = Rp 10.000 sesuai katalog Cuci/Kering |
-| `HARGA_SABUN` | 2000 | Asumsi Tim | Intent bahan_tambahan |
-| `HARGA_PELEMBUT` | 2000 | Asumsi Tim | Intent bahan_tambahan |
+| `HARGA_SABUN` | 2000 | Asumsi Tim | Rp per sachet sesuai aturan kasir PR #18 |
+| `HARGA_PELEMBUT` | 2000 | Asumsi Tim | Rp per sachet sesuai aturan kasir PR #18 |
 | `JAM_BUKA` | 7 | Asumsi Tim | Intent jam_operasional |
 | `JAM_TUTUP` | 21 | Asumsi Tim | Intent jam_operasional |
 | `HARI_TUTUP` | 2026-03-19 | Asumsi Tim | Intent jam_operasional : tutup saat hari raya Nyepi |
@@ -20,7 +20,7 @@ Data transaksi dibuat oleh tim (SINTETIS), bukan data asli UMKM. Tabel ini dibua
 | `JUMLAH_MESIN_CUCI` | 6 | Asumsi Tim | Intent ketersediaan_mesin |
 | `JUMLAH_MESIN_PENGERING` | 6 | Asumsi Tim | Intent ketersediaan_mesin |
 | `BATAS_SIMPAN_HARI` | 7 | Asumsi Tim | Intent batas_penyimpanan |
-| `STATUS_URUT` | Diterima, Dicuci, Dikeringkan, Siap Diambil, Sudah Diambil | Project Plan | Alur status cucian di Project Plan |
+| `STATUS_URUT` | Diterima, Dicuci, Dikeringkan, Dilipat, Siap diambil, Sudah diambil | Project Plan | Alur status cucian di Project Plan |
 
 ## Asumsi generator
 
@@ -39,7 +39,7 @@ Data transaksi dibuat oleh tim (SINTETIS), bukan data asli UMKM. Tabel ini dibua
 | `BERAT_MIN` | 1 | Asumsi Tim | Batas bawah wajar satu order |
 | `BERAT_MAX` | 20 | Asumsi Tim | Batas atas wajar satu order (3 mesin) |
 | `PELUANG_PELANGGAN_LAMA` | Keluarga pasien: 0.25; Ibu rumah tangga: 0.65; Anak kos: 0.7 | Asumsi Tim | Keluarga pasien hanya singgah selama rawat inap |
-| `PORSI_LAYANAN` | Cuci + Kering: 0.45; Cuci + Kering + Lipat: 0.2; Cuci + Kering + Turunin: 0.15; Cuci: 0.1; Kering: 0.1 | Asumsi Tim | Paket gabungan paling praktis |
+| `PORSI_LAYANAN` | Cuci + Kering: 0.45; Cuci + Kering + Lipat: 0.2; Cuci + Kering + Turunin: 0.15; Cuci: 0.1; Kering: 0.1 | Asumsi Tim | Lima paket simulasi historis sebelum perluasan katalog pada PR #18 |
 | `PELUANG_BELI_SABUN` | 0.4 | Asumsi Tim | Sebagian pelanggan membawa sabun sendiri |
 | `PELUANG_BELI_PELEMBUT` | 0.3 | Asumsi Tim | Pelembut lebih jarang dibeli dari sabun |
 | `PORSI_METODE_BAYAR` | Tunai: 0.6; QRIS: 0.4 | Asumsi Tim | Tunai masih dominan di usaha kecil |

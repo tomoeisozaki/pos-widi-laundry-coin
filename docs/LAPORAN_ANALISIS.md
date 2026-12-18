@@ -13,7 +13,7 @@
 | Pendapatan | **Rp64.161.000** (rata-rata Rp25.767/order) |
 | Pemakaian mesin | 2.922 mesin, 5.258 koin |
 | Berat cucian | 14.775,8 kg (rata-rata 5,93 kg/order) |
-| Validasi data | **15/15 aturan bisnis LULUS** |
+| Validasi data (18 Desember 2026) | **17/17 aturan bisnis LULUS** dan **25/25 fakta sesuai jawaban efektif AI** |
 | Model intent terpilih | Logistic Regression, **macro-F1 uji sintetis 0,6302** (ComplementNB 0,6111) |
 | Domain gate | **12/12 pertanyaan luar topik pada set review ditolak** |
 | Forecast order | MAE Linear Regression (+ hari) **4,33**, LR tanpa hari **4,56**, baseline rata-rata 7 hari **4,10** order/hari (fitur hari menurunkan MAE **0,23**) |
@@ -24,7 +24,7 @@ Kesimpulan singkat: data sintetis konsisten dan siap dipakai untuk demonstrasi. 
 
 Data dibuat oleh `data-science/generate_transaksi.py` dengan seed **2026** agar dapat direproduksi. Asumsi bisnis (tarif, kapasitas 8 kg/mesin, jam buka 07.00–21.00, probabilitas metode bayar, dan sebagainya) didokumentasikan di `data-science/ASUMSI_DATA.md` dan `data-science/METODE_DATA_SINTETIS.md`.
 
-`validasi_data.py` memeriksa 15 aturan, semuanya **LULUS**:
+`validasi_data.py` memeriksa 17 aturan, semuanya **LULUS**:
 
 - nomor order unik;
 - berat 1–20 kg dan terisi;
@@ -32,6 +32,8 @@ Data dibuat oleh `data-science/generate_transaksi.py` dengan seed **2026** agar 
 - layanan ada di katalog;
 - harga sesuai katalog;
 - total = mesin × harga + tambahan;
+- kuantitas sachet berupa bilangan bulat nonnegatif;
+- biaya tambahan sesuai kuantitas masing-masing bahan;
 - total > 0;
 - tipe layanan sesuai paket;
 - metode bayar hanya Tunai/QRIS;
@@ -42,6 +44,8 @@ Data dibuat oleh `data-science/generate_transaksi.py` dengan seed **2026** agar 
 - pengambilan dalam batas simpan.
 
 Tidak ada hari bolong: 120 tanggal unik dari 30 Juli sampai 26 November 2026.
+
+Pada 18 Desember, dataset diregenerasi dengan dua kolom kuantitas dan aturan biaya terbaru. Semua 23 kolom historis, jumlah order, pendapatan, serta data harian dibandingkan dengan versi Git sebelumnya dan tetap identik. Distribusi layanan masih menggambarkan simulasi periode sebelum perubahan kasir, sementara validator menerima dua kombinasi Turunin baru.
 
 ## 2. Profil transaksi
 
@@ -120,6 +124,8 @@ Logistic Regression dipilih berdasarkan cross-validation pada bagian latih. Arte
 
 Pada pengujian ulang 17 Desember 2026, `test_domain_gate.py` lulus 16 tes. Seluruh 12 pertanyaan di `ai-service/data/luar_topik_uji.csv` ditolak pada pengujian domain gate. Set itu disimpan terpisah dari data pelatihan. Karena 204 dari 213 contoh test intent berasal dari draf AI, skor di atas mengukur performa pada data sintetis dan dapat berbeda saat asisten dipakai petugas.
 
+Pada 18 Desember, penutupan checklist menambahkan RAG dengan embedding lokal dan FAISS, serta model klasifikasi sentimen terpisah. Suite AI lulus 19 tes, dan backend juga menolak 12/12 contoh luar topik ketika AI offline. Model sentimen mendapat macro-F1 0,7460 pada 16 ulasan sintetis yang disisihkan dari 60 ulasan latih. Metrik utama klasifikasi intent tetap 0,6302. Rincian eksperimen dan keterbatasannya ada di [README AI](../ai-service/README.md).
+
 ## 4. Evaluasi forecast jumlah order 7 hari
 
 Jumlah order harian dihitung dari 120 hari data transaksi sintetis. Evaluasi dimulai setelah 90 hari latih, berjalan per blok 7 hari, dan hanya memakai data sebelum blok yang diprediksi. Untuk mengukur pengaruh fitur hari dalam seminggu pada split waktu yang sama, Linear Regression diuji dalam dua varian (dengan dan tanpa fitur hari) dan dibandingkan dengan baseline rata-rata order 7 hari terakhir. Dashboard menggunakan fungsi evaluasi yang sama.
@@ -147,7 +153,7 @@ python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 
-python validasi_data.py          # 15 aturan harus LULUS
+python validasi_data.py          # 17 aturan harus LULUS
 python cek_konsistensi.py
 python forecast/forecast_order.py
 streamlit run app.py             # dashboard + MAE + forecast

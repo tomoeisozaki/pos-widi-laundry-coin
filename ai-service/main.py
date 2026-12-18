@@ -6,7 +6,6 @@ Jawaban Gemini opsional: isi GEMINI_API_KEY di ai-service/.env.
 """
 
 import hmac
-import json
 import logging
 import os
 import re
@@ -16,10 +15,14 @@ from pathlib import Path
 import httpx
 import joblib
 from dotenv import load_dotenv
-from fastapi import FastAPI, Request
+from fastapi import Depends, FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel
+from fastapi.security import APIKeyHeader
+from pydantic import BaseModel, StringConstraints
+from typing import Annotated
+from knowledge import load_knowledge
+from retrieval import LaundryRetrieval
 
 BASE_DIR = Path(__file__).resolve().parent
 load_dotenv(BASE_DIR / ".env")
@@ -29,9 +32,10 @@ GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash").strip() or "gemini-
 GEMINI_TIMEOUT_SECONDS = 6.0
 
 # Layanan ini hanya dipanggil backend. Bila INTERNAL_AI_KEY diset, semua rute
-# selain /health wajib membawa header X-Internal-Key yang sama.
+# inferensi wajib membawa header X-Internal-Key yang sama. Swagger dan skema bisa dibuka untuk pengujian.
 INTERNAL_AI_KEY = os.getenv("INTERNAL_AI_KEY", "").strip()
-PUBLIC_PATHS = {"/health"}
+PUBLIC_PATHS = {"/health", "/docs", "/openapi.json"}
+internal_key_header = APIKeyHeader(name="X-Internal-Key", auto_error=False)
 
 # CORS tidak boleh "*": tidak ada halaman publik yang memanggil service ini.
 AI_ALLOWED_ORIGINS = [
@@ -74,24 +78,10 @@ async def require_internal_key(request: Request, call_next):
 
 artifact = joblib.load(BASE_DIR / "intent_model.joblib")
 MODEL = artifact["model"]
+sentiment_artifact = joblib.load(BASE_DIR / "sentiment_model.joblib")
 
-with open(BASE_DIR / "data" / "intents.json", "r", encoding="utf-8") as f:
-    INTENTS_DATA = json.load(f)
-INTENTS = INTENTS_DATA["intents"]
-
-with open(BASE_DIR / "dataset_intent.json", "r", encoding="utf-8") as f:
-    _DATASET_KB = json.load(f)["knowledge_base"]
-
-# Aturan transaksi terkini berlaku juga saat Gemini menyusun jawaban baku.
-INTENTS["harga_layanan"]["jawaban"] = _DATASET_KB["tarif"]
-INTENTS["jenis_layanan"]["jawaban"] = _DATASET_KB["jenis_layanan"]
-INTENTS["bahan_tambahan"]["jawaban"] = _DATASET_KB["bahan_tambahan"]
-
-KNOWLEDGE_BASE = {name: item["jawaban"] for name, item in INTENTS.items()}
-KNOWLEDGE_BASE.update({
-    "lacak_nota": _DATASET_KB["lacak_nota"],
-    "sop_kasir": _DATASET_KB["sop_kasir"],
-})
+INTENTS, KNOWLEDGE_BASE = load_knowledge(BASE_DIR)
+RETRIEVAL = LaundryRetrieval(INTENTS, KNOWLEDGE_BASE, BASE_DIR / "data/train.csv")
 
 KONFIRMASI_NOTE = (
     "Catatan: Informasi ini masih berupa asumsi tim dan belum dikonfirmasi resmi. "
@@ -157,7 +147,6 @@ STORE_CONTEXT = "\n".join(
         "Nama toko: Widi Laundry Coin Gatsu.",
         "Alamat: Jl. Gatot Subroto, Denpasar (depan RS Puri Bunda).",
     ]
-    + [f"{intent}: {text}" for intent, text in KNOWLEDGE_BASE.items()]
 )
 
 SYSTEM_INSTRUCTION = (
@@ -170,6 +159,9 @@ SYSTEM_INSTRUCTION = (
     "status pembayaran, metode bayar, layanan terlaris, order aktif, dan ringkasan laporan keuangan/operasional. "
     "Gunakan HANYA data toko dan data aktual di bawah ini; jangan mengarang harga, jam, atau angka. "
     "Jika pertanyaan di luar topik laundry atau tidak terjawab oleh data, arahkan pengguna untuk bertanya ke kasir.\n\n"
+    "Contoh gaya jawaban:\n"
+    "Tanya: 8 kg muat? Jawab: Satu mesin menampung maksimal 8 kg cucian.\n"
+    "Tanya: rekomendasi saham hari ini? Jawab: Maaf, saya hanya membantu info layanan Widi Laundry Coin Gatsu.\n\n"
     "DATA TOKO:\n" + STORE_CONTEXT
 )
 
@@ -198,6 +190,10 @@ UNKNOWN_INTENT_ANSWER = (
 class AskRequest(BaseModel):
     question: str
     store_context: dict | None = None
+
+
+class SentimentRequest(BaseModel):
+    text: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)]
 
 
 def rupiah(value) -> str:
@@ -292,7 +288,7 @@ def with_confirmation_note(answer: str) -> str:
     return f"{answer.rstrip()}\n\n{KONFIRMASI_NOTE}"
 
 
-def build_instruction(store_context: dict | None, match: dict | None = None) -> str:
+def build_instruction(store_context: dict | None, match: dict | None = None, question: str = "") -> str:
     base_instruction = (
         SYSTEM_INSTRUCTION
         + "\n\n"
@@ -301,6 +297,11 @@ def build_instruction(store_context: dict | None, match: dict | None = None) -> 
         "serta untuk menentukan apakah toko sedang buka (jam operasional 07.00-21.00 WITA setiap hari)."
     )
     matched_intent = (match or {}).get("intent")
+    if question:
+        documents = RETRIEVAL.search(question)
+        if documents:
+            base_instruction += ("\n\nREFERENSI TOKO HASIL RETRIEVAL FAISS:\n" + "\n".join(documents)
+                                 + "\nSampaikan catatan konfirmasi jika menggunakan referensi yang memerlukannya.")
     if matched_intent in INTENTS:
         item = INTENTS[matched_intent]
         perlu = bool(item.get("perlu_konfirmasi"))
@@ -316,6 +317,8 @@ def build_instruction(store_context: dict | None, match: dict | None = None) -> 
                 " Karena perlu_konfirmasi true, akhiri jawaban dengan catatan bahwa informasi ini masih "
                 "asumsi tim dan pengguna perlu memastikan kembali ke petugas/kasir."
             )
+    elif matched_intent in KNOWLEDGE_BASE:
+        base_instruction += f"\n\nJawaban baku untuk layanan ini: {KNOWLEDGE_BASE[matched_intent]}"
     if not store_context:
         return base_instruction
     return (
@@ -455,7 +458,7 @@ def ask_gemini(
 
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent"
     payload = {
-        "systemInstruction": {"parts": [{"text": build_instruction(store_context, match)}]},
+        "systemInstruction": {"parts": [{"text": build_instruction(store_context, match, question)}]},
         "contents": [{"role": "user", "parts": [{"text": question}]}],
         "generationConfig": {"temperature": 0.4, "maxOutputTokens": 600},
     }
@@ -463,7 +466,7 @@ def ask_gemini(
     try:
         response = httpx.post(
             url,
-            params={"key": GEMINI_API_KEY},
+            headers={"x-goog-api-key": GEMINI_API_KEY},
             json=payload,
             timeout=GEMINI_TIMEOUT_SECONDS,
         )
@@ -475,7 +478,7 @@ def ask_gemini(
         text = "".join(part.get("text", "") for part in parts).strip()
         return text or None
     except Exception as exc:  # offline, limit kuota, key salah, respons aneh
-        logger.warning("Gemini gagal, memakai jawaban TF-IDF: %s", exc)
+        logger.warning("Gemini gagal (%s), memakai jawaban TF-IDF", type(exc).__name__)
         return None
 
 
@@ -487,10 +490,20 @@ def health():
         "eval_macro_f1": round(artifact["macro_f1"], 4),
         "gemini_configured": bool(GEMINI_API_KEY),
         "gemini_model": GEMINI_MODEL,
+        "rag_documents": RETRIEVAL.index.ntotal,
+        "sentiment_macro_f1": round(sentiment_artifact["macro_f1"], 4),
     }
 
 
-@app.post("/ask")
+@app.post("/predict-sentiment", dependencies=[Depends(internal_key_header)])
+def predict_sentiment(req: SentimentRequest):
+    model = sentiment_artifact["model"]
+    probabilities = model.predict_proba([req.text])[0]
+    index = probabilities.argmax()
+    return {"sentiment": str(model.classes_[index]), "confidence": round(float(probabilities[index]), 3)}
+
+
+@app.post("/ask", dependencies=[Depends(internal_key_header)])
 def ask_assistant(req: AskRequest):
     result = classify(req.question, req.store_context)
     if not result["in_domain"]:

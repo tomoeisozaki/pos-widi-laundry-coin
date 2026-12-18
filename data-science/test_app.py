@@ -11,6 +11,7 @@ import pandas as pd
 from streamlit.testing.v1 import AppTest
 
 from forecast.forecast_order import evaluasi, order_harian
+from validasi_data import cek_semua
 
 BASE_DIR = Path(__file__).resolve().parent
 APP_PATH = BASE_DIR / "app.py"
@@ -18,6 +19,14 @@ CSV_PATH = BASE_DIR / "data" / "transaksi_sintetis.csv"
 
 
 def main():
+    # Skenario katalog terbaru: kuantitas sachet berbeda dari jumlah mesin.
+    example = pd.read_csv(CSV_PATH, nrows=1).assign(
+        layanan="Kering + Turunin", tipe_layanan="jasa_petugas", berat_kg=8.1, jumlah_mesin=2,
+        harga_per_mesin=15000, jumlah_koin=2, sabun=True, pelembut=True,
+        sabun_qty=3, pelembut_qty=1, biaya_tambahan=8000, total=38000,
+    )
+    assert not any(salah.any() for _, salah in cek_semua(example))
+    print("OK: aturan katalog dan biaya sachet terbaru valid.")
     app = AppTest.from_file(str(APP_PATH), default_timeout=120)
     app.run()
     assert not app.exception, app.exception
