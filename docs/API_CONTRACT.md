@@ -2,7 +2,7 @@
 
 > Disepakati Minggu 1. Base URL: `/api/v1`. Setiap perubahan endpoint diupdate di sini dalam PR yang sama.
 >
-> **Autentikasi:** semua rute selain `/health` dan `/invoices/:token` memerlukan header `Authorization: Bearer <access_token Supabase>` saat backend berjalan dalam mode Supabase. Login dilakukan di frontend lewat Supabase Auth (tidak ada endpoint login di backend).
+> **Autentikasi:** semua rute selain `/health`, `/invoices/:token`, dan `POST /invoices/:token/review` memerlukan header `Authorization: Bearer <access_token Supabase>` saat backend berjalan dalam mode Supabase. Login dilakukan di frontend lewat Supabase Auth (tidak ada endpoint login di backend).
 >
 > **Swagger UI:** `GET /api-docs` (publik) menyajikan seluruh endpoint di bawah, dengan tombol **Authorize** untuk Bearer token dan contoh payload. Sumber spesifikasi OpenAPI 3.0: [`backend/src/docs/openapi.js`](../backend/src/docs/openapi.js) — update file itu setiap kali kontrak berubah.
 
@@ -19,7 +19,10 @@
 | GET | `/orders/:id` | Detail order + riwayat status | implemented |
 | PATCH | `/orders/:id/status` | Ubah status (`Diterima` -> `Dicuci` -> `Dikeringkan` -> `Dilipat` -> `Siap diambil` -> `Sudah diambil`) | implemented |
 | POST | `/orders/:id/payment` | Konfirmasi pembayaran + metode (`Tunai` / `QRIS`) | implemented |
-| GET | `/invoices/:token` | Invoice publik tanpa nomor kontak | implemented |
+| GET | `/invoices/:token` | Invoice publik tanpa nomor kontak (+ ulasan pelanggan & balasan owner bila ada) | implemented |
+| POST | `/invoices/:token/review` | Kirim ulasan pelanggan dari halaman invoice publik (`{ "review": "..." }`); otomatis klasifikasi sentimen bila AI aktif; duplikat -> `409` | implemented |
+| GET | `/reviews` | Rangkuman sentimen (`positif`, `negatif`, `belum_dibalas`) & daftar ulasan pelanggan untuk Owner | implemented |
+| POST | `/reviews/:id/reply` | Simpan/ubah balasan Owner terhadap ulasan pelanggan (`{ "reply": "..." }`) | implemented |
 | GET | `/reports?from=&to=` | Ringkasan order & pendapatan | implemented |
 | GET | `/reports/export?from=&to=` | Ekspor CSV | implemented |
 | GET | `/settings` | Ambil konfigurasi tarif, profil toko, dan daftar karyawan (dari tabel `staff` saat Supabase aktif) | implemented |
