@@ -58,7 +58,10 @@ uvicorn main:app --host 0.0.0.0 --port 8000
 
 Cek: `http://localhost:8000/health` (menampilkan `gemini_configured`) dan dokumentasi interaktif `http://localhost:8000/docs`.
 
-Jika `intent_model.joblib` belum ada, server gagal memuat model. Jalankan `python train_and_eval.py` lebih dulu.
+Jika `intent_model.joblib` belum ada, server gagal memuat model. Jalankan `python train_and_eval.py` lebih dulu, atau unduh model siap pakai (pastikan disimpan di `ai-service/`):
+
+- **Intent model (`intent_model.joblib`):** https://drive.google.com/file/d/1oHt3raoHeBkvXMp8eTGjVUg3PFJXsbYe/view?usp=drive_link
+- **Sentiment model (`sentiment_model.joblib`):** https://drive.google.com/file/d/1nCHSShXBLVMBYzWuM6lM6ZvGBEnpj49P/view?usp=drive_link
 
 Owner bisa meminta analitik lewat asisten, termasuk jumlah pelanggan, omzet, layanan terlaris, dan order aktif. Backend mengirim ringkasan `store_context` dari akun dengan `app_metadata.role=owner` saat memakai Supabase. Kasir bisa bertanya tentang layanan dari ikon robot yang sama.
 
