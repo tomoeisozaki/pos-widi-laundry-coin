@@ -170,6 +170,7 @@ Rincian hasil dan interpretasi ada di [`docs/LAPORAN_ANALISIS.md`](docs/LAPORAN_
 
 ## Dokumentasi
 
+- [`docs/GUIDELINE.md`](docs/GUIDELINE.md) — guideline bergambar: dari membuka aplikasi sampai order, nota, status, laporan, dan pengaturan
 - [`docs/PANDUAN_PETUGAS.md`](docs/PANDUAN_PETUGAS.md) — panduan langkah demi langkah kasir & owner
 - [`docs/LAPORAN_ANALISIS.md`](docs/LAPORAN_ANALISIS.md) — analisis data sintetis, evaluasi intent, dan forecast
 - [`docs/API_CONTRACT.md`](docs/API_CONTRACT.md) — kontrak endpoint `/api/v1`
