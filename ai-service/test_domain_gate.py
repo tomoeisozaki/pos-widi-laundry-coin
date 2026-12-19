@@ -6,7 +6,7 @@ Jalankan: python test_domain_gate.py
 import csv
 import unittest
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import ANY, patch
 
 BASE_DIR = Path(__file__).resolve().parent
 HAS_MODEL = (BASE_DIR / "intent_model.joblib").exists()
@@ -150,28 +150,40 @@ class DomainGateTest(unittest.TestCase):
         self.assertTrue(result["in_domain"])
         self.assertIn(result["intent"], KNOWLEDGE_BASE)
 
-    def test_acknowledgments_reply_locally_in_laundry_context(self):
+    def test_greetings_and_acknowledgments_use_gemini_with_local_fallback(self):
         from fastapi.testclient import TestClient
 
         with TestClient(ai_main.app) as client, patch.object(ai_main, "ask_gemini") as gemini:
-            for question in ("oke", "Mantap!", "terima kasih."):
+            for question in ("Halo", "oke", "Mantap!", "terima kasih.", "oke terima kasih", "Baik, makasih ya!"):
                 with self.subTest(question=question):
-                    response = client.post(
-                        "/ask",
-                        json={"question": question},
-                        headers={"X-Internal-Key": ai_main.INTERNAL_AI_KEY},
-                    )
-                    self.assertEqual(response.status_code, 200)
-                    result = response.json()
-                    self.assertEqual(result["intent"], "tanggapan")
-                    self.assertEqual(result["source"], "lokal")
-                    self.assertIn("Widi Laundry Coin Gatsu", result["answer"])
-            gemini.assert_not_called()
+                    match = classify(question)
+                    self.assertEqual(match["intent"], "sapaan" if question == "Halo" else "tanggapan")
+                    for answer, source in (("Senang bisa membantu di Widi Laundry!", "gemini"), (None, "lokal")):
+                        gemini.return_value = answer
+                        response = client.post(
+                            "/ask",
+                            json={"question": question, "store_context": SAMPLE_CONTEXT},
+                            headers={"X-Internal-Key": ai_main.INTERNAL_AI_KEY},
+                        )
+                        self.assertEqual(response.status_code, 200)
+                        result = response.json()
+                        self.assertEqual(result["intent"], match["intent"])
+                        self.assertEqual(result["source"], source)
+                        self.assertEqual(result["answer"], answer or match["answer"])
+                        gemini.assert_called_with(question, SAMPLE_CONTEXT, ANY)
+                    prompt = build_instruction(SAMPLE_CONTEXT, match, question)
+                    self.assertIn("Widi Laundry Coin Gatsu", prompt)
+                    self.assertNotIn("Rp150.000", prompt)
 
     def test_acknowledgment_prefix_does_not_bypass_domain_gate(self):
-        for question in ("oke, siapa presiden Indonesia pertama?", "mantap, prediksi harga saham besok"):
-            with self.subTest(question=question):
-                self.assertEqual(classify(question)["intent"], "out_of_domain")
+        from fastapi.testclient import TestClient
+
+        with TestClient(ai_main.app) as client, patch.object(ai_main, "ask_gemini") as gemini:
+            for question in ("oke, siapa presiden Indonesia pertama?", "mantap, prediksi harga saham besok", "oke terima kasih, siapa presiden Amerika?"):
+                with self.subTest(question=question):
+                    result = client.post("/ask", json={"question": question}, headers={"X-Internal-Key": ai_main.INTERNAL_AI_KEY}).json()
+                    self.assertEqual(result["intent"], "out_of_domain")
+            gemini.assert_not_called()
         self.assertEqual(classify("oke, berapa tarif cuci per mesin?")["intent"], "harga_layanan")
 
     def test_analytics_uses_store_context_numbers(self):
@@ -285,11 +297,12 @@ class DomainGateTest(unittest.TestCase):
             client = TestClient(ai_main.app)
             self.assertEqual(client.post("/ask", json={"question": "halo"}).status_code, 401)
             self.assertEqual(client.get("/health").status_code, 200)
-            allowed = client.post(
-                "/ask",
-                json={"question": "halo"},
-                headers={"X-Internal-Key": "kunci-rahasia"},
-            )
+            with patch.object(ai_main, "ask_gemini", return_value=None):
+                allowed = client.post(
+                    "/ask",
+                    json={"question": "halo"},
+                    headers={"X-Internal-Key": "kunci-rahasia"},
+                )
             self.assertEqual(allowed.status_code, 200)
         finally:
             ai_main.INTERNAL_AI_KEY = original

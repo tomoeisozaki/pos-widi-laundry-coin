@@ -19,6 +19,9 @@ function withoutOwnerPin(settings = {}) {
 const asyncHandler = (fn) => (req, res, next) =>
   Promise.resolve(fn(req, res, next)).catch(next);
 
+const acknowledgment = String.raw`(?:ok|oke|baik|mantap|sip|siap|makasih|terima\s*kasih|thanks|thank you)`;
+const shortReplyPattern = new RegExp(String.raw`^(?:hai|halo|${acknowledgment}(?:[\s,!.?]+${acknowledgment})*(?:\s+(?:ya|kak|min))?)[\s?!.,]*$`);
+
 function validate(schema, payload) {
   const { error, value } = schema.validate(payload, { abortEarly: true, stripUnknown: true });
   if (error) return { error: error.details[0].message };
@@ -1260,7 +1263,7 @@ export function createApiRouter(store) {
       const period = (label, s) =>
         `${label} ${s.orders} transaksi, omzet Rp${s.revenue.toLocaleString('id-ID')} (${s.paid_orders} lunas, ${s.unpaid_orders} belum bayar)`;
       reply = `Rekap ${settings.store.name}: ${period('hari ini', storeContext.revenue.today)}; ${period('7 hari terakhir', storeContext.revenue.last_7_days)}; ${period('bulan ini', storeContext.revenue.this_month)}. Pelanggan terdaftar ${storeContext.customers.total}, order aktif ${storeContext.operations.active_orders}, karyawan ${storeContext.operations.staff_count}.`;
-    } else if (/^(?:hai|halo|ok|oke|mantap|sip|siap|makasih|terima kasih)[\s?!.,]*$/.test(text)) {
+    } else if (shortReplyPattern.test(text)) {
       intent = 'tanggapan';
       reply = 'Siap! Ada lagi yang bisa saya bantu seputar layanan Widi Laundry Coin Gatsu?';
     } else if (/\b(tarif|harga|biaya|koin)\b/.test(text) && /\b(cuci|kering|widi|mesin|sabun|pelembut|turunin|lipat)\b/.test(text)) {

@@ -67,7 +67,7 @@ Pertanyaan di luar topik mengembalikan `in_domain: false`, `intent: "out_of_doma
 
 ## Domain gate
 
-1. **Sapaan dan tanggapan singkat.** Pesan seperti “halo”, “oke”, “mantap”, dan “terima kasih” mendapat balasan lokal seputar Widi Laundry Coin Gatsu. Pesan yang juga berisi pertanyaan tetap diperiksa oleh domain gate.
+1. **Sapaan dan tanggapan singkat.** Pesan seperti “halo”, “oke”, “mantap”, “terima kasih”, dan “oke terima kasih” mendapat balasan Gemini seputar Widi Laundry Coin Gatsu jika tersedia, dengan balasan lokal sebagai cadangan. Pesan yang juga berisi pertanyaan tetap diperiksa oleh domain gate.
 2. **Analitik** — pertanyaan tentang metrik toko memakai ringkasan `store_context`. Frasa waktu seperti “hari ini” perlu disertai topik analitik.
 3. **Konteks layanan** — pertanyaan tarif, lokasi, dan durasi perlu merujuk pada layanan. Pertanyaan langsung tentang jam, hari, atau tanggal dijawab memakai waktu WITA.
 4. **Model intent** — prediksi `luar_layanan` ditolak dan dikirim sebagai `out_of_domain` melalui API. Pertanyaan layanan umumnya memerlukan keyakinan minimal `0.28`. Pertanyaan eksplisit tentang metode pembayaran tetap bisa dijawab jika model mengenali intent tersebut.
@@ -82,7 +82,7 @@ python test_domain_gate.py
 
 Setelah lolos domain gate, `POST /ask` dapat mengirim pertanyaan dan konteks data toko ke model yang ditetapkan oleh `GEMINI_MODEL` lewat REST API. `systemInstruction` memuat waktu aktual WITA, jawaban baku resmi dari intent yang cocok di `data/intents.json` beserta status `perlu_konfirmasi`-nya, dan — bila body berisi `store_context` — ringkasan angka aktual (pelanggan terdaftar, omzet/transaksi/status bayar/metode bayar hari ini, 7 hari, bulan ini, layanan terlaris, order aktif, jumlah karyawan). Bila `perlu_konfirmasi: true`, jawaban Gemini tetap diberi catatan untuk memastikan ke petugas/kasir.
 
-Pertanyaan di luar topik ditolak sebelum API dipanggil. Gemini menerima angka agregat dari konteks backend. Daftar nama pelanggan hanya tersedia untuk jawaban lokal. Jika key kosong atau permintaan ke Gemini gagal, layanan memakai ringkasan lokal untuk analitik dan jawaban baku `data/intents.json` beserta catatan konfirmasi untuk pertanyaan layanan.
+Pertanyaan di luar topik ditolak sebelum API dipanggil. Gemini menerima angka agregat dari konteks backend untuk pertanyaan layanan dan analitik. Untuk sapaan dan tanggapan singkat, prompt Gemini hanya memuat instruksi membalas dalam konteks Widi Laundry, tanpa ringkasan data toko. Daftar nama pelanggan hanya tersedia untuk jawaban lokal. Jika key kosong atau permintaan ke Gemini gagal, layanan memakai jawaban lokal yang sesuai dengan intent dan catatan konfirmasi bila diperlukan.
 
 ### RAG dan prompt terstruktur
 
