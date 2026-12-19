@@ -432,6 +432,23 @@ describe('Widi Laundry POS API (T01-T08)', () => {
     });
   });
 
+  it('offline assistant accepts combined acknowledgments without allowing unrelated questions', async () => {
+    await withNoAiService(async () => {
+      for (const [message, intent] of [
+        ['oke terima kasih', 'tanggapan'],
+        ['Baik, makasih ya!', 'tanggapan'],
+        ['oke terima kasih, siapa presiden Amerika?', 'out_of_domain']
+      ]) {
+        const response = await fetch(`${baseUrl}/assistant`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message })
+        });
+        const { data } = await response.json();
+        assert.equal(data.intent, intent, message);
+        assert.equal(data.source, 'fallback');
+      }
+    });
+  });
+
   it('T08b: forwards questions to AI service /ask and maps its answer to reply', async () => {
     let received = null;
     let receivedKey = null;

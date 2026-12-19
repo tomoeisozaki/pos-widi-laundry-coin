@@ -134,7 +134,7 @@ Klik **ikon robot di kanan bawah** untuk membuka Asisten Widi Laundry. Akses per
 - Klik salah satu pertanyaan cepat: tarif, jam buka, kapasitas mesin, atau metode pembayaran.
 - Atau ketik pertanyaan sendiri, misalnya “Kalau cucian 9 kg kena berapa mesin?”.
 - Asisten hanya menjawab topik laundry (tarif, jam operasional, kapasitas, estimasi waktu, lokasi, metode bayar). Pertanyaan di luar topik akan ditolak dengan sopan.
-- Label **Gemini** menandakan jawaban generatif. **Basis pengetahuan lokal** menandakan jawaban dari AI service, misalnya untuk pesan singkat, penolakan di luar topik, atau saat jawaban Gemini tidak tersedia. **Fallback lokal** menandakan backend kasir menjawab karena tidak mendapat jawaban dari AI service. Kasir tetap bisa membuat order.
+- Label **Gemini** menandakan jawaban generatif, termasuk untuk sapaan dan ucapan terima kasih. **Basis pengetahuan lokal** menandakan jawaban dari AI service saat menolak pertanyaan di luar topik atau ketika jawaban Gemini tidak tersedia. **Fallback lokal** menandakan backend kasir menjawab karena tidak mendapat jawaban dari AI service. Kasir tetap bisa membuat order.
 - Jawaban tarif mengikuti teks basis pengetahuan AI. Jika owner mengubah harga di Pengaturan, minta tim AI memperbarui `ai-service/dataset_intent.json` agar jawaban tidak berbeda dari katalog.
 
 ## E. Pengaturan (khusus owner)

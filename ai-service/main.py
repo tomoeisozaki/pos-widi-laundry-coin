@@ -140,7 +140,8 @@ GREETING_PATTERN = re.compile(
     r"(?:[\s,]+(?:selamat\s+)?(?:pagi|siang|sore|malam))?",
     re.IGNORECASE,
 )
-ACKNOWLEDGMENTS = {"ok", "oke", "mantap", "sip", "siap", "makasih", "terima kasih"}
+ACKNOWLEDGMENT = r"(?:ok|oke|baik|mantap|sip|siap|makasih|terima\s*kasih|thanks|thank you)"
+ACKNOWLEDGMENT_PATTERN = re.compile(rf"{ACKNOWLEDGMENT}(?:[\s,!.?]+{ACKNOWLEDGMENT})*(?:\s+(?:ya|kak|min))?")
 
 STORE_CONTEXT = "\n".join(
     [
@@ -289,6 +290,14 @@ def with_confirmation_note(answer: str) -> str:
 
 
 def build_instruction(store_context: dict | None, match: dict | None = None, question: str = "") -> str:
+    matched_intent = (match or {}).get("intent")
+    if matched_intent in {"sapaan", "tanggapan"}:
+        return (
+            "Kamu adalah asisten Widi Laundry Coin Gatsu. Balas sapaan atau ucapan terima kasih "
+            "dengan ramah dan natural dalam Bahasa Indonesia, cukup satu atau dua kalimat. "
+            "Tawarkan bantuan seputar layanan laundry bila sesuai. Jangan memperkenalkan topik lain, "
+            "mengarang informasi toko, atau menyebut data pelanggan."
+        )
     base_instruction = (
         SYSTEM_INSTRUCTION
         + "\n\n"
@@ -296,7 +305,6 @@ def build_instruction(store_context: dict | None, match: dict | None = None, que
         + "\nGunakan waktu saat ini untuk menjawab pertanyaan hari, tanggal, atau jam, "
         "serta untuk menentukan apakah toko sedang buka (jam operasional 07.00-21.00 WITA setiap hari)."
     )
-    matched_intent = (match or {}).get("intent")
     if question:
         documents = RETRIEVAL.search(question)
         if documents:
@@ -378,7 +386,7 @@ def classify(question: str, store_context: dict | None = None) -> dict:
 
     # Periksa seluruh pesan agar sapaan atau konfirmasi di awal tidak melewati domain gate.
     short_message = q.rstrip(" ?!.,")
-    is_acknowledgment = short_message in ACKNOWLEDGMENTS
+    is_acknowledgment = bool(ACKNOWLEDGMENT_PATTERN.fullmatch(short_message))
     if is_acknowledgment or GREETING_PATTERN.fullmatch(short_message):
         return {
             "available": True,
@@ -509,16 +517,14 @@ def ask_assistant(req: AskRequest):
     if not result["in_domain"]:
         return result
 
-    if result["intent"] in {"sapaan", "tanggapan"}:
-        result["source"] = "lokal"
-        return result
-
     answer = ask_gemini(req.question, req.store_context, result)
     if answer:
         if result.get("perlu_konfirmasi"):
             answer = with_confirmation_note(answer)
         result["answer"] = answer
         result["source"] = "gemini"
+    elif result["intent"] in {"sapaan", "tanggapan"}:
+        result["source"] = "lokal"
     else:
         # classify() sudah menyiapkan jawaban lokal; untuk analitik isinya ringkasan store_context.
         result["source"] = "store_context" if result["intent"] == "laporan_analitik" else "tfidf"
